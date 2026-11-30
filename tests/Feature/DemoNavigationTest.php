@@ -138,7 +138,7 @@ class DemoNavigationTest extends TestCase
             ->assertSee('href="#arak"', false)->assertSee('id="arak"', false)
             ->assertSee('4 900 Ft / hó')
             ->assertSee('Nincs hűségidő, 30 napos felmondással bármikor lemondható.')
-            ->assertSee('Online időpontfoglaló és szalonkezelő rendszer fodrászatoknak, barbereknek és körmösöknek.')
+            ->assertSee('A vendéged')->assertSee('Te reggel csak megnézed.')
             ->assertSee('Google Naptár-szinkron')->assertSee('E-mail-értesítések')
             ->assertSee('tipus=order&amp;termek=szalonpro&amp;csomag=monthly', false)
             ->assertDontSee('mailto:munka@szoftlab.hu', false);
@@ -171,15 +171,15 @@ class DemoNavigationTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('data-demo-navigation', false)->assertDontSee('showroom.css')->assertDontSee('name="polish"', false)->assertDontSee('SzalonPRO: 4 900 Ft/hó');
     }
 
-    public function test_polish_selector_exposes_four_native_choices_only_on_the_nails_demo(): void
+    public function test_effect_selector_exposes_four_native_choices_only_on_the_nails_demo(): void
     {
         $salon = $this->prepareDemo('nails');
-        $html = $this->get('/')->assertOk()->assertSee('<legend>Próbáld ki a lakkpalettát</legend>', false)->getContent();
-        $this->assertSame(4, substr_count($html, 'name="polish"'));
-        $this->assertStringContainsString('value="berry" checked', $html);
+        $html = $this->get('/')->assertOk()->assertSee('<legend>Válaszd ki a felületet</legend>', false)->getContent();
+        $this->assertSame(4, substr_count($html, 'name="effect"'));
+        $this->assertStringContainsString('value="chrome" checked', $html);
 
         $salon->update(['theme' => 'barber']);
-        $this->get('/')->assertOk()->assertDontSee('name="polish"', false);
+        $this->get('/')->assertOk()->assertDontSee('name="effect"', false);
     }
 
     public function test_new_service_form_starts_collapsed(): void

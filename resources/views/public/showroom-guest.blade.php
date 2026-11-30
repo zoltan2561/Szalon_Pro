@@ -6,19 +6,26 @@
     <div class="atelier-inner atelier-hero-grid">
         <div class="atelier-title">
             <p class="atelier-kicker">{{ $brand['eyebrow'] }}</p>
-            <h1>{{ __('showroom.'.$theme.'_title') }}</h1>
+            @if($theme === 'salon')
+                <h1><em>{{ __('showroom.salon_title_emphasis') }}</em> {{ __('showroom.salon_title_rest') }}</h1>
+            @else
+                <h1>{{ __('showroom.'.$theme.'_title') }}</h1>
+            @endif
             <p>{{ __('showroom.'.$theme.'_about') }}</p>
             @if($theme === 'nails')
-                <fieldset class="atelier-palette" role="radiogroup" aria-label="{{ __('showroom.palette') }}">
+                <fieldset class="atelier-palette" aria-label="{{ __('showroom.palette') }}">
                     <legend>{{ __('showroom.palette') }}</legend>
-                    @foreach(['berry','mint','peach','lilac'] as $shade)
-                        <label><input type="radio" name="polish" value="{{ $shade }}" @checked($loop->first)><span>{{ __('showroom.'.$shade) }}</span></label>
+                    @foreach(['chrome','aura','jelly','champagne'] as $effect)
+                        <label><input type="radio" name="effect" value="{{ $effect }}" @checked($loop->first)><span>{{ __('showroom.'.$effect) }}</span></label>
                     @endforeach
                 </fieldset>
             @endif
-            <a class="atelier-action" href="{{ route('booking.form') }}">{{ $brand['cta_label'] }} <x-icon name="arrow-right" /></a>
+            <a class="atelier-action" href="{{ route('booking.form') }}">{{ $brand['cta_label'] }} @if($theme === 'salon')<span class="salon-arrow"><x-icon name="arrow-right" /></span>@else<x-icon name="arrow-right" />@endif</a>
         </div>
-        <figure>@include('components.showroom-photo', ['photo' => 'hero', 'sizes' => '(max-width: 700px) 100vw, 60vw', 'alt' => __('showroom.'.$theme.'_photos.0'), 'priority' => true])</figure>
+        <figure>@include('components.showroom-photo', ['photo' => 'hero', 'sizes' => '(max-width: 700px) 100vw, 60vw', 'alt' => __('showroom.'.$theme.'_photos.0'), 'priority' => true])
+            @if($theme === 'salon')<figcaption class="salon-availability"><span aria-hidden="true">✦</span> {{ __('showroom.salon_availability') }}</figcaption>@endif
+            @if($theme === 'nails')<span class="nails-sparkle" aria-hidden="true"></span><span class="nails-sparkle" aria-hidden="true"></span><span class="nails-sparkle" aria-hidden="true"></span>@endif
+        </figure>
     </div>
 </section>
 @if($theme === 'barber')

@@ -13,7 +13,7 @@ class ShowroomTypographyTest extends TestCase
 
         foreach ($paths as $path) {
             $css = file_get_contents($path);
-            $this->assertDoesNotMatchRegularExpression('/-0?\.055em|Playfair Display|DM Sans/i', $css, basename($path));
+            $this->assertDoesNotMatchRegularExpression('/-0?\.055em|Playfair Display|DM Sans|Gloock|Nunito/i', $css, basename($path));
         }
 
         preg_match_all('/@font-face\s*\{([^}]+)\}/', file_get_contents(public_path('showroom-system.css')), $faces);
@@ -25,7 +25,7 @@ class ShowroomTypographyTest extends TestCase
             $this->assertFileExists(public_path($source[1]));
             $weights[$family[1]][(int) $weight[1]] = true;
         }
-        $expected = ['Barlow' => [400, 500, 600], 'Nunito' => [400, 700, 800], 'Gloock' => [400], 'Barlow Condensed' => [700]];
+        $expected = ['Barlow' => [400, 500, 600], 'Jost' => [300, 400, 500], 'Cormorant Garamond' => [500, 600], 'Barlow Condensed' => [700]];
         foreach ($expected as $family => $required) {
             $this->assertEqualsCanonicalizing($required, array_keys($weights[$family] ?? []), $family);
         }

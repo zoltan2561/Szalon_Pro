@@ -314,7 +314,7 @@ class BrandingTest extends TestCase
             $this->assertDatabaseHas('services', ['name' => 'Műkörömépítés']);
             $this->assertDatabaseHas('staff', ['name' => 'Nagy Lili']);
             $this->assertStringNotContainsString('telefonon', Salon::current()->terms);
-            $this->get(route('home'))->assertOk()->assertSee('nails/hero-800.webp')->assertSee('Lakkbogyó Stúdió')->assertSee('Gondos kézápolás és választott szín.');
+            $this->get(route('home'))->assertOk()->assertSee('nails/hero-800.webp')->assertSee('Kristály Műhely')->assertSee('Króm- és aura felületek, gondos kézápolással.');
             $this->artisan('salon:install', ['--demo' => 'barber', '--email' => 'barber@example.test'])->assertFailed();
             $this->assertSame('nails', Salon::current()->theme);
         } finally {

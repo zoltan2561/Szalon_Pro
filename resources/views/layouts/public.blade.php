@@ -11,6 +11,9 @@
     <title>@yield('title', $salon->name) · {{ $salon->demo ? 'SzalonPRO' : $salon->name }}</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/branding/favicon.png') }}">
     @if($salon->demo)
+        @if($isDemoHub)
+            <link rel="preload" as="font" type="font/woff2" href="{{ asset('assets/fonts/cormorant-garamond-latin-500-normal.woff2') }}" crossorigin>
+        @endif
         @php
             $styles = ['showroom-system.css'];
             if ($hasShowroomShell) {
@@ -121,4 +124,5 @@
 <script src="{{ asset('mobile-experience.js').'?v='.substr(hash_file('sha256', public_path('mobile-experience.js')), 0, 12) }}" defer></script>
 @endif
 @if(request()->routeIs('booking.success'))<script src="{{ asset('booking-link-copy.js').'?v='.substr(hash_file('sha256', public_path('booking-link-copy.js')), 0, 12) }}" defer></script>@endif
+@if($isDemoHub)<script src="{{ asset('showroom-hub.js').'?v='.substr(hash_file('sha256', public_path('showroom-hub.js')), 0, 12) }}" defer></script>@endif
 </body></html>

@@ -1,3 +1,4 @@
+@unless($hideDemoStart ?? false)
 <section class="demo-start wrap" aria-labelledby="demo-start-title">
     <p class="eyebrow">{{ __('site.sajat_szalonpro') }}</p><h2 id="demo-start-title">{{ __('site.igy_indulsz') }}</h2>
     <ol role="list" class="demo-workflow" data-demo-start>
@@ -7,6 +8,7 @@
     </ol>
     <p><a href="https://szoftlab.hu/termekek/szalonpro">{{ __('site.reszletek_es_arak') }}</a></p>
 </section>
+@endunless
 <section class="demo-faq wrap" aria-labelledby="demo-faq-title">
     <h2 id="demo-faq-title">{{ __('site.gyakori_kerdesek') }}</h2>
     @foreach(app(\App\Services\DemoJourney::class)->faq() as $question => $answer)

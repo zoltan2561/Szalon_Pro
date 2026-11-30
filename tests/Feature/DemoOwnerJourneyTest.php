@@ -63,7 +63,7 @@ class DemoOwnerJourneyTest extends TestCase
 
         $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
         $this->assertCount(4, $document->querySelectorAll('.showroom-timeline li'));
-        $this->assertCount(3, $document->querySelectorAll('.showroom-screens img'));
+        $this->assertCount(3, $document->querySelectorAll('.showroom-screens img, .showroom-screens [role="img"]'));
         $this->assertCount(1, $document->querySelectorAll('h1'));
     }
 

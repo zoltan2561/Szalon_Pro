@@ -35,7 +35,7 @@ class SalonInstaller
             [$a, $b] = $team;
             $catalog = match ($demo) {
                 'barber' => [['Hajvágás', 'Barber', 30, 6500, 'Precíz vágás a saját stílusodhoz.'], ['Hajvágás és szakáll', 'Barber', 60, 9900, 'Összehangolt vágás és szakálligazítás.'], ['Szakálligazítás', 'Barber', 20, 3900, 'Tiszta kontúr és ápolt forma.']],
-                'nails' => [['Géllakk és manikűr', 'Kézápolás', 60, 8500, 'Gondos kézápolás és választott szín.'], ['Műkörömépítés', 'Műköröm', 120, 12500, 'Választott forma és hossz a saját stílusodhoz.'], ['Műköröm töltés', 'Műköröm', 90, 10500, 'Friss forma és rendezett összhatás.']],
+                'nails' => [['Géllakk és manikűr', 'Kézápolás', 60, 8500, 'Króm- és aura felületek, gondos kézápolással.'], ['Műkörömépítés', 'Műköröm', 120, 12500, 'Választott forma és hossz a saját stílusodhoz.'], ['Műköröm töltés', 'Műköröm', 90, 10500, 'Friss forma és rendezett összhatás.']],
                 default => [['Női hajvágás és szárítás', 'Hajápolás', 60, 12000, 'Személyre szabott vágás és befejező szárítás.'], ['Férfi hajvágás', 'Hajápolás', 30, 6500, 'Precíz, jól viselhető frizura a mindennapokra.'], ['Alkalmi frizura', 'Hajformázás', 75, 14500, 'Formázás különleges alkalmakra.']],
             };
             if ($demo === 'salon') {

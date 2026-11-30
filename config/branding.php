@@ -65,7 +65,7 @@ return [
                 'studio_text' => 'A körmös oldalad a színeidhez, a munkáidhoz és a szolgáltatásaidhoz igazítható. Ez a külön bemutató a manikűrre és műkörömre épül.',
                 'services_heading' => 'Kezek, amelyekre jó ránézni.',
                 'services_intro' => 'Manikűr, géllakk vagy műköröm: az időtartam és az ár a választás előtt látható.',
-                'journey_heading' => 'Válassz színt később, időpontot most.',
+                'journey_heading' => 'A részleteket együtt tervezzük meg. Az időpontot már most lefoglalhatod.',
                 'journey_service' => 'Válassz körmös szolgáltatást',
                 'contact_heading' => 'Találkozzunk a körmös asztalnál.',
                 'contact_cta_heading' => 'A következő körmös időpontod.',

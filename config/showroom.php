@@ -12,8 +12,8 @@ return [
             'Tóth Márk' => ['Szakállszakértő', 'A szakáll formáját az arc vonalaihoz igazítja.'],
         ],
         'nails' => [
-            'Nagy Lili' => ['Kézápoló és műkörömépítő', 'Finom ecsetvonásokkal díszíti a géllakkot.'],
-            'Szabó Nóra' => ['Műkörömépítő', 'A köröm hosszához és formájához igazítja az építést.'],
+            'Nagy Lili' => ['Kézápoló és műkörömépítő', 'Krómfényű és aura felületeket készít aprólékosan.'],
+            'Szabó Nóra' => ['Műkörömépítő', 'Finom kristálydíszítést igazít a köröm formájához.'],
         ],
     ],
 ];

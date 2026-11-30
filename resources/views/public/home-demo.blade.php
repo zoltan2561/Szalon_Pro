@@ -7,104 +7,96 @@
     );
     $guestLinks = $demoGuestUrls + ['salon' => $demoGuestHomeUrl];
 @endphp
-<div class="showroom-hub" data-demo-hub>
-    <section class="hub-wrap showroom-stage">
+<div class="showroom-hub" data-demo-hub data-world="salon"
+    @foreach(array_keys($profiles) as $style)
+        data-default-{{ $style }}="{{ __('hub.identity.default_'.$style) }}"
+        data-title-{{ $style }}="{{ __('hub.identity.preview_title_'.$style) }}"
+        data-placeholder-{{ $style }}="{{ __('hub.identity.placeholder_'.$style) }}"
+    @endforeach>
+    <section class="hub-wrap showroom-stage" aria-labelledby="hub-hero-title">
         <div class="stage-copy">
-            <p class="eyebrow">{{ __('site.vendegfoglalas_es_szalonkezeles') }}</p>
-            <h1>{{ __('showroom.hero') }}</h1>
-            <p>{{ __('site.online_idopontfoglalo_es_szalonkezelo_rendszer_fodraszatoknak_barberekne') }}</p>
-            <a class="stage-price" href="{{ app(\App\Services\DemoJourney::class)->contact('hero') }}">{{ __('site.4_900_ft_ho_bevezetesi_dij_nelkul') }}</a>
-            <fieldset class="stage-picker"><legend>{{ __('showroom.select') }}</legend>
+            <p class="eyebrow">{{ __('hub.hero.eyebrow') }}</p>
+            <h1 id="hub-hero-title">{{ __('hub.hero.title_start') }} <em>{{ __('hub.hero.title_emphasis') }}</em> {{ __('hub.hero.title_end') }}</h1>
+            <p>{{ __('hub.hero.lead') }}</p>
+            <span class="stage-price">{{ __('site.4_900_ft_ho_bevezetesi_dij_nelkul') }}</span>
+            <fieldset class="stage-picker" data-world-picker><legend>{{ __('showroom.select') }}</legend>
                 @foreach($profiles as $style => $label)
-                    @if(isset($guestLinks[$style]))
-                        <label class="profile-{{ $style }}"><input type="radio" name="preview" value="{{ $style }}" @checked($style === 'salon')><span>{{ $label }}</span></label>
-                    @endif
+                    <label class="profile-{{ $style }}"><input type="radio" name="hero-world" value="{{ $style }}" @checked($style === 'salon')><span>{{ $label }}</span></label>
                 @endforeach
             </fieldset>
             @foreach($guestLinks as $style => $url)
-                <div class="stage-actions preview-{{ $style }}">
-                    <a class="button" href="{{ $style === 'salon' ? $demoGuestHomeUrl : $url }}">{{ __('showroom.guest') }} <x-icon name="arrow-right" /></a>
+                <div class="stage-actions preview-{{ $style }}" data-world-only="{{ $style }}">
+                    <a class="button" href="{{ $url }}">{{ __('showroom.guest') }} <x-icon name="arrow-right" /></a>
                     @if($style === 'salon' && $demoAccessAvailable)
                         @include('components.demo-entry',['label'=>__('showroom.owner'),'showHint'=>false,'secondary'=>true])
                     @else
-                        <a class="button secondary" href="{{ $style === 'salon' ? route('admin.today') : $ownerLinks[$style] }}">{{ __('showroom.owner') }} <x-icon name="arrow-right" /></a>
+                        <a class="hub-text-action" href="{{ $style === 'salon' ? route('admin.today') : $ownerLinks[$style] }}">{{ __('showroom.owner') }} <x-icon name="arrow-right" /></a>
                     @endif
                 </div>
             @endforeach
         </div>
-        <div class="stage-device">
-            @foreach($guestLinks as $style => $url)
-                <img class="preview-{{ $style }}" src="{{ asset('assets/showroom/guest-'.$style.'.webp') }}" width="390" height="780" alt="{{ $profiles[$style] }} · {{ __('site.foglalas') }}" @if($style === 'salon') fetchpriority="high" @else loading="lazy" @endif>
+        <div class="stage-scene" aria-label="{{ __('hub.hero.preview') }}">
+            @foreach($profiles as $style => $label)
+                <img class="stage-photo" data-world-only="{{ $style }}" @if($style === 'salon') src="{{ asset('assets/showroom/salon/hero-800.webp') }}" fetchpriority="high" @else data-src="{{ asset('assets/showroom/'.$style.'/hero-480.webp') }}" @endif width="800" height="1000" alt="">
             @endforeach
+            <div class="stage-phone stage-phone-owner" role="img" aria-label="{{ __('showroom.today') }}"></div>
+            <div class="stage-phone stage-phone-guest" role="img" aria-label="{{ __('site.foglalas') }}">
+                @foreach($profiles as $style => $label)
+                    <span data-world-only="{{ $style }}" @if($style === 'salon') style="background-image:url('{{ asset('assets/showroom/guest-salon.webp') }}')" @else data-bg-src="{{ asset('assets/showroom/guest-'.$style.'.webp') }}" @endif></span>
+                @endforeach
+            </div>
+            <span class="stage-notice">22:48 · {{ __('hub.timeline.booking') }}</span>
+            <span class="stage-address" aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span>
         </div>
     </section>
 
-    <section class="hub-band"><div class="hub-wrap hub-section" id="napi-munka">
-        <h2>{{ __('showroom.day') }}</h2>
+    <div class="hub-marquee" aria-label="{{ __('hub.services') }}"><div class="hub-marquee-track"><span>{{ __('hub.services') }}</span><span aria-hidden="true">{{ __('hub.services') }}</span></div></div>
+
+    <section class="hub-night hub-section" id="napi-munka"><div class="hub-wrap hub-night-grid">
+        <div class="hub-night-heading"><p class="eyebrow">{{ __('site.napi_munka') }}</p><h2>{{ __('hub.timeline.title') }}</h2><p>{{ __('hub.timeline.lead') }}</p></div>
         <ol class="showroom-timeline" role="list">
-            @foreach(['inbox'=>'guest-inbox','calendar'=>'day-calendar','confirm'=>'guest-confirm','manage'=>'guest-manage'] as $step=>$image)
-                <li>
-                    <h3>{{ __('showroom.'.$step) }}</h3>
-                    <img src="{{ asset('assets/showroom/'.$image.'.webp') }}" width="390" height="390" loading="lazy" alt="">
-                    <p>{{ __('hub.day.'.$step) }}</p>
-                </li>
+            @foreach(['booking' => '22:48', 'manage' => '01:12', 'confirm' => '01:13', 'morning' => '08:00'] as $step => $time)
+                <li data-reveal><time>{{ $time }}</time><div><h3>{{ __('hub.timeline.'.$step) }}</h3><p>{{ __('hub.timeline.'.$step.'_detail') }}</p>@if($step === 'morning')<img src="{{ asset('assets/showroom/day-calendar.webp') }}" width="390" height="390" loading="lazy" alt="{{ __('showroom.today') }}">@endif</div></li>
             @endforeach
         </ol>
+        <small class="hub-sample">{{ __('hub.sample') }}</small>
     </div></section>
 
-    <section class="hub-wrap hub-section" id="szakagak">
-        <h2>{{ __('showroom.demos') }}</h2>
-        <div class="showroom-cards">
-            @foreach($profiles as $style=>$label)
-                <article class="profile-{{ $style }}">
-                    @include('components.showroom-photo',['theme'=>$style,'photo'=>'hero','sizes'=>'(max-width: 700px) 88vw, 30vw','alt'=>__('showroom.'.$style.'_photos.0')])
-                    <div><p class="eyebrow">{{ $label }}</p><h3>{{ __('showroom.'.$style.'_name') }}</h3>
-                        @if(isset($guestLinks[$style]))
-                            <a class="button" href="{{ $guestLinks[$style] }}">{{ __('showroom.guest') }} <x-icon name="arrow-right" /></a>
-                            <a class="hub-text-action" href="{{ $style === 'salon' ? route('login').'#demo-access' : $ownerLinks[$style] }}">{{ __('showroom.owner') }} <x-icon name="arrow-right" /></a>
-                        @endif
-                    </div>
+    <section class="hub-wrap hub-section hub-identity" id="sajat-arculat">
+        <div class="hub-identity-copy"><p class="eyebrow">{{ __('hub.identity.eyebrow') }}</p><h2>{{ __('hub.identity.title') }}</h2><p>{{ __('hub.identity.lead') }}</p>
+            <label for="hub-salon-name">{{ __('hub.identity.label') }}</label><input id="hub-salon-name" type="text" maxlength="32" autocomplete="off" placeholder="{{ __('hub.identity.placeholder_salon') }}" data-name-input>
+            <fieldset class="stage-picker" data-world-picker><legend>{{ __('showroom.select') }}</legend>
+                @foreach($profiles as $style => $label)<label class="profile-{{ $style }}"><input type="radio" name="identity-world" value="{{ $style }}" @checked($style === 'salon')><span>{{ $label }}</span></label>@endforeach
+            </fieldset>
+        </div>
+        <div class="hub-identity-preview"><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span></div></div>
+        <a class="button hub-identity-cta" href="{{ app(\App\Services\DemoJourney::class)->contact('identity') }}">{{ __('hub.identity.cta') }} <x-icon name="arrow-right" /></a>
+    </section>
+
+    <section class="hub-worlds hub-section" id="szakagak"><div class="hub-wrap"><p class="eyebrow">{{ __('showroom.demos') }}</p><h2>{{ __('hub.worlds.title') }}</h2>
+        <div class="showroom-cards" data-world-cards>
+            @foreach($profiles as $style => $label)
+                <article class="profile-{{ $style }}" data-world-card="{{ $style }}" @if($style === 'salon') data-active @endif>
+                    <button type="button" class="hub-card-select" aria-expanded="{{ $style === 'salon' ? 'true' : 'false' }}" aria-label="{{ $label }}" data-card-select><span>{{ $label }}</span></button>
+                    <div class="hub-card-copy"><p class="eyebrow">{{ $label }}</p><h3>{{ __('showroom.'.$style.'_name') }}</h3><p>{{ __('hub.worlds.'.$style) }}</p>@if(isset($guestLinks[$style]))<a class="button" href="{{ $guestLinks[$style] }}">{{ __('showroom.guest') }} <x-icon name="arrow-right" /></a><a class="hub-text-action" href="{{ $style === 'salon' ? route('login').'#demo-access' : $ownerLinks[$style] }}">{{ __('showroom.owner') }} <x-icon name="arrow-right" /></a>@endif</div>
                 </article>
             @endforeach
         </div>
-    </section>
-
-    <section class="hub-band"><div class="hub-wrap hub-section" id="sajat-arculat">
-        <h2>{{ __('showroom.owner_title') }}</h2>
-        <div class="showroom-screens">
-            @foreach(['today'=>'today','booking'=>'detail','settings'=>'appearance'] as $image=>$description)
-                <img src="{{ asset('assets/showroom/owner-'.$image.'.webp') }}" width="390" height="486" loading="lazy" alt="{{ __('showroom.'.$description) }}">
-            @endforeach
-        </div>
-        @include('components.demo-entry',['label'=>__('site.vendegkezeles_megnyitasa'),'destination'=>'admin.guests','showHint'=>false,'secondary'=>true])
     </div></section>
 
-    <section class="hub-wrap hub-section" id="arak" aria-labelledby="demo-pricing-title">
-        <div class="hub-pricing">
-            <p class="eyebrow">{{ __('site.arak') }}</p>
-            <h2 id="demo-pricing-title">{{ __('site.a_sajat_szalonod_rendszere') }}</h2>
-            <p class="hub-amount">{{ __('site.4_900_ft_ho') }}</p>
-            <ul role="list">
-                @foreach([__('site.online_foglalooldal_sajat_arculattal'), __('hub.admin'), __('site.google_naptar_szinkron'), __('site.e_mail_ertesitesek')] as $item)
-                    <li><span aria-hidden="true">✓</span> {{ $item }}</li>
-                @endforeach
-            </ul>
-            <p class="hub-terms">{{ __('site.afa_mentes_ar_alanyi_adomentes') }}<br>{{ __('site.nincs_husegido_30_napos_felmondassal_barmikor_lemondhato') }}
-                {{ __('site.bevezetesi_dij_nelkul_a_szerzodes_annak_a_honapnak_a_vegen_szunik_meg_am') }} <a href="https://szoftlab.hu/aszf">{{ __('site.reszletek_az_aszf_ben') }}</a>.</p>
-            <a class="button" href="{{ app(\App\Services\DemoJourney::class)->contact('pricing') }}">{{ __('site.sajat_szalont_szeretnek') }} <x-icon name="arrow-right" /></a>
-        </div>
-    </section>
+    <section class="hub-market hub-section"><div class="hub-wrap hub-market-grid"><div><p class="eyebrow">{{ __('hub.market.eyebrow') }}</p><h2>{{ __('hub.market.title') }}</h2><p>{{ __('hub.market.lead') }}</p></div><div class="hub-market-stack" aria-hidden="true"><span></span><span></span><span></span><strong><b data-preview-monogram>S</b><span><span data-preview-slug>szalonod</span>.szalon.pro</span></strong><span></span><span></span></div></div></section>
 
-    @include('public.demo-start-faq')
-
-    <section class="hub-contact" id="kapcsolat" aria-labelledby="demo-contact-title"><div class="hub-wrap hub-section">
-        <p class="eyebrow">{{ __('site.nezd_meg_hogyan_illene_hozzad') }}</p>
-        <h2 id="demo-contact-title">{{ __('site.a_kovetkezo_bemutato') }} {{ __('site.szoljon_a_te_szalonodrol') }}</h2>
-        <p>{{ __('site.ird_meg_milyen_szakagban_dolgozol_egyedul_vagy_csapattal_es_mire_szeretn') }}</p>
-        <div class="hub-contact-actions">
-            <a class="button" href="{{ app(\App\Services\DemoJourney::class)->contact('contact') }}">{{ __('site.sajat_szalont_szeretnek') }} <x-icon name="arrow-right" /></a>
-            <a class="button secondary" href="#szakagak">{{ __('site.elobb_kiprobalom_a_demokat') }}</a>
-        </div>
-        <small>{{ __('site.a_bemutatoban_szereplo_szalonok_vendegek_es_foglalasok_mintaadatok_kerju') }}</small>
+    <section class="hub-wrap hub-section hub-owner" id="tulajdonos"><p class="eyebrow">{{ __('showroom.owner') }}</p><h2>{{ __('hub.owner.title') }}</h2><div class="showroom-screens">
+        <div class="hub-owner-phone"><img src="{{ asset('assets/showroom/owner-today.webp') }}" width="390" height="486" loading="lazy" alt="{{ __('showroom.today') }}"></div>
+        <article class="hub-owner-mail"><span aria-hidden="true">✉</span><h3>{{ __('hub.owner.mail') }}</h3><p>{{ __('hub.day.inbox') }}</p><span class="hub-phone-snapshot" role="img" aria-label="{{ __('showroom.detail') }}"></span></article>
+        <article class="hub-owner-manage"><span aria-hidden="true">↗</span><h3>{{ __('hub.owner.manage') }}</h3><p>{{ __('hub.day.manage') }}</p></article>
+        <article class="hub-owner-theme"><h3>{{ __('hub.owner.theme') }}</h3><p>{{ __('hub.owner.theme_detail') }}</p><div class="hub-swatches" data-world-picker>@foreach($profiles as $style => $label)<label class="profile-{{ $style }}"><input type="radio" name="tile-world" value="{{ $style }}" @checked($style === 'salon')><span>{{ $label }}</span></label>@endforeach</div><span class="hub-phone-snapshot" role="img" aria-label="{{ __('showroom.appearance') }}"></span></article>
+        <article class="hub-owner-calendar"><span aria-hidden="true">▦</span><h3>{{ __('site.google_naptar_szinkron') }}</h3><p>{{ __('hub.owner.calendar') }}</p></article>
     </div></section>
+
+    <section class="hub-pricing-band hub-section" id="arak"><div class="hub-wrap hub-pricing"><div><p class="eyebrow">{{ __('site.arak') }}</p><h2>{{ __('hub.pricing.title') }}</h2><p class="hub-amount">4 900 Ft</p><p>{{ __('hub.pricing.month') }}</p><ul role="list">@foreach([__('site.online_foglalooldal_sajat_arculattal'), __('hub.admin'), __('site.google_naptar_szinkron'), __('site.e_mail_ertesitesek')] as $item)<li><span aria-hidden="true">✓</span> {{ $item }}</li>@endforeach</ul><p class="hub-terms">{{ __('site.nincs_husegido_30_napos_felmondassal_barmikor_lemondhato') }} <a href="https://szoftlab.hu/aszf">{{ __('site.reszletek_az_aszf_ben') }}</a></p></div><div class="hub-pricing-steps"><ol>@foreach(['request','address','details'] as $index=>$step)<li><span>{{ $index+1 }}</span><p>{{ __('hub.pricing.'.$step) }}</p></li>@endforeach</ol><a class="button" href="{{ app(\App\Services\DemoJourney::class)->contact('pricing') }}">{{ __('site.sajat_szalont_szeretnek') }} <x-icon name="arrow-right" /></a></div></div></section>
+
+    @include('public.demo-start-faq', ['hideDemoStart' => true])
+
+    <section class="hub-contact" id="kapcsolat"><div class="hub-wrap hub-section"><p class="eyebrow">{{ __('site.nezd_meg_hogyan_illene_hozzad') }}</p><h2>{{ __('hub.close.title') }}</h2><div class="hub-contact-actions"><a class="button" href="{{ app(\App\Services\DemoJourney::class)->contact('contact') }}">{{ __('site.sajat_szalont_szeretnek') }} <x-icon name="arrow-right" /></a><a class="hub-text-action" href="#szakagak">{{ __('site.elobb_kiprobalom_a_demokat') }} <x-icon name="arrow-right" /></a></div><small>{{ __('site.a_bemutatoban_szereplo_szalonok_vendegek_es_foglalasok_mintaadatok_kerju') }}</small></div></section>
 </div>
