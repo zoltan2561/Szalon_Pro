@@ -12,6 +12,11 @@ class Workspace extends Dashboard
 
     protected string $view = 'filament.salon.pages.workspace';
 
+    public function mount(): void
+    {
+        $this->redirectRoute('admin.today');
+    }
+
     public static function canAccess(): bool
     {
         return auth()->user()?->role === 'owner' && ! auth()->user()->isDemoViewer();

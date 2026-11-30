@@ -13,7 +13,7 @@ class ExampleTest extends TestCase
     public function test_home_requires_explicit_publication(): void
     {
         Salon::factory()->create(['published' => false]);
-        $this->get('/')->assertNotFound();
+        $this->get('/')->assertOk()->assertSee('Hamarosan nyitunk')->assertDontSee('/foglalas');
         $this->get('/admin')->assertRedirect('/belepes');
     }
 }

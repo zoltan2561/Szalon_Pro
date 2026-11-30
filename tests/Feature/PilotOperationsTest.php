@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Salon;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -61,6 +62,7 @@ class PilotOperationsTest extends TestCase
     public function test_real_salon_has_no_demo_photography_but_keeps_custom_uploads(): void
     {
         $salon = Salon::factory()->create(['demo' => false]);
+        Service::factory()->create();
         foreach (['salon', 'barber', 'nails'] as $theme) {
             $salon->update(['theme' => $theme]);
             $this->get(route('home'))->assertOk()->assertDontSee('AI-generált')->assertDontSee('-hero.webp')->assertDontSee('-studio.webp')->assertSee('hero-without-image');

@@ -642,3 +642,11 @@
 .admin.premium-admin .booking-result-main { grid-area: main; }
 .admin.premium-admin .booking-result-phone { grid-area: phone; font-size: var(--admin-text-label); color: var(--admin-muted); }
 .admin.premium-admin .booking-result .badge { grid-area: badge; justify-self: end; white-space: nowrap; }
+
+.admin .admin-top>.eyebrow{margin-inline-end:.4rem}.admin .live-dot{margin-inline-end:.4rem}
+@media(max-width:700px){
+    .admin .calendar-foot{max-width:100%;flex-wrap:wrap;box-sizing:border-box}.admin .calendar-foot a{white-space:normal}
+    .admin .booking-inbox-count{right:0}.admin .next-time small{white-space:normal}.admin .next-time .visit-duration{white-space:nowrap}
+    .admin.premium-admin .booking-mobile-actions{display:flex;flex-wrap:wrap}.admin.premium-admin .booking-mobile-actions>*{min-width:0;flex:1 1 80px}
+    .admin.premium-admin .booking-mobile-actions .button{width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+}

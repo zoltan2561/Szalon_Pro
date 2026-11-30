@@ -27,20 +27,26 @@ class PublicController extends Controller
     public function home(Request $request, Availability $availability, Branding $branding): View|RedirectResponse
     {
         $salon = Salon::current();
-        abort_unless($salon->published || auth()->user()?->role === 'owner', 404);
+        $ready = $availability->ready();
+        if ((! $salon->published || (! $salon->demo && ! $ready)) && $request->user()?->role !== 'owner') {
+            return view('public.coming-soon');
+        }
         $requestedStyle = $request->query('stilus');
         $demoUrls = $branding->demoUrls();
         if ($salon->demo && is_string($requestedStyle) && isset($demoUrls[$requestedStyle])) {
             return redirect()->away($demoUrls[$requestedStyle]);
         }
 
-        return view('public.home', ['salon' => $salon, 'services' => Service::where('active', true)->with('staff')->orderBy('sort_order')->orderBy('id')->get(), 'staff' => Staff::where('active', true)->orderBy('sort_order')->orderBy('id')->get(), 'ready' => $availability->ready()]);
+        return view('public.home', ['salon' => $salon, 'services' => Service::where('active', true)->with('staff')->orderBy('sort_order')->orderBy('id')->get(), 'staff' => Staff::where('active', true)->orderBy('sort_order')->orderBy('id')->get(), 'ready' => $ready]);
     }
 
     public function book(Request $request, Availability $availability, SmsGateway $smsGateway): View
     {
         $salon = Salon::current();
-        abort_unless($salon->published || $request->user()?->role === 'owner', 404);
+        $ready = $availability->ready();
+        if ((! $salon->published || (! $salon->demo && ! $ready)) && $request->user()?->role !== 'owner') {
+            return view('public.coming-soon');
+        }
         $request->validate(['date' => 'nullable|date_format:Y-m-d', 'extra_service_ids' => 'nullable|array|max:4', 'extra_service_ids.*' => 'integer|distinct|exists:services,id']);
         $services = Service::where('active', true)->with('staff')->orderBy('sort_order')->orderBy('id')->get();
         $requestedStaff = $request->integer('staff_id');
@@ -84,7 +90,7 @@ class PublicController extends Controller
             }
         }
 
-        return view('public.book', compact('salon', 'services', 'service', 'date', 'staffId', 'slots', 'nextAvailable', 'nextAvailableUrl') + ['requestKey' => old('request_key', Str::uuid()->toString()), 'ready' => $availability->ready(), 'rebookToken' => $request->attributes->get('rebookToken'), 'rebookingGuest' => $request->attributes->get('rebookingGuest'), 'smsReady' => $salon->featureEnabled('sms') && $smsGateway->configured()]);
+        return view('public.book', compact('salon', 'services', 'service', 'date', 'staffId', 'slots', 'nextAvailable', 'nextAvailableUrl') + ['requestKey' => old('request_key', Str::uuid()->toString()), 'ready' => $ready, 'rebookToken' => $request->attributes->get('rebookToken'), 'rebookingGuest' => $request->attributes->get('rebookingGuest'), 'smsReady' => $salon->featureEnabled('sms') && $smsGateway->configured()]);
     }
 
     public function store(Request $request, BookingService $bookings): RedirectResponse

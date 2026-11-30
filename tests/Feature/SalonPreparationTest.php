@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Salon;
+use App\Models\Service;
 use App\Models\User;
 use App\Services\TenantContext;
 use App\Services\TenantProvisioner;
@@ -25,13 +26,14 @@ class SalonPreparationTest extends TestCase
         });
 
         $this->get($tenant->url().'/')->assertOk()
-            ->assertSee('A nyitvatartás hamarosan elérhető.')
-            ->assertSee('Az elérhetőségek hamarosan elérhetők.')
+            ->assertSee('Hamarosan nyitunk')
+            ->assertSee('Judit Fodrászat')
+            ->assertDontSee('/foglalas')
             ->assertDontSee('owner@example.test')
             ->assertDontSee('Zárva')
             ->assertDontSee('mailto:', false);
-        $this->get($tenant->url().'/foglalas')->assertOk()->assertSee('Az online időpontfoglalás hamarosan elérhető.')->assertDontSee('keresd a szalont az elérhetőségein');
-        $this->get($tenant->url().'/adatkezeles')->assertOk()->assertSee('A tájékoztató hamarosan elérhető.')->assertDontSee('mailto:', false);
+        $this->get($tenant->url().'/foglalas')->assertOk()->assertSee('Hamarosan nyitunk')->assertDontSee('keresd a szalont az elérhetőségein');
+        $this->get($tenant->url().'/adatkezeles')->assertNotFound();
     }
 
     public function test_owner_sees_setup_checklist_in_both_admin_entry_points(): void
@@ -40,16 +42,25 @@ class SalonPreparationTest extends TestCase
         $tenant = app(TenantProvisioner::class)->create('judit', 'Judit Fodrászat', 'owner@example.test');
         $owner = app(TenantContext::class)->run($tenant, fn (): User => User::sole());
 
-        foreach (['/szalon-admin', '/admin'] as $path) {
-            $this->actingAs($owner)->get($tenant->url().$path)->assertOk()
-                ->assertSee('A szalonod indulási teendői')
-                ->assertSee('Szolgáltatások és árak')
-                ->assertSee('Cím és elérhetőség')
-                ->assertSee('Nyitvatartás')
-                ->assertSee('Munkatársak és munkarend')
-                ->assertSee('Google Naptár összekötése');
-        }
+        $this->actingAs($owner)->get($tenant->url().'/szalon-admin')->assertRedirect($tenant->url().'/admin');
+        $this->get($tenant->url().'/admin')->assertOk()
+            ->assertSee('A szalonod indulási teendői')
+            ->assertSee('Szolgáltatások és árak')
+            ->assertSee('Cím és elérhetőség')
+            ->assertSee('Nyitvatartás')
+            ->assertSee('Munkatársak és munkarend')
+            ->assertSee('Google Naptár összekötése')
+            ->assertSee('opcionális');
+        $this->get($tenant->url().'/')->assertOk()->assertSee('id="rolunk"', false)->assertDontSee('Hamarosan nyitunk');
         $this->get($tenant->url().'/admin/google-naptar')->assertOk()->assertSee('Előbb vegyél fel aktív szakembert');
+    }
+
+    public function test_ready_customer_sees_collapsed_checklist_without_calendar_connection(): void
+    {
+        Salon::factory()->create(['demo' => false, 'published' => true]);
+        Service::factory()->create();
+        $this->actingAs(User::factory()->create(['role' => 'owner']))->get('/admin')->assertOk()
+            ->assertSee('Minden készen áll')->assertDontSee('setup-guide" open', false);
     }
 
     public function test_existing_demo_keeps_its_opening_hours_and_has_no_new_setup_checklist(): void

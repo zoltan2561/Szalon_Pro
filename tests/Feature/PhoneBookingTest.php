@@ -31,7 +31,7 @@ class PhoneBookingTest extends TestCase
         $this->post(route('booking.store'), $data)->assertRedirect(route('booking.success'));
         $booking = Booking::firstOrFail();
         $this->assertNull($booking->guest->email);
-        $this->get(route('booking.success'))->assertOk()->assertSee('SMS-visszaigazolás')->assertSee(route('booking.manage', $booking->manage_token));
+        $this->get(route('booking.success'))->assertOk()->assertSee('A visszaigazolást hamarosan elküldjük SMS-ben.')->assertSee(route('booking.manage', $booking->manage_token));
         $this->assertDatabaseHas('sms_outbox_messages', ['booking_id' => $booking->id, 'kind' => 'confirmation']);
         $this->assertSame(1, app(SmsNotificationSender::class)->sendDue());
         Http::assertSent(fn ($request) => $request['To'] === '+36301234567' && str_contains($request['Body'], route('booking.manage', $booking->manage_token)));

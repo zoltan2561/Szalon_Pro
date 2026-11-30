@@ -5,12 +5,13 @@ namespace App\Providers\Filament;
 use App\Filament\SuperAdmin\Resources\TenantResource;
 use App\Http\Middleware\EnsureCentralHost;
 use App\Http\Middleware\SuperAdminAccess;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
+use Illuminate\Contracts\View\View;
 
 class SuperAdminPanelProvider extends PanelProvider
 {
@@ -22,7 +23,10 @@ class SuperAdminPanelProvider extends PanelProvider
             ->brandName('SzalonPRO · Főadmin')
             ->login()
             ->homeUrl(fn (): string => TenantResource::getUrl('index'))
-            ->colors(['primary' => Color::Rose])
+            ->brandLogo(fn (): View => view('components.panel-brand', ['label' => 'SzalonPRO · Főadmin']))
+            ->brandLogoHeight('2.5rem')
+            ->font('DM Sans', url: fn (): string => asset('fonts.css'), provider: LocalFontProvider::class)
+            ->colors(['primary' => '#314f42'])
             ->resources([TenantResource::class])
             ->middleware(['web', EnsureCentralHost::class, DisableBladeIconComponents::class, DispatchServingFilamentEvent::class])
             ->authMiddleware([Authenticate::class, SuperAdminAccess::class], isPersistent: true);

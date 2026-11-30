@@ -7,9 +7,9 @@
     <h1>Várunk szeretettel!</h1>
     <p>A foglalásodat elmentettük.
         @if($confirmationChannel === 'email')
-            Az e-mail-visszaigazolás küldése sorba került.
+            A visszaigazolást hamarosan elküldjük e-mailben.
         @elseif($confirmationChannel === 'sms')
-            Az SMS-visszaigazolás küldése sorba került.
+            A visszaigazolást hamarosan elküldjük SMS-ben.
         @else
             Automatikus visszaigazolás nem küldhető. Mentsd el a lenti kezelési linket, vagy keresd a szalont.
         @endif

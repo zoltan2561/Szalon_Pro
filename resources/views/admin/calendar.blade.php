@@ -83,7 +83,7 @@
         $nextDayLabel = $nextLocal->toDateString() === $todayLocal ? 'Ma' : ($nextLocal->toDateString() === now($salon->timezone)->addDay()->toDateString() ? 'Holnap' : $nextLocal->format('Y. m. d.'));
         $nextPhone = preg_replace('/[^+0-9]/', '', (string) $next->guest->phone);
     @endphp
-    <section class="next-guest" aria-labelledby="next-guest-heading"><div><p class="eyebrow">KÖVETKEZŐ VENDÉG · {{ $nextDayLabel }}</p><h2 id="next-guest-heading">{{ $next->guest->name }}</h2><p>{{ $next->service_name }} · {{ $next->staff->name }}</p><div class="next-guest-actions"><a href="{{ route('admin.booking', $next) }}">Foglalás megnyitása ↗</a>@if(!$demoViewer && $nextPhone)<a href="tel:{{ $nextPhone }}" aria-label="{{ $next->guest->name }} hívása">Vendég hívása</a>@endif</div></div><div class="next-time">{{ $nextLocal->format('H:i') }}<small>{{ $nextLocal->format('Y. m. d.') }} · {{ $next->duration_minutes }} perc</small></div></section>
+    <section class="next-guest" aria-labelledby="next-guest-heading"><div><p class="eyebrow">KÖVETKEZŐ VENDÉG · {{ $nextDayLabel }}</p><h2 id="next-guest-heading">{{ $next->guest->name }}</h2><p>{{ $next->service_name }} · {{ $next->staff->name }}</p><div class="next-guest-actions"><a href="{{ route('admin.booking', $next) }}">Foglalás megnyitása ↗</a>@if(!$demoViewer && $nextPhone)<a href="tel:{{ $nextPhone }}" aria-label="{{ $next->guest->name }} hívása">Vendég hívása</a>@endif</div></div><div class="next-time">{{ $nextLocal->format('H:i') }}<small>{{ $nextLocal->format('Y. m. d.') }} · <span class="visit-duration">{{ $next->duration_minutes }} perc</span></small></div></section>
 @elseif($isTodayPage)
     <section class="next-guest" aria-labelledby="next-guest-heading"><div><p class="eyebrow">A KÖVETKEZŐ VENDÉG</p><h2 id="next-guest-heading">Nincs következő foglalás</h2><p>Az új időpontok itt jelennek meg.</p></div></section>
 @endif
@@ -121,7 +121,7 @@
         <div class="calendar-day-layout">
             <div class="calendar-timeline" style="--calendar-hour-height: {{ 60 * $timelinePixelsPerMinute }}px" aria-label="Szakemberek napi idősávjai">
                 @if($calendarStaff->isNotEmpty())
-                    <div class="calendar-timeline-scroll" tabindex="0" aria-label="Idővonal"><div class="calendar-timeline-inner" style="min-width: {{ 64 + $calendarStaff->count() * 230 }}px">
+                    <div class="calendar-timeline-scroll" @if($isTodayPage && $isActualToday) data-focus-offset="{{ max(0, $timelineStart->diffInMinutes($confirmedBookings->first(fn ($booking) => $booking->ends_at->isFuture())?->starts_at ?? now(), false) * $timelinePixelsPerMinute - 48) }}" @endif tabindex="0" aria-label="Idővonal"><div class="calendar-timeline-inner" style="min-width: {{ 64 + $calendarStaff->count() * 230 }}px">
                         <div class="calendar-timeline-head" style="grid-template-columns: 64px repeat({{ $calendarStaff->count() }}, minmax(0, 1fr))">
                             <span>Idő</span>
                             @foreach($calendarStaff as $person)

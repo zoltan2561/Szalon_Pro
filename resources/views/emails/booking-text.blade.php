@@ -4,7 +4,7 @@
 Kedves {!! $booking->guest->name !!}!
 
 {!! $booking->service_name !!}
-{{ $booking->starts_at->setTimezone($salon->timezone)->format('Y. m. d. H:i') }} ({{ $salon->timezone }})
+{{ $booking->starts_at->setTimezone($salon->timezone)->format('Y. m. d. H:i') }} ({{ $salon->timezone === 'Europe/Budapest' ? 'magyar idő' : $salon->timezone }})
 {!! $booking->staff->name !!} · {{ $booking->duration_minutes }} perc
 {!! $salon->address !!}
 @include('components.price', ['amount'=>$booking->price, 'kind'=>$booking->price_kind])
@@ -18,4 +18,4 @@ A hivatkozások bizalmasak és {{ $booking->token_expires_at->setTimezone($salon
 
 @if($kind!=='cancelled'){!! $salon->terms !!}@endif
 
-Kérdésed van? {!! $salon->phone !!} · {!! $salon->email !!}
+@if($salon->phone || $salon->email)Kérdésed van? {!! implode(' · ', array_filter([$salon->phone, $salon->email])) !!}@endif

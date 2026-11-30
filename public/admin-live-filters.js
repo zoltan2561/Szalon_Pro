@@ -8,7 +8,13 @@ document.querySelectorAll('form[data-auto-filter]').forEach(form => {
     let timer;
     let activeRequest;
 
+    const focusTimeline = root => {
+        const timeline = root.querySelector('[data-focus-offset]');
+        if (timeline) timeline.scrollTop = Number(timeline.dataset.focusOffset);
+    };
+    if (kind === 'calendar') focusTimeline(document);
     const bindCalendarTracks = root => {
+        focusTimeline(root);
         root.querySelectorAll('[data-calendar-create]').forEach(track => {
             track.addEventListener('click', event => {
                 if (event.target !== track || event.button !== 0) return;

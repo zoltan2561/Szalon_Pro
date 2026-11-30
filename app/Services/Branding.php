@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Salon;
-use Illuminate\Support\Facades\Storage;
 
 class Branding
 {
@@ -19,6 +18,10 @@ class Branding
         $accent = $salon->accent ?: $preset['accent'];
         $showHero = (bool) $salon->hero_image || $salon->demo;
 
+        $studio = collect($salon->gallery ?? [])->first(fn (string $path): bool => $path !== $salon->hero_image);
+        $words = preg_split('/\s+/u', trim($salon->name), flags: PREG_SPLIT_NO_EMPTY);
+        $monogram = count($words) < 2 ? mb_substr($salon->name, 0, 2) : mb_substr($words[0], 0, 1).mb_substr(end($words), 0, 1);
+
         return $appearance + [
             'theme' => $salon->theme,
             'label' => $preset['label'],
@@ -30,11 +33,13 @@ class Branding
             'secondary' => $appearance['secondary'] ?? $appearance['surface'],
             'font' => $salon->font,
             'show_hero' => $showHero,
-            'hero' => $salon->hero_image ? Storage::url($salon->hero_image) : ($salon->demo ? asset('assets/branding/'.$preset['image'].'-hero.webp') : null),
-            'hero_mobile' => $salon->hero_image ? Storage::url($salon->hero_image) : ($salon->demo ? asset('assets/branding/'.$preset['image'].'-hero-mobile.webp') : null),
-            'studio' => $salon->hero_image ? Storage::url($salon->hero_image) : ($salon->demo ? asset('assets/branding/'.$preset['image'].'-studio.webp') : null),
+            'hero' => $salon->hero_image ? asset('storage/'.$salon->hero_image) : ($salon->demo ? asset('assets/branding/'.$preset['image'].'-hero.webp') : null),
+            'hero_mobile' => $salon->hero_image ? asset('storage/'.$salon->hero_image) : ($salon->demo ? asset('assets/branding/'.$preset['image'].'-hero-mobile.webp') : null),
+            'studio_path' => $studio,
+            'studio' => $studio ? asset('storage/'.$studio) : ($salon->demo ? asset('assets/branding/'.$preset['image'].'-studio.webp') : null),
             'custom_hero' => (bool) $salon->hero_image,
-            'logo' => $salon->logo ? Storage::url($salon->logo) : asset('assets/branding/sp-mark.png'),
+            'logo' => $salon->logo ? asset('storage/'.$salon->logo) : ($salon->demo ? asset('assets/branding/sp-mark.png') : null),
+            'monogram' => mb_strtoupper($monogram),
             'custom_logo' => (bool) $salon->logo,
         ];
     }

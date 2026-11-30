@@ -8,4 +8,4 @@ Véleményt írok a Google-on: {!! $salon->review_url !!}
 
 Nem kérek több értékeléskérő üzenetet: {!! $unsubscribeUrl !!}
 
-{!! $salon->name !!} · {!! $salon->address !!} · {!! $salon->email !!}
+{!! implode(' · ', array_filter([$salon->name, $salon->address, $salon->email])) !!}

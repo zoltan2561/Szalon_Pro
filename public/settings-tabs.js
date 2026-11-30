@@ -131,6 +131,23 @@
     };
     form.addEventListener('input', markDirty);
     form.addEventListener('change', markDirty);
+    document.querySelectorAll('[data-tagline-example]').forEach(button => {
+        button.addEventListener('click', () => {
+            const tagline = form.elements.namedItem('tagline');
+            tagline.value = button.dataset.taglineExample;
+            tagline.dispatchEvent(new Event('input', { bubbles: true }));
+            tagline.focus();
+        });
+    });
+    document.querySelectorAll('.preset-card').forEach(preset => {
+        preset.addEventListener('submit', event => {
+            if (dirty && !window.confirm('A módosításaid még nincsenek mentve. Alkalmazod az arculatot, és elveted a módosításokat?')) {
+                event.preventDefault();
+                return;
+            }
+            dirty = false;
+        });
+    });
     if (serverErrorField) markDirty();
     form.addEventListener('submit', () => { dirty = false; });
     window.addEventListener('beforeunload', event => {

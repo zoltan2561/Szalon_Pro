@@ -30,7 +30,7 @@
     <label>Nyitókép (fekvő JPG, PNG, WebP; legfeljebb 4 MB)<input type="file" name="hero_image" accept="image/png,image/jpeg,image/webp"></label>
     @if($salon->hero_image)<label class="check"><input type="checkbox" name="reset_hero" value="1"><span>{{ $salon->demo ? 'A profil eredeti hangulatképét használom' : 'A saját nyitóképet eltávolítom' }}</span></label>@endif
     <label>Saját logó (JPG, PNG, WebP; legfeljebb 2 MB)<input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
-    @if($salon->logo)<label class="check"><input type="checkbox" name="reset_logo" value="1"><span>A mellékelt SP-logót használom</span></label>@endif
+    @if($salon->logo)<label class="check"><input type="checkbox" name="reset_logo" value="1"><span>{{ $salon->demo ? 'A SzalonPRO logóját használom' : 'A szalon monogramját használom' }}</span></label>@endif
     <label>Referenciafotók (legfeljebb 8 kép, képenként 4 MB)<input type="file" name="gallery[]" accept="image/png,image/jpeg,image/webp" multiple></label>
     <label class="check"><input type="checkbox" name="clear_gallery" value="1"><span>Korábbi referenciafotók eltávolítása a weboldalról</span></label>
     <label class="check"><input type="checkbox" name="content_rights" value="1" @checked(old('content_rights')) @required(!$salon->content_rights_accepted_at)><span>A megadott szövegek és képek felhasználására jogosult vagyok.</span></label>

@@ -34,7 +34,10 @@ class AppServiceProvider extends ServiceProvider
             $context = request()->attributes->get('error_contact');
             if (! is_array($context)) {
                 try {
-                    $salon = request()->attributes->get('current_salon') ?? Salon::query()->first(['name', 'phone', 'email']);
+                    $salon = request()->attributes->get('current_salon');
+                    if (! $salon && app(TenantContext::class)->isCentralHost()) {
+                        $salon = Salon::query()->first(['name', 'phone', 'email']);
+                    }
                 } catch (\Throwable) {
                     $salon = null;
                 }

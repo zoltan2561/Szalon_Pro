@@ -24,6 +24,7 @@ use App\Models\WorkException;
 use App\Services\Availability;
 use App\Services\BookingService;
 use App\Services\NotificationSender;
+use App\Services\ResponsiveSalonImages;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -491,8 +492,10 @@ class SalonWorkflowTest extends TestCase
         SmsOutboxMessage::factory()->create(['booking_id' => $booking->id]);
         Storage::fake('public');
         Storage::disk('public')->put('gallery/test.png', 'sample-image-bytes');
-        Storage::disk('public')->put('branding/hero.webp', 'hero-image-bytes');
-        Salon::current()->update(['gallery' => ['gallery/test.png'], 'hero_image' => 'branding/hero.webp', 'appearance' => ['layout' => 'split']]);
+        $images = app(ResponsiveSalonImages::class);
+        $hero = $images->store(UploadedFile::fake()->image('hero.png', 1600, 1000), 'branding', 'hero_image');
+        $masterBytes = Storage::disk('public')->get($hero);
+        Salon::current()->update(['gallery' => ['gallery/test.png'], 'hero_image' => $hero, 'appearance' => ['layout' => 'split']]);
         $path = storage_path('framework/testing-'.Str::uuid().'.backup');
         try {
             $this->artisan('salon:backup', ['--path' => $path])->assertSuccessful();
@@ -504,13 +507,14 @@ class SalonWorkflowTest extends TestCase
                 DB::table($table)->delete();
             }
             Storage::disk('public')->delete('gallery/test.png');
-            Storage::disk('public')->delete('branding/hero.webp');
+            Storage::disk('public')->deleteDirectory('branding');
             $this->artisan('salon:restore', ['path' => $path])->assertSuccessful();
             $restored = Booking::first();
             $this->assertSame($booking->manage_token, $restored->manage_token);
             $this->assertSame('guest@example.test', $restored->guest->email);
             $this->assertSame('sample-image-bytes', Storage::disk('public')->get('gallery/test.png'));
-            $this->assertSame('hero-image-bytes', Storage::disk('public')->get('branding/hero.webp'));
+            $this->assertSame($masterBytes, Storage::disk('public')->get($hero));
+            $this->assertSame(asset('storage/'.$hero).' 1600w', $images->srcset($hero));
             $this->assertSame('split', Salon::current()->appearance['layout']);
             $this->assertDatabaseCount('google_calendar_events', 1);
             $this->assertDatabaseCount('google_calendar_busies', 1);

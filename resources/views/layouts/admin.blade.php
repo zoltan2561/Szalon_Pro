@@ -48,10 +48,10 @@
         $displayWarnings->forget('password_reset');
     }
     $warningLabels = [
-        'mail' => 'Az e-mail értesítések és a jelszó-visszaállító levelek küldése még nincs beállítva. Kérd az üzemeltető segítségét.',
-        'password_reset_queue' => 'Néhány jelszó-visszaállító levél késik. Kérd az üzemeltető segítségét.',
+        'mail' => 'Az e-mail értesítések és a jelszó-visszaállító levelek küldése még nincs beállítva.',
+        'password_reset_queue' => 'Néhány jelszó-visszaállító levél késik.',
         'password_reset' => 'A jelszó-visszaállító levelek küldését be kell állítani.',
-        'sqlite_wal' => 'A foglalási adatbázis beállítását ellenőrizni kell. Kérd az üzemeltető segítségét.',
+        'sqlite_wal' => 'A foglalási adatbázis beállítását ellenőrizni kell.',
     ];
 @endphp
 @if($displayWarnings->isNotEmpty())<details class="notice compact-warning operation-status" aria-label="Működési figyelmeztetések"><summary>{{ $displayWarnings->count() }} működési teendő</summary><ul>@foreach($displayWarnings as $key => $warning)<li>{{ $warningLabels[$key] ?? $warning }}</li>@endforeach</ul><a href="{{ route('admin.notifications') }}">Állapot és teendők megnyitása →</a></details>@endif

@@ -30,6 +30,7 @@ use App\Services\Branding;
 use App\Services\NotificationSender;
 use App\Services\OperationsHealth;
 use App\Services\PublicContent;
+use App\Services\ResponsiveSalonImages;
 use App\Services\ServiceSelection;
 use App\Services\SmsGateway;
 use App\Services\SmsNotificationSender;
@@ -536,14 +537,14 @@ class AdminController extends Controller
                 $salon->hero_image = null;
             }
             if ($request->hasFile('hero_image')) {
-                $salon->hero_image = $request->file('hero_image')->store(($salon->tenant_id > 1 ? 'tenants/'.$salon->tenant_id.'/' : '').'branding', 'public');
+                $salon->hero_image = app(ResponsiveSalonImages::class)->store($request->file('hero_image'), ($salon->tenant_id > 1 ? 'tenants/'.$salon->tenant_id.'/' : '').'branding', 'hero_image');
             }
             if ($request->hasFile('logo')) {
                 $salon->logo = $request->file('logo')->store(($salon->tenant_id > 1 ? 'tenants/'.$salon->tenant_id.'/' : '').'branding', 'public');
             }
             $gallery = $request->boolean('clear_gallery') ? [] : ($salon->gallery ?? []);
             foreach ($request->file('gallery', []) as $file) {
-                $gallery[] = $file->store(($salon->tenant_id > 1 ? 'tenants/'.$salon->tenant_id.'/' : '').'gallery', 'public');
+                $gallery[] = app(ResponsiveSalonImages::class)->store($file, ($salon->tenant_id > 1 ? 'tenants/'.$salon->tenant_id.'/' : '').'gallery', 'gallery');
             }
             $salon->gallery = array_slice($gallery, -8);
             $salon->save();

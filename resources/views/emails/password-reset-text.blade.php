@@ -6,4 +6,4 @@ A munkatársi belépésedhez jelszó-visszaállítást kértek. A következő hi
 
 Ha nem te kérted, nincs teendőd. A jelszavad változatlan marad.
 
-{!! $salon->name !!} · {!! $salon->email !!}
+{!! implode(' · ', array_filter([$salon->name, $salon->email])) !!}

@@ -209,6 +209,12 @@ class BrandingTest extends TestCase
         $this->assertFalse($salon->appearance['show_team']);
         $this->assertSame('immersive', $salon->appearance['layout']);
         Storage::disk('public')->assertExists($salon->hero_image);
+        foreach ([480, 800, 1600] as $width) {
+            $path = $width === 1600 ? $salon->hero_image : substr($salon->hero_image, 0, -5).'-'.$width.'.webp';
+            $size = getimagesizefromstring(Storage::disk('public')->get($path));
+            $this->assertSame([$width, IMAGETYPE_WEBP], [$size[0], $size[2]]);
+        }
+        $this->get(route('home'))->assertSee('480w')->assertSee('800w')->assertSee('1600w');
         $this->get(route('home'))->assertOk()->assertSee('layout-immersive')->assertSee('--paper:#FFFFFF', false)->assertSee('Foglalok magamnak')->assertSee('storage/'.$salon->hero_image)->assertDontSee('Akik várnak rád');
         $this->post(route('admin.settings.save'), $this->settingsData($salon, $appearance) + ['published' => 1, 'reset_hero' => 1])->assertSessionHasNoErrors();
         $this->assertNull($salon->fresh()->hero_image);

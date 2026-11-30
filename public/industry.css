@@ -233,3 +233,11 @@ body.public.premium.public-home .hero.hero-without-image .hero-content{padding-i
 .premium .team-heading .eyebrow{color:var(--ink)}
 
 .premium.barber.public-home .service-number,.premium.barber.public-home .service-meta strong{color:var(--ink)}
+
+.salon-monogram{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:600 16px/1 'DM Sans',sans-serif;letter-spacing:.04em}
+.opening-page{margin:0;min-height:100svh;display:grid;place-items:center;background:#f4f3ee;color:#25372e;font:16px/1.6 'DM Sans',Arial,sans-serif}
+.opening-card{box-sizing:border-box;width:min(90%,520px);margin:2rem auto;padding:clamp(24px,7vw,56px);background:white;border-top:4px solid var(--accent);border-radius:12px;overflow-wrap:anywhere}
+.opening-card .brand-logo{object-fit:contain}.opening-card .opening-name{font-weight:600;margin:1rem 0}.opening-card h1{font:500 clamp(2.4rem,8vw,3.5rem)/1.05 'Playfair Display',Georgia,serif;margin:1rem 0}
+.opening-card a{color:inherit;display:block;padding:8px 0}.opening-card footer{border-top:1px solid #ddd;margin-top:24px;padding-top:8px;font-size:.875rem}
+.public .hero-secondary,.public .service-row h3 a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:640px){.public .mobile-menu nav{max-width:calc(100vw - 32px);box-sizing:border-box}.public .mobile-booking-bar{box-sizing:border-box;max-width:100%}.premium form[data-availability-submit]>.button{position:static}.public .brand>span:last-child{min-width:0;overflow-wrap:anywhere}}
