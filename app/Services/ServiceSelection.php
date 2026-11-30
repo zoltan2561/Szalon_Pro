@@ -15,14 +15,14 @@ class ServiceSelection
     {
         $ids = array_values(array_unique(array_map('intval', [$primary->id, ...$extras])));
         if (count($ids) > 5) {
-            throw ValidationException::withMessages(['extra_service_ids' => 'Egy alkalomhoz legfeljebb 5 szolgáltatást választhatsz.']);
+            throw ValidationException::withMessages(['extra_service_ids' => __('booking.you_can_choose_up_to_five_services_per_visit')]);
         }
         if (count($ids) === 1) {
             return $primary;
         }
         $services = Service::with('staff')->whereIn('id', $ids)->where('active', true)->get()->sortBy(fn (Service $service): int => array_search($service->id, $ids, true))->values();
         if ($services->count() !== count($ids)) {
-            throw ValidationException::withMessages(['extra_service_ids' => 'Az egyik szolgáltatás már nem foglalható. Válassz újra.']);
+            throw ValidationException::withMessages(['extra_service_ids' => __('booking.one_of_the_services_is_no_longer_available_please')]);
         }
         $eligibleIds = $services->first()->staff->where('active', true)->modelKeys();
         foreach ($services->skip(1) as $service) {
@@ -36,7 +36,7 @@ class ServiceSelection
         $combined->price = $services->sum('price');
         $combined->price_kind = $services->contains('price_kind', 'indicative') ? 'indicative' : ($services->contains('price_kind', 'from') ? 'from' : 'fixed');
         if ($combined->duration_minutes > 720 || $combined->price > 10000000) {
-            throw ValidationException::withMessages(['extra_service_ids' => 'Ez a szolgáltatáskombináció túl hosszú vagy túl nagy értékű. Kérj külön alkalmakat.']);
+            throw ValidationException::withMessages(['extra_service_ids' => __('booking.this_combination_would_be_too_long_or_too_expensive')]);
         }
         $combined->setRelation('staff', $primary->staff->whereIn('id', $eligibleIds)->values());
         $combined->setRelation('selectedServices', $services);

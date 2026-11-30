@@ -33,9 +33,9 @@ document.querySelectorAll('.public [data-availability-filter]').forEach(filter =
     const schedule = event => {
         const origin = document.activeElement;
         const step = event.target.name || 'date';
-        invalidate('Szabad időpontok keresése…');
+        invalidate(salonBookingText('looking_for_available_times'));
         if (!date.value || !date.checkValidity()) {
-            status.textContent = 'Adj meg érvényes napot a szabad időpontok kereséséhez.';
+            status.textContent = salonBookingText('enter_a_valid_date_to_search_for_available_times');
             booking.removeAttribute('aria-busy');
             return;
         }
@@ -101,15 +101,15 @@ document.querySelectorAll('.public [data-availability-filter]').forEach(filter =
                 const hasSlots = Boolean(slotList.querySelector('input[name="slot"]'));
                 booking.querySelector('.booking-slot-help')?.toggleAttribute('hidden', !hasSlots);
                 button.disabled = !hasSlots;
-                status.textContent = hasSlots ? 'A szabad időpontok frissültek. Válassz időpontot.' : 'Erre a napra nincs szabad időpont. Válassz másik napot.';
+                status.textContent = hasSlots ? salonBookingText('availability_has_been_updated_choose_a_time') : salonBookingText('there_are_no_available_times_on_this_date_please');
                 loaded = true;
             } catch (error) {
                 if (current !== sequence || error.name === 'AbortError') return;
                 status.textContent = error.message === 'limit'
-                    ? 'Túl sok keresés történt. Várj egy kicsit, majd használd a Szabad időpontok gombot.'
+                    ? salonBookingText('too_many_searches_wait_a_moment_then_use_the')
                     : error.message === 'changed'
-                        ? 'A foglalás időközben megváltozott vagy már nem módosítható. Nyisd meg újra a kezelőoldalt.'
-                        : 'Nem sikerült frissíteni az időpontokat. Használd a Szabad időpontok gombot.';
+                        ? salonBookingText('the_booking_has_changed_or_can_no_longer_be')
+                        : salonBookingText('could_not_update_available_times_use_the_available_times');
             } finally {
                 if (current === sequence) {
                     booking.removeAttribute('aria-busy');
@@ -120,7 +120,7 @@ document.querySelectorAll('.public [data-availability-filter]').forEach(filter =
     };
 
     date.addEventListener('input', () => {
-        invalidate('A dátum megváltozott. Válaszd ki az új napot.');
+        invalidate(salonBookingText('the_date_has_changed_select_the_new_date'));
         booking.removeAttribute('aria-busy');
     });
     date.addEventListener('change', schedule);

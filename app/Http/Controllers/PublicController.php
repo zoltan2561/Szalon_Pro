@@ -107,7 +107,7 @@ class PublicController extends Controller
     {
         $booking = $this->rebookingSource($token);
         if (! $booking) {
-            return redirect()->route('booking.form')->with('error', 'Az újrafoglalási link lejárt. Kérj új időpontot, vagy keresd a szalont.');
+            return redirect()->route('booking.form')->with('error', __('booking.your_rebooking_link_has_expired_book_a_new_appointment'));
         }
         $request->query->set('service_id', $request->query('service_id', $booking->service_id));
         $request->query->set('staff_id', $request->query('staff_id', $booking->staff_id));
@@ -125,12 +125,12 @@ class PublicController extends Controller
         $this->rejectAutomatedBooking($request);
         $source = $this->rebookingSource($token);
         if (! $source) {
-            return redirect()->route('booking.form')->with('error', 'Az újrafoglalási link lejárt. Kérj új időpontot, vagy keresd a szalont.');
+            return redirect()->route('booking.form')->with('error', __('booking.your_rebooking_link_has_expired_book_a_new_appointment'));
         }
         $data = $this->bookingData($request);
         if (mb_strtolower(trim((string) ($data['email'] ?? ''))) !== mb_strtolower((string) $source->guest->email)
             || trim($data['name']) !== $source->guest->name || (! $source->guest->email && ($data['phone'] ?? null) !== $source->guest->phone)) {
-            throw ValidationException::withMessages(['email' => 'A korábbi vendégadatok megváltoztak. Kérjük, keresd a szalont.']);
+            throw ValidationException::withMessages(['email' => __('booking.your_previous_contact_details_have_changed_please_contact_the')]);
         }
         $booking = $bookings->create($data, null, $source->guest);
         $request->session()->put('last_booking', $booking->id);
@@ -192,7 +192,7 @@ class PublicController extends Controller
             $bookings->change($booking, $data);
         }
 
-        return back()->with('success', $data['action'] === 'cancel' ? 'A foglalásodat lemondtad. Várunk egy másik időpontban!' : 'A foglalásodat áthelyeztük. Az új időpontot alább találod.');
+        return back()->with('success', $data['action'] === 'cancel' ? __('booking.you_have_cancelled_your_booking_we_hope_to_see') : __('booking.your_booking_has_been_rescheduled_your_new_time_is'));
     }
 
     public function bookingData(Request $request, bool $manual = false): array
@@ -207,7 +207,7 @@ class PublicController extends Controller
             'email' => ($emailRequired ? 'required' : 'nullable').'|email:rfc|max:200', 'phone' => ($phoneRequired ? 'required' : 'nullable').'|string|max:40', 'request_key' => 'required|uuid',
             'guest_id' => $manual ? 'nullable|integer|exists:guests,id' : 'prohibited', 'waitlist_entry_id' => $manual ? 'nullable|integer|exists:waitlist_entries,id' : 'prohibited', 'sms_opt_in' => 'sometimes|boolean', 'terms' => $manual ? 'nullable' : 'accepted']);
         if (($phoneRequired || filled($data['phone'] ?? null)) && ! app(SmsGateway::class)->normalizeNumber($data['phone'] ?? null)) {
-            throw ValidationException::withMessages(['phone' => 'Érvényes, országkóddal megadható telefonszám szükséges.']);
+            throw ValidationException::withMessages(['phone' => __('booking.enter_a_valid_phone_number_with_a_country_code')]);
         }
         $data['referral_source'] = Salon::current()->featureEnabled('sharing')
             ? ($request->validate(['referral_source' => ['nullable', Rule::in(BookingLinks::Sources)]])['referral_source'] ?? null) : null;

@@ -1,4 +1,5 @@
 (() => {
+    if (document.documentElement.lang !== 'hu') return;
     const definitions = {
         date: { placeholder: 'ÉÉÉÉ. HH. NN.', label: 'Dátum', pattern: /^(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?$/ },
         time: { placeholder: 'ÓÓ:PP', label: 'Időpont', pattern: /^(\d{1,2}):(\d{2})$/ },

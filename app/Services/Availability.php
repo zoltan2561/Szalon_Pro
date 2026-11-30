@@ -18,15 +18,15 @@ class Availability
     public function parse(string $value): CarbonImmutable
     {
         if (! preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00[+-]\d{2}:\d{2}$/', $value)) {
-            throw ValidationException::withMessages(['starts_at' => 'Válassz egy időpontot a szabad időpontok közül.']);
+            throw ValidationException::withMessages(['starts_at' => __('booking.select_one_of_the_available_times')]);
         }
         try {
             $time = CarbonImmutable::parse($value);
         } catch (\Throwable) {
-            throw ValidationException::withMessages(['starts_at' => 'Érvénytelen időpont.']);
+            throw ValidationException::withMessages(['starts_at' => __('booking.invalid_time')]);
         }
         if ($time->format('Y-m-d\TH:i:sP') !== $value) {
-            throw ValidationException::withMessages(['starts_at' => 'Érvénytelen időpont.']);
+            throw ValidationException::withMessages(['starts_at' => __('booking.invalid_time')]);
         }
 
         return $time->utc();

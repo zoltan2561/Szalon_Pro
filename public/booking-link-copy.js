@@ -13,12 +13,12 @@ document.querySelectorAll('[data-booking-link-save]').forEach(panel => {
             if (!navigator.clipboard?.writeText) throw new Error('clipboard-unavailable');
             await navigator.clipboard.writeText(link.href);
             fallback.hidden = true;
-            status.textContent = 'A kezelési linket a vágólapra másoltuk. Mentsd el egy biztonságos helyre.';
+            status.textContent = salonBookingText('your_booking_link_was_copied_keep_it_somewhere_safe');
         } catch {
             fallback.hidden = false;
             value.focus();
             value.select();
-            status.textContent = 'A másolást a böngésző nem engedte. Másold ki a kijelölt linket, vagy nyisd meg a Foglalásom kezelése oldalt és mentsd el.';
+            status.textContent = salonBookingText('your_browser_could_not_copy_the_link_copy_the');
         } finally {
             button.disabled = false;
         }

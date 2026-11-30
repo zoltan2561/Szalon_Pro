@@ -17,20 +17,20 @@
         header.className = 'staff-picker-heading';
         const title = document.createElement('h2');
         title.id = `${dialog.id}-title`;
-        title.textContent = 'Kit választasz?';
+        title.textContent = salonBookingText('which_specialist_would_you_like');
         const close = document.createElement('button');
         close.type = 'button';
         close.className = 'staff-picker-close';
-        close.textContent = 'Bezárás';
+        close.textContent = salonBookingText('close');
         close.addEventListener('click', () => dialog.close());
         header.append(title, close);
         const hint = document.createElement('p');
         hint.className = 'staff-picker-hint';
-        hint.textContent = 'A kiválasztott szolgáltatásokat végző szakemberek.';
+        hint.textContent = salonBookingText('specialists_who_provide_your_selected_services');
         const choices = document.createElement('div');
         choices.className = 'staff-picker-options';
         choices.setAttribute('role', 'group');
-        choices.setAttribute('aria-label', 'Szakemberek');
+        choices.setAttribute('aria-label', salonBookingText('specialists'));
         dialog.append(header, hint, choices);
         select.after(trigger);
         document.body.append(dialog);
@@ -42,8 +42,8 @@
             if (enabled) select.setAttribute('aria-hidden', 'true');
             trigger.hidden = !enabled;
             trigger.disabled = select.disabled || busy;
-            trigger.textContent = select.selectedOptions[0]?.label || 'Válassz szakembert';
-            trigger.setAttribute('aria-label', `Szakember: ${trigger.textContent}`);
+            trigger.textContent = select.selectedOptions[0]?.label || salonBookingText('choose_a_specialist');
+            trigger.setAttribute('aria-label', salonBookingText('staff_picker', {name: trigger.textContent}));
             if (dialog.open && (!enabled || busy || select.disabled)) dialog.close();
         };
         trigger.addEventListener('click', () => {

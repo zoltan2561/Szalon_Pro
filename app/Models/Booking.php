@@ -63,13 +63,13 @@ class Booking extends Model
 
     public function label(): string
     {
-        return ['confirmed' => 'Visszaigazolt', 'completed' => 'Elvégezve', 'cancelled' => 'Lemondva', 'no_show' => 'Nem jelent meg'][$this->status];
+        return ['confirmed' => __('booking.confirmed'), 'completed' => __('booking.completed'), 'cancelled' => __('booking.cancelled'), 'no_show' => __('booking.no_show')][$this->status];
     }
 
     public function visitLabel(): string
     {
         if ($this->status === 'confirmed') {
-            return $this->started_at ? 'Folyamatban' : ($this->arrived_at ? 'Megérkezett' : $this->label());
+            return $this->started_at ? __('booking.in_progress') : ($this->arrived_at ? __('booking.arrived') : $this->label());
         }
 
         return $this->label();

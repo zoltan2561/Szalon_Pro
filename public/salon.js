@@ -1,3 +1,8 @@
+const bookingTranslations = JSON.parse(document.getElementById('booking-translations')?.textContent || '{}');
+function salonBookingText(key, values = {}) {
+    return bookingTranslations[key].replace(/:(\w+)/g, (placeholder, name) => values[name] ?? placeholder);
+}
+
 const moreButtons = document.querySelectorAll('[data-open-more]');
 const moreSheet = document.querySelector('#admin-more-menu');
 if (moreButtons.length && moreSheet instanceof HTMLDialogElement) {
@@ -60,7 +65,7 @@ document.querySelectorAll('.booking-submit').forEach(form => {
             const button = form.querySelector('button[type=submit], button:not([type])');
             if (button) {
                 button.disabled = true;
-                button.textContent = 'Foglalás mentése…';
+                button.textContent = salonBookingText('saving_your_booking');
             }
         }
     });
@@ -80,7 +85,7 @@ document.querySelectorAll('.booking-submit').forEach(form => {
         const time = slot?.querySelector('strong')?.textContent?.trim();
         const staff = slot?.querySelector('small')?.textContent?.trim();
         if (time && staff) {
-            selectedSlotNote.textContent = `Kiválasztva: ${time} · ${staff}`;
+            selectedSlotNote.textContent = salonBookingText('selected_slot', {time, staff});
             selectedSlotNote.hidden = false;
         }
     };
@@ -101,7 +106,7 @@ document.querySelectorAll('[data-print]').forEach(button => button.addEventListe
 
 document.querySelectorAll('[data-confirm-cancel]').forEach(button => {
     button.addEventListener('click', event => {
-        if (!window.confirm(button.dataset.confirmMessage || 'Biztosan lemondod ezt a foglalást?')) event.preventDefault();
+        if (!window.confirm(button.dataset.confirmMessage || salonBookingText('cancel_this_booking'))) event.preventDefault();
     });
 });
 
@@ -222,7 +227,7 @@ if (manualFilters && manualBooking) {
         const status = manualFilters.querySelector('[data-nearest-status]');
         const params = new URLSearchParams(new FormData(manualFilters));
         if (nearest) params.set('nearest', '1');
-        status.textContent = 'Szabad időpontok keresése…';
+        status.textContent = salonBookingText('looking_for_available_times');
         manualBooking.setAttribute('aria-busy', 'true');
         manualBooking.querySelector('[data-calendar-slot-unavailable]')?.remove();
         if (manualSelection) manualSelection.hidden = true;
@@ -314,7 +319,7 @@ document.querySelectorAll('[data-quick-sheet]').forEach(sheet => {
             const result = await response.json();
             if (sequence !== latestPreview) return;
             if (date.value && response.ok && Array.isArray(result.slots)) {
-                if (!result.slots.length) { preview.textContent = 'Erre a napra nincs szabad időpont. Válassz másik napot.'; return; }
+                if (!result.slots.length) { preview.textContent = salonBookingText('there_are_no_available_times_on_this_date_please'); return; }
                 result.slots.forEach(slot => slots.add(new Option(slot.label, slot.token)));
                 slotsLabel.hidden = false;
                 token.value = slots.value;

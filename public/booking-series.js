@@ -19,19 +19,19 @@ document.querySelectorAll('[data-repeat-booking]').forEach(section => {
         dates.replaceChildren();
         total.textContent = '';
         retry.hidden = true;
-        if (summary) { summary.hidden = count.value === '1'; summary.textContent = count.value + ' alkalom ellenőrzése…'; }
-        if (saveLabel) saveLabel.textContent = count.value === '1' ? singleLabel : count.value + ' időpont ' + (form.closest('.admin') ? 'mentése' : 'véglegesítése');
+        if (summary) { summary.hidden = count.value === '1'; summary.textContent = salonBookingText('checking_visits', {count: count.value}); }
+        if (saveLabel) saveLabel.textContent = count.value === '1' ? singleLabel : salonBookingText(form.closest('.admin') ? 'save_visits' : 'confirm_visits', {count: count.value});
         weeks.disabled = count.value === '1';
         if (count.value === '1' || !selected) {
             form.dataset.repeatReady = count.value === '1' ? 'true' : 'false';
             done.disabled = !selected;
-            status.textContent = count.value === '1' ? 'Most egy alkalmat foglalsz.' : 'Először válassz szabad időpontot.';
+            status.textContent = count.value === '1' ? salonBookingText('single_visit') : salonBookingText('choose_an_available_time_first');
             form.dispatchEvent(new Event('booking:repeat-updated'));
             return;
         }
         form.dataset.repeatReady = 'false';
         done.disabled = true;
-        status.textContent = 'A következő alkalmak ellenőrzése…';
+        status.textContent = salonBookingText('checking_upcoming_visits');
         form.dispatchEvent(new Event('booking:repeat-updated'));
         const target = new URL(section.dataset.previewUrl);
         const params = new URLSearchParams({service_id: form.querySelector('input[name=service_id]').value, slot: selected.value, repeat_count: count.value, repeat_weeks: weeks.value});
@@ -45,18 +45,18 @@ document.querySelectorAll('[data-repeat-booking]').forEach(section => {
             if (current !== sequence) return;
             result.dates.forEach(date => {
                 const item = document.createElement('li');
-                item.textContent = date.label + (date.available ? ' · Szabad' : ' · Nem foglalható');
+                item.textContent = date.label + (date.available ? salonBookingText('available') : salonBookingText('unavailable'));
                 item.className = date.available ? '' : 'repeat-conflict';
                 dates.append(item);
             });
-            total.textContent = 'Alkalmanként: ' + result.display_price + ' · Összesen: ' + result.display_total;
-            if (summary) summary.textContent = count.value + ' alkalom · ' + (weeks.value === '1' ? 'hetente' : weeks.value + ' hetente') + ' · Összesen: ' + result.display_total;
-            status.textContent = result.available ? 'Mindegyik felsorolt alkalom szabad. A mentéssel mindet lefoglalod.' : 'Nem minden alkalom szabad. Válassz másik kezdést, ritmust vagy kevesebb alkalmat.';
+            total.textContent = salonBookingText('series_total', {price: result.display_price, total: result.display_total});
+            if (summary) summary.textContent = salonBookingText('series_summary', {count: count.value, interval: weeks.value === '1' ? salonBookingText('week_lower') : salonBookingText('weeks_interval', {count: weeks.value}), total: result.display_total});
+            status.textContent = result.available ? salonBookingText('all_listed_times_are_available_confirm_to_book_them') : salonBookingText('some_times_are_unavailable_choose_a_different_start_interval');
             form.dataset.repeatReady = result.available ? 'true' : 'false';
             done.disabled = !result.available;
         } catch (error) {
             if (current !== sequence || error.name === 'AbortError') return;
-            status.textContent = 'Az alkalmakat nem sikerült ellenőrizni. Próbáld újra, vagy válassz egy alkalmat.';
+            status.textContent = salonBookingText('we_couldnt_check_the_visits_try_again_or_choose');
             retry.hidden = false;
         } finally {
             if (current === sequence) form.dispatchEvent(new Event('booking:repeat-updated'));

@@ -59,7 +59,7 @@ document.querySelectorAll('.booking-submit').forEach(form => {
         review.querySelector('[data-review-date]').textContent = review.dataset.date;
         review.querySelector('[data-review-price]').textContent = review.dataset.price;
         review.querySelector('[data-review-duration]').textContent = review.dataset.duration;
-        review.querySelector('[data-review-slot]').textContent = time && staff ? `${time} · ${staff}` : 'Válassz egy szabad időpontot.';
+        review.querySelector('[data-review-slot]').textContent = time && staff ? `${time} · ${staff}` : salonBookingText('choose_an_available_time');
         if (submit) submit.disabled = !selected || form.getAttribute('aria-busy') === 'true' || form.dataset.repeatReady === 'false';
         if (guestFields) guestFields.hidden = !selected;
         const extrasDone = filter?.querySelector('[data-extras-done]');
@@ -124,7 +124,7 @@ document.addEventListener('click', event => {
         const status = document.querySelector('[data-availability-status]');
         if (status) {
             status.hidden = false;
-            status.textContent = 'Az adataid megadása előtt válassz egy szabad időpontot.';
+            status.textContent = salonBookingText('choose_an_available_time_before_entering_your_details');
         }
         document.getElementById('booking-slots')?.scrollIntoView({block: 'start'});
     }
