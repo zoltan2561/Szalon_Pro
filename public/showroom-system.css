@@ -142,8 +142,14 @@
     unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+.showroom {
+    --salon-deep: #143C32;
+    --barber-bg: #161714;
+    --nails-deep: #6E1F4B;
+}
+
 .showroom.salon {
-    --w-bg-deep: #143C32;
+    --w-bg-deep: var(--salon-deep);
     --w-bg: #F6F1E6;
     --w-surface: #FFFDF8;
     --w-ink: #17332B;
@@ -161,7 +167,7 @@
 }
 
 .showroom.barber {
-    --w-bg: #161714;
+    --w-bg: var(--barber-bg);
     --w-surface: #1F201C;
     --w-ink: #F4EBDD;
     --w-muted: #B8AE9E;
@@ -177,7 +183,7 @@
 }
 
 .showroom.nails {
-    --w-bg-deep: #6E1F4B;
+    --w-bg-deep: var(--nails-deep);
     --w-bg: #FBF4F1;
     --w-surface: #FFFFFF;
     --w-ink: #33142A;
