@@ -6,7 +6,9 @@ use App\Filament\SuperAdmin\Resources\TenantResource\Pages;
 use App\Http\Controllers\TenantImpersonationController;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Money;
 use App\Services\OwnerInvitations;
+use App\Services\SalonRegionalSettings;
 use App\Services\SubdomainLinker;
 use App\Services\TenantContext;
 use App\Services\TenantProvisioner;
@@ -14,6 +16,9 @@ use App\Services\TenantReachability;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
@@ -26,6 +31,7 @@ use Filament\Tables\Table;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use UnitEnum;
 
@@ -58,7 +64,29 @@ class TenantResource extends Resource
                 ->helperText('Az elérhetőség ellenőrzése után erre a címre küldheted a meghívót.')
                 ->visibleOn('create'),
             TextInput::make('domain')->label('Webcím')->disabled()->dehydrated(false)->visibleOn('edit'),
+            CheckboxList::make('enabled_locales')->label('Engedélyezett nyelvek')->options(['hu' => 'Magyar', 'en' => 'Angol', 'uk' => 'Ukrán'])->required()->default(['hu']),
+            Select::make('default_locale')->label('Alapértelmezett nyelv')->options(['hu' => 'Magyar', 'en' => 'Angol', 'uk' => 'Ukrán'])->required()->default('hu'),
+            Select::make('currency')->label('Pénznem')->options(array_combine(Money::Currencies, Money::Currencies))->required()->default('HUF'),
+            Checkbox::make('confirm_currency')->label(__('regional.confirm'))->visibleOn('edit'),
         ]);
+    }
+
+    /** @param array<string, mixed> $data */
+    public static function saveRegionalSettings(Tenant $tenant, array $data): void
+    {
+        $actorId = auth()->id();
+        try {
+            app(TenantContext::class)->run($tenant, fn () => app(SalonRegionalSettings::class)->update(
+                array_intersect_key($data, array_flip(['enabled_locales', 'default_locale', 'currency'])),
+                'superadmin', $actorId, (bool) ($data['confirm_currency'] ?? false)
+            ));
+        } catch (ValidationException $exception) {
+            $messages = [];
+            foreach ($exception->errors() as $key => $errors) {
+                $messages['data.'.$key] = $errors;
+            }
+            throw ValidationException::withMessages($messages);
+        }
     }
 
     public static function table(Table $table): Table

@@ -27,6 +27,10 @@ A **Belépés a szalonba** művelet két percig érvényes, egyszer használhat�
 
 A tenant Filament-munkatere `/szalon-admin`. Innen elérhető a napi naptár, a foglaláslista, a vendéglista, a szolgáltatás- és árkezelés, a munkatársak, valamint az arculat és tartalom szerkesztése. Az új beállítások a saját szalonrekord JSON-adataiban maradnak, a közös kód és verzió változtatása nélkül.
 
+## Nyelvek és pénznem
+
+A szalon nyelveit, alapnyelvét és pénznemét a tulajdonos a Beállítások oldalon, a főadmin pedig az ügyfélpéldány űrlapján kezeli. Parancssorból először például a `php artisan salon:configure pilot --locales=hu,uk --default-locale=hu --currency=UAH --dry-run` parancs mutatja a tervezett állapotot. A `--dry-run` elhagyásával csak a megnevezett szalon frissül. Meglévő összegeknél a pénznemváltást a `--confirm-currency` kapcsoló erősíti meg. A számértékek változatlanok maradnak. A változások időpontja, forrása, a korábbi és az új beállítás, valamint felületi mentésnél a felhasználó azonosítója a `salon_regional_changes` táblában követhető.
+
 ## Naptárszinkron és naplózás
 
 A `salon:google-sync` ötpercenként ellenőrzi az aktív szalonok naptárait. A harmadik egymást követő hiba után a következő automatikus próbálkozás 30 perc múlva esedékes. További hibáknál a várakozás 1 órára, 2 órára, végül 6 órára nő. A többi kapcsolat frissítése folytatódik. A szalon adminisztrátora a Google Naptár oldalon láthatja a következő próbálkozás idejét, azonnali frissítést indíthat, vagy újra megadhatja a Google-engedélyt. Sikeres szinkron után visszaáll az ötperces ütem.
@@ -106,6 +110,8 @@ A csomagok telepítését a migrációk, a demók előkészítése, a Filament-e
 A megnyitás után a `salon:tenants --smoke` minden aktív példány és konfigurált demó `/up` és `/` címét ellenőrzi. A sikerhez HTTP 200, a webhelyhez tartozó `X-SzalonPRO-Host` fejléc a `/up` válaszon, valamint valódi kezdőoldal szükséges. Az eredmény a `tenant-smoke.txt` fájlba kerül. Ha egy host hibázik, a szkript hibakódot ad, az összes host eredménye látható, és a már megnyitott alkalmazás elérhető marad. A host javítása után ismételd meg az ellenőrzést. A `salon:tenants` kapcsoló nélkül listázza az összes tenant állapotát, nyelveit, pénznemét, aldomain-bekötését és az utolsó foglalás létrehozásának idejét.
 
 ### Első 1V átállás a két önálló demóról
+
+A központi demóhubon ellenőrizd a `SALON_DEMO_HUB=true` beállítást és mindhárom külön célcímet. A `SALON_DEMO_SALON_URL` a központi fodrászbemutatóra, a `SALON_DEMO_BARBER_URL` a barber hostra, a `SALON_DEMO_NAILS_URL` a körmös hostra mutasson. Üres célcímekkel hiányoznak a megfelelő demókártyák linkjei. Konfiguráció-gyorsítótárazás után a telefonos nézetből is nyisd meg mindhárom vendég- és tulajdonosi demót.
 
 1. A barber és a nails korábbi alkalmazását, SQLite-adatbázisát, feltöltéseit és pontos linkcélját külön mentsd. A titkos konfigurációhoz a védett üzemeltetői tárolót használd. Az eredeti könyvtárakat a sikeres átállás után legalább hét napig tartsd meg. Nézd át az aktív tenantok hostjait is. Ha például egy aktív pilot vagy régi QA-példány DNS-e hiányzik, kérj döntést a tulajdonosától a DNS helyreállításáról vagy a tenant állapotáról. A smoke az ilyen hostot hibaként jelzi.
 2. Az első munkamenetben indítsd a szkriptet az opcionális `--pause-for-demo-links` kapcsolóval. A mentés, a migrációk, a demótelepítő és az eszközök frissítése után a szkript karbantartási módban megvárja a linkcserét. A második munkamenetben a `salon:tenants` kimenetében ellenőrizd a `barber` és `nails` példányt.

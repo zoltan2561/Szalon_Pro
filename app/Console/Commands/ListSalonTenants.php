@@ -24,7 +24,7 @@ class ListSalonTenants extends Command
         $origins = [rtrim(config('app.url'), '/')];
         foreach (Tenant::orderBy('id')->get() as $tenant) {
             $salon = $salons->get($tenant->id);
-            $rows[] = [$tenant->domain, $tenant->status, implode(', ', $salon?->enabled_locales ?? ['hu']), $salon?->currency ?? 'HUF', $this->linkStatus($tenant), $latest->get($tenant->id) ?? '—'];
+            $rows[] = [$tenant->domain, $tenant->status, implode(', ', $salon?->languages() ?? ['hu']), $salon?->currency ?? 'HUF', $this->linkStatus($tenant), $latest->get($tenant->id) ?? '—'];
             if ($tenant->status === 'active') {
                 $origins[] = $tenant->url();
             }
