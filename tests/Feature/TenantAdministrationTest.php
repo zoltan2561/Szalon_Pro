@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\SuperAdmin\Resources\TenantResource\Pages\CreateTenant;
 use App\Filament\SuperAdmin\Resources\TenantResource\Pages\EditTenant;
+use App\Filament\SuperAdmin\Resources\TenantResource\Pages\ViewTenant;
 use App\Models\Guest;
 use App\Models\Salon;
 use App\Models\Tenant;
@@ -64,12 +65,16 @@ class TenantAdministrationTest extends TestCase
         Livewire::test(EditTenant::class, ['record' => $tenant->id])
             ->fillForm(['name' => 'Átnevezett szalon', 'status' => 'suspended'])
             ->call('save')->assertHasNoFormErrors();
+        $this->assertSame('active', $tenant->fresh()->status);
+        Livewire::test(ViewTenant::class, ['record' => $tenant->id])->callAction('suspend');
         $this->assertSame('suspended', $tenant->fresh()->status);
         $this->get($tenant->url().'/')->assertStatus(503);
 
         Livewire::test(EditTenant::class, ['record' => $tenant->id])
             ->fillForm(['name' => 'Átnevezett szalon', 'status' => 'active'])
             ->call('save')->assertHasNoFormErrors();
+        Livewire::test(ViewTenant::class, ['record' => $tenant->id])->callAction('activate');
+        $this->assertSame('active', $tenant->fresh()->status);
         app(TenantContext::class)->run($tenant->fresh(), function (): void {
             $this->assertSame('Átnevezett szalon', Salon::current()->name);
             $this->assertSame(1, User::count());
@@ -111,14 +116,16 @@ class TenantAdministrationTest extends TestCase
         $this->get($response->headers->get('Location'))->assertNotFound();
     }
 
-    public function test_customer_panel_is_available_to_its_owner_with_existing_workflow_links(): void
+    public function test_customer_panel_opens_the_owners_daily_workspace(): void
     {
         Salon::factory()->create();
         $owner = User::factory()->create(['role' => 'owner']);
 
-        $this->actingAs($owner)->get('/szalon-admin')->assertOk()
-            ->assertSee('Mai nap')
-            ->assertSee('Arculat és tartalom')->assertDontSee('ui-avatars.com')->assertDontSee('filament-panels::layout');
+        $this->actingAs($owner)->get('/szalon-admin')->assertRedirect(route('admin.today'));
+        $this->get(route('admin.today'))->assertOk()
+            ->assertSee(route('admin.settings'))
+            ->assertSee(route('admin.services'))
+            ->assertSee(route('admin.staff'));
     }
 
     public function test_filament_scripts_have_a_nonce_without_weakening_guest_page_policy(): void

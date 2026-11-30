@@ -17,6 +17,7 @@ class TenantImpersonationController extends Controller
         $actor = $request->user();
         abort_unless($actor?->is_super_admin && (int) $actor->tenant_id === 1
             && ! $actor->isDemoViewer() && app(TenantContext::class)->isCentralHost(), 403);
+        abort_if((int) $tenant->id === 1, 403);
         abort_unless($tenant->status === 'active', 409);
         $owner = User::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('role', 'owner')->where('is_demo_viewer', false)->firstOrFail();
         $token = bin2hex(random_bytes(32));
@@ -38,7 +39,7 @@ class TenantImpersonationController extends Controller
     {
         abort_unless(preg_match('/^[a-f0-9]{64}$/', $token), 404);
         $context = app(TenantContext::class);
-        [$owner, $actorId] = DB::transaction(function () use ($context, $token): array {
+        [$owner, $actorId, $ticketId] = DB::transaction(function () use ($context, $token): array {
             $ticket = DB::table('tenant_impersonations')->where('token_hash', hash('sha256', $token))
                 ->where('tenant_id', $context->id())->whereNull('used_at')->where('expires_at', '>', now())->lockForUpdate()->first();
             abort_unless($ticket, 404);
@@ -50,7 +51,7 @@ class TenantImpersonationController extends Controller
             $updated = DB::table('tenant_impersonations')->where('token_hash', hash('sha256', $token))->whereNull('used_at')->update(['used_at' => now()]);
             abort_unless($updated === 1, 404);
 
-            return [$owner, $actor->id];
+            return [$owner, $actor->id, $ticket->id];
         }, 5);
 
         Auth::guard()->logoutCurrentDevice();
@@ -59,7 +60,7 @@ class TenantImpersonationController extends Controller
         Auth::login($owner);
         $request->session()->regenerate();
         $request->session()->put('password_hash_web', Auth::guard()->hashPasswordForCookie($owner->getAuthPassword()));
-        $request->session()->put('impersonator_id', $actorId);
+        $request->session()->put(['impersonator_id' => $actorId, 'support_ticket_id' => $ticketId]);
 
         return redirect('/szalon-admin')->withHeaders(['Cache-Control' => 'no-store, private', 'Referrer-Policy' => 'no-referrer']);
     }
@@ -67,6 +68,9 @@ class TenantImpersonationController extends Controller
     public function stop(Request $request): RedirectResponse
     {
         abort_unless($request->session()->has('impersonator_id'), 403);
+        DB::table('tenant_impersonations')->where('id', $request->session()->get('support_ticket_id'))
+            ->where('tenant_id', app(TenantContext::class)->id())->where('user_id', $request->user()?->id)
+            ->whereNull('ended_at')->update(['ended_at' => now()]);
         Auth::guard()->logoutCurrentDevice();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

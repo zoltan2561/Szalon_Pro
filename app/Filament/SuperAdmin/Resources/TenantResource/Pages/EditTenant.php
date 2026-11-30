@@ -20,7 +20,7 @@ class EditTenant extends EditRecord
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
         abort_unless($record instanceof Tenant, 404);
-        app(TenantProvisioner::class)->update($record, array_intersect_key($data, array_flip(['name', 'status'])));
+        app(TenantProvisioner::class)->update($record, ['name' => $data['name'], 'status' => $record->status]);
 
         return $record->refresh();
     }

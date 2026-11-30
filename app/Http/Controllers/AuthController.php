@@ -42,6 +42,9 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        if ($request->session()->has('impersonator_id')) {
+            return app(TenantImpersonationController::class)->stop($request);
+        }
         $returnToGuestHome = $request->user()?->isDemoViewer() && $request->input('return_to') === 'guest';
         $destination = $request->user()?->isDemoViewer()
             ? ($request->input('return_to') === 'booking' ? 'booking.form' : 'home')

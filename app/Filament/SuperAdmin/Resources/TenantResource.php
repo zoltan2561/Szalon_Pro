@@ -6,20 +6,26 @@ use App\Filament\SuperAdmin\Resources\TenantResource\Pages;
 use App\Http\Controllers\TenantImpersonationController;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\OwnerInvitations;
+use App\Services\SubdomainLinker;
 use App\Services\TenantContext;
 use App\Services\TenantProvisioner;
+use App\Services\TenantReachability;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use UnitEnum;
 
@@ -47,56 +53,105 @@ class TenantResource extends Resource
                 ->helperText('Kisbetű, szám és kötőjel. Létrehozás után az aldomain nem módosítható.')
                 ->visibleOn('create'),
             TextInput::make('name')->label('Szalon neve')->required()->maxLength(120),
+            TextInput::make('owner_name')->label('Tulajdonos neve')->maxLength(120)->visibleOn('create'),
             TextInput::make('admin_email')->label('Tulajdonos e-mail-címe')->email()->required()->maxLength(200)
-                ->helperText('Az első belépéshez jelszó-visszaállítást kell kérni az új példány belépőoldalán.')
+                ->helperText('Az elérhetőség ellenőrzése után erre a címre küldheted a meghívót.')
                 ->visibleOn('create'),
             TextInput::make('domain')->label('Webcím')->disabled()->dehydrated(false)->visibleOn('edit'),
-            Select::make('status')->label('Elérhetőség')->options(['active' => 'Aktív', 'suspended' => 'Felfüggesztve'])
-                ->required()->visibleOn('edit')->native(false),
         ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
-            ->recordUrl(fn (Tenant $record): ?string => (int) $record->id === 1 ? null : self::getUrl('edit', ['record' => $record]))
-            ->columns([
-                TextColumn::make('name')->label('Szalon')->searchable()->sortable(),
-                TextColumn::make('domain')->label('Webcím')->searchable()
-                    ->url(fn (Tenant $record): string => $record->url())->openUrlInNewTab(),
-                TextColumn::make('admin_email')->label('Tulajdonos e-mail-címe')
-                    ->state(fn (Tenant $record): ?string => User::withoutGlobalScopes()->where('tenant_id', $record->id)->where('role', 'owner')->where('is_demo_viewer', false)->value('email')),
-                TextColumn::make('status')->label('Elérhetőség')->badge()
-                    ->formatStateUsing(fn (string $state): string => $state === 'active' ? 'Aktív' : 'Felfüggesztve')
-                    ->color(fn (string $state): string => $state === 'active' ? 'success' : 'warning'),
-                TextColumn::make('created_at')->label('Létrehozva')->dateTime('Y. m. d. H:i')->timezone('Europe/Budapest')->sortable()->toggleable(isToggledHiddenByDefault: true),
-            ])
+            ->recordUrl(fn (Tenant $record): string => self::getUrl('view', ['record' => $record]))
+            ->contentGrid(['lg' => 2, '2xl' => 3])
+            ->columns([Stack::make([
+                TextColumn::make('name')->label('Szalon')->searchable()->sortable()->weight('bold'),
+                TextColumn::make('domain')->label('Webcím')->searchable()->wrap(),
+                TextColumn::make('status')->label('Állapot')->badge()
+                    ->formatStateUsing(fn (string $state): string => $state === 'active' ? 'Aktív' : 'Felfüggesztve'),
+                TextColumn::make('reachability_status')->state(fn (Tenant $record): string => TenantReachability::label($record->reachability_status)),
+                TextColumn::make('invitation')->state(fn (Tenant $record): string => OwnerInvitations::label($record)),
+                TextColumn::make('overview')->state(fn (Tenant $record): string => self::overview($record))->wrap(),
+            ])])
             ->filters([SelectFilter::make('status')->label('Elérhetőség')->options(['active' => 'Aktív', 'suspended' => 'Felfüggesztve'])])
             ->recordActions([ActionGroup::make([
-                EditAction::make()->label('Szerkesztés'),
-                Action::make('suspend')->label('Felfüggesztés')->color('warning')->requiresConfirmation()
-                    ->modalDescription('A szalon és az admin átmenetileg nem lesz elérhető. Az adatok megmaradnak.')
-                    ->visible(fn (Tenant $record): bool => $record->status === 'active' && $record->slug !== 'demo')
-                    ->authorize(fn (): bool => self::canViewAny())
-                    ->action(fn (Tenant $record) => app(TenantProvisioner::class)->update($record, ['name' => $record->name, 'status' => 'suspended']))
-                    ->successNotificationTitle('Az ügyfélpéldány felfüggesztve.'),
-                Action::make('activate')->label('Újraaktiválás')->color('success')->requiresConfirmation()
-                    ->visible(fn (Tenant $record): bool => $record->status === 'suspended')
-                    ->authorize(fn (): bool => self::canViewAny())
-                    ->action(fn (Tenant $record) => app(TenantProvisioner::class)->update($record, ['name' => $record->name, 'status' => 'active']))
-                    ->successNotificationTitle('Az ügyfélpéldány újra aktív.'),
-                Action::make('impersonate')->label('Belépés a szalonba')->requiresConfirmation()
-                    ->modalDescription('A szalon tulajdonosaként lépsz be. A belépés naplózva lesz, és egyszer használható hivatkozással történik.')
-                    ->visible(fn (Tenant $record): bool => $record->status === 'active')
-                    ->authorize(fn (): bool => self::canViewAny())
-                    ->action(function (Tenant $record, Component $livewire): void {
-                        $response = app(TenantImpersonationController::class)->start(request(), $record);
-                        $livewire->redirect($response->getTargetUrl());
-                    }),
+                ...self::supportActions(),
             ])->label('Műveletek')])
             ->defaultSort('created_at', 'desc')
             ->emptyStateHeading('Még nincs ügyfélpéldány')
             ->emptyStateDescription('Az új példány saját beállításokkal és üres vendégkörrel indul.');
+    }
+
+    public static function supportActions(): array
+    {
+        return [
+            EditAction::make()->label('Szerkesztés'),
+            Action::make('suspend')->label('Felfüggesztés')->color('warning')->requiresConfirmation()
+                ->modalDescription('A szalon és az admin átmenetileg nem lesz elérhető. Az adatok megmaradnak.')
+                ->visible(fn (Tenant $record): bool => $record->status === 'active' && (int) $record->id !== 1)
+                ->authorize(fn (): bool => self::canViewAny())
+                ->action(fn (Tenant $record) => app(TenantProvisioner::class)->update($record, ['name' => $record->name, 'status' => 'suspended']))
+                ->successNotificationTitle('Az ügyfélpéldány felfüggesztve.'),
+            Action::make('activate')->label('Újraaktiválás')->color('success')->requiresConfirmation()
+                ->visible(fn (Tenant $record): bool => (int) $record->id !== 1 && $record->status === 'suspended')
+                ->authorize(fn (): bool => self::canViewAny())
+                ->action(fn (Tenant $record) => app(TenantProvisioner::class)->update($record, ['name' => $record->name, 'status' => 'active']))
+                ->successNotificationTitle('Az ügyfélpéldány újra aktív.'),
+            Action::make('impersonate')->label('Belépés a szalonba')->requiresConfirmation()
+                ->modalDescription('A szalon tulajdonosaként lépsz be. A belépés naplózva lesz, és egyszer használható hivatkozással történik.')
+                ->visible(fn (Tenant $record): bool => (int) $record->id !== 1 && $record->status === 'active')
+                ->authorize(fn (): bool => self::canViewAny())
+                ->action(function (Tenant $record, Component $livewire): void {
+                    $response = app(TenantImpersonationController::class)->start(request(), $record);
+                    $livewire->redirect($response->getTargetUrl());
+                }),
+            Action::make('linkSubdomain')->label('Aldomain bekötése')->requiresConfirmation()
+                ->visible(fn (Tenant $record): bool => (int) $record->id !== 1 && $record->reachability_status === 'placeholder')
+                ->authorize(fn (): bool => self::canViewAny())
+                ->action(function (Tenant $record): void {
+                    try {
+                        $message = app(SubdomainLinker::class)->link($record, false);
+                    } catch (\RuntimeException $exception) {
+                        Notification::make()->danger()->title($exception->getMessage())->send();
+
+                        return;
+                    }
+                    Notification::make()->success()->title('Aldomain bekötve')->body($message)->send();
+                }),
+            TenantOnboardingActions::check(),
+            TenantOnboardingActions::invite(),
+        ];
+    }
+
+    public static function overview(Tenant $record): string
+    {
+        $salon = DB::table('salons')->where('tenant_id', $record->id)->first();
+        $bookings = DB::table('bookings')->where('tenant_id', $record->id)
+            ->selectRaw('count(*) as total, max(created_at) as latest')->first();
+        $services = DB::table('services')->where('tenant_id', $record->id)->count();
+
+        return implode(' · ', [
+            $salon?->published ? 'Közzétéve' : 'Előkészítés alatt',
+            $services.' szolgáltatás',
+            $bookings->total.' foglalás',
+            'Utolsó foglalás: '.($bookings->latest ? substr($bookings->latest, 0, 10) : 'még nincs'),
+            implode(', ', json_decode($salon?->enabled_locales ?? '["hu"]', true) ?: ['hu']),
+            $salon?->currency ?? 'HUF',
+        ]);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextEntry::make('name')->label('Szalon'),
+            TextEntry::make('domain')->label('Webcím')->url(fn (Tenant $record): string => $record->url())->openUrlInNewTab(),
+            TextEntry::make('owner_email')->label('Tulajdonos')->state(fn (Tenant $record): ?string => User::withoutGlobalScopes()->where('tenant_id', $record->id)->where('role', 'owner')->where('is_demo_viewer', false)->value('email')),
+            TextEntry::make('overview')->label('Áttekintés')->state(fn (Tenant $record): string => self::overview($record)),
+            TextEntry::make('reachability_status')->label('Elérhetőség')->state(fn (Tenant $record): string => TenantReachability::label($record->reachability_status)),
+            TextEntry::make('invitation')->label('Meghívó')->state(fn (Tenant $record): string => OwnerInvitations::label($record)),
+        ]);
     }
 
     public static function getAuthorizationResponse(string|UnitEnum $action, ?Model $record = null): Response
@@ -115,6 +170,7 @@ class TenantResource extends Resource
         return [
             'index' => Pages\ListTenants::route('/'),
             'create' => Pages\CreateTenant::route('/create'),
+            'view' => Pages\ViewTenant::route('/{record}'),
             'edit' => Pages\EditTenant::route('/{record}/edit'),
         ];
     }

@@ -24,6 +24,15 @@
 </div>
 </aside>
 <div class="admin-shell">
+@if(session()->has('impersonator_id'))
+<aside class="panel" aria-label="Főadmin támogatás">
+    <strong>Főadminként vagy itt: {{ $salon->name }}</strong>
+    <nav aria-label="Támogatói gyorslinkek">
+        <a href="{{ route('admin.settings') }}">Arculat</a> · <a href="{{ route('admin.services') }}">Szolgáltatások</a> · <a href="{{ route('admin.staff') }}">Munkatársak</a> · <a href="{{ route('admin.google.index') }}">Google Naptár</a>
+    </nav>
+    <form method="post" action="{{ route('tenancy.impersonate.stop') }}">@csrf<button class="button secondary">Vissza a főadminba</button></form>
+</aside>
+@endif
 @if($demoViewer)<details class="admin-demo-navigation" data-mobile-disclosure open><summary>Bemutatók és saját szalon <x-icon name="arrow-right" /></summary>@include('components.demo-navigation')</details>@endif
 <header class="admin-top">
 <span class="eyebrow">A SZALONOD, ÁTLÁTHATÓAN</span>
