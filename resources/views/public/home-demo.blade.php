@@ -68,9 +68,9 @@
             <fieldset class="stage-picker" data-world-picker><legend>{{ __('showroom.select') }}</legend>
                 @foreach($profiles as $style => $label)<label class="profile-{{ $style }}"><input type="radio" name="identity-world" value="{{ $style }}" @checked($style === 'salon')><span>{{ $label }}</span></label>@endforeach
             </fieldset>
+            <a class="button hub-identity-cta" href="{{ app(\App\Services\DemoJourney::class)->contact('identity') }}">{{ __('hub.identity.cta') }} <x-icon name="arrow-right" /></a>
         </div>
-        <div class="hub-identity-preview"><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span></div></div>
-        <a class="button hub-identity-cta" href="{{ app(\App\Services\DemoJourney::class)->contact('identity') }}">{{ __('hub.identity.cta') }} <x-icon name="arrow-right" /></a>
+        <div class="hub-identity-preview"><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span><span class="hub-preview-photo" aria-hidden="true"></span></div></div>
     </section>
 
     <section class="hub-worlds hub-section" id="szakagak"><div class="hub-wrap"><p class="eyebrow">{{ __('showroom.demos') }}</p><h2>{{ __('hub.worlds.title') }}</h2>
