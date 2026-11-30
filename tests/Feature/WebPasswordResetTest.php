@@ -43,12 +43,12 @@ class WebPasswordResetTest extends TestCase
             ->assertSee('Elfelejtetted a jelszavad?')
             ->assertSee('action="'.route('login.submit').'"', false)
             ->assertDontSee('class="demo-style-nav"', false)
-            ->assertDontSee('class="public-header"', false)
-            ->assertDontSee('class="public-footer wrap"', false);
+            ->assertDontSee('<header', false)
+            ->assertDontSee('<footer', false);
 
         $this->get(route('home'))->assertOk()
             ->assertSee('class="demo-style-nav"', false)
-            ->assertSee('class="public-header"', false);
+            ->assertSee('<header', false)->assertSee('<footer', false);
     }
 
     public function test_existing_and_unknown_addresses_receive_the_same_response(): void
