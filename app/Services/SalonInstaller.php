@@ -28,18 +28,20 @@ class SalonInstaller
 
                 return;
             }
-            $team = match ($demo) {
-                'barber' => [['Kovács Bence', 'Barber', 'Precíz hajvágás és szakálligazítás. Bemutató szakember.'], ['Tóth Márk', 'Barber', 'Klasszikus és modern barber stílusok. Bemutató szakember.']],
-                'nails' => [['Nagy Lili', 'Kézápoló és műkörömépítő', 'Géllakk és gondos manikűr. Bemutató szakember.'], ['Szabó Nóra', 'Kézápoló és műkörömépítő', 'Műkörömépítés és formák. Bemutató szakember.']],
-                default => [['Hajnal Luca', 'Fodrász', 'Hajvágás és mindennapi formázás. Bemutató szakember.'], ['Bíró Réka', 'Fodrász', 'Személyre szabott frizurák. Bemutató szakember.']],
-            };
-            $a = Staff::create(['name' => $team[0][0], 'title' => $team[0][1].' · demó szakember', 'bio' => $team[0][2], 'weekly_hours' => $hours]);
-            $b = Staff::create(['name' => $team[1][0], 'title' => $team[1][1].' · demó szakember', 'bio' => $team[1][2], 'weekly_hours' => $hours]);
+            $team = [];
+            foreach (config('showroom.team.'.$demo) as $name => [$title, $bio]) {
+                $team[] = Staff::create(['name' => $name, 'title' => $title, 'bio' => $bio, 'weekly_hours' => $hours]);
+            }
+            [$a, $b] = $team;
             $catalog = match ($demo) {
                 'barber' => [['Hajvágás', 'Barber', 30, 6500, 'Precíz vágás a saját stílusodhoz.'], ['Hajvágás és szakáll', 'Barber', 60, 9900, 'Összehangolt vágás és szakálligazítás.'], ['Szakálligazítás', 'Barber', 20, 3900, 'Tiszta kontúr és ápolt forma.']],
                 'nails' => [['Géllakk és manikűr', 'Kézápolás', 60, 8500, 'Gondos kézápolás és választott szín.'], ['Műkörömépítés', 'Műköröm', 120, 12500, 'Választott forma és hossz a saját stílusodhoz.'], ['Műköröm töltés', 'Műköröm', 90, 10500, 'Friss forma és rendezett összhatás.']],
                 default => [['Női hajvágás és szárítás', 'Hajápolás', 60, 12000, 'Személyre szabott vágás és befejező szárítás.'], ['Férfi hajvágás', 'Hajápolás', 30, 6500, 'Precíz, jól viselhető frizura a mindennapokra.'], ['Alkalmi frizura', 'Hajformázás', 75, 14500, 'Formázás különleges alkalmakra.']],
             };
+            if ($demo === 'salon') {
+                $catalog[] = ['Személyes konzultáció', 'Tanácsadás', 15, 3000, config('showroom.consultation')];
+            }
+
             foreach ($catalog as $i => $row) {
                 $service = Service::create(['name' => $row[0], 'category' => $row[1], 'description' => $row[4], 'duration_minutes' => $row[2], 'price' => $row[3], 'price_kind' => $i === 2 ? 'from' : 'fixed', 'buffer_after' => 15]);
                 $service->staff()->attach($i === 1 ? $b->id : $a->id);

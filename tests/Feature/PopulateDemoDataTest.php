@@ -8,7 +8,9 @@ use App\Models\OutboxMessage;
 use App\Models\Salon;
 use App\Models\Service;
 use App\Models\Staff;
+use App\Models\Tenant;
 use App\Models\TimeBlock;
+use App\Services\TenantContext;
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,6 +30,42 @@ class PopulateDemoDataTest extends TestCase
 
         $this->assertDatabaseCount('bookings', 0);
         $this->assertDatabaseCount('guests', 0);
+    }
+
+    public function test_showroom_repair_only_changes_demo_profiles_and_can_be_repeated(): void
+    {
+        $salon = Salon::factory()->create(['theme' => 'salon', 'demo' => false]);
+        $placeholder = Staff::factory()->create(['name' => 'Szalon munkatársa', 'title' => 'IT']);
+        $professional = Staff::factory()->create(['name' => 'Bíró Réka']);
+        $service = Service::factory()->create(['name' => 'Személyes konzultáció', 'description' => 'Hibás leírás']);
+
+        $historical = Booking::factory()->create(['service_id' => $service->id, 'staff_id' => $placeholder->id, 'status' => 'completed']);
+        $snapshot = $historical->fresh()->getRawOriginal();
+        $customer = Tenant::factory()->create();
+        app(TenantContext::class)->run($customer, function (): void {
+            Salon::factory()->create(['demo' => false]);
+            Staff::factory()->create(['name' => 'Szalon munkatársa', 'title' => 'IT']);
+        });
+
+        $this->artisan('salon:demo-data --repair-showroom')->assertFailed();
+        $this->assertTrue($placeholder->fresh()->active);
+        $this->assertSame('Hibás leírás', $service->fresh()->description);
+
+        $salon->update(['demo' => true]);
+        $this->artisan('salon:demo-data --repair-showroom')->assertSuccessful();
+        $this->assertFalse($placeholder->fresh()->active);
+        $this->assertSame('Fodrász, hosszú haj', $professional->fresh()->title);
+        $this->assertSame('Rövid egyeztetés a színről és a formáról, mielőtt belevágunk.', $service->fresh()->description);
+        $lastUpdate = $professional->fresh()->updated_at;
+        $staffCount = Staff::count();
+        $this->travel(1)->hour();
+        $this->artisan('salon:demo-data --repair-showroom')->assertSuccessful();
+        $this->assertTrue($professional->fresh()->updated_at->equalTo($lastUpdate));
+        $this->assertSame($staffCount, Staff::count());
+        $this->assertSame($snapshot, $historical->fresh()->getRawOriginal());
+        app(TenantContext::class)->run($customer, function (): void {
+            $this->assertTrue(Staff::sole()->active);
+        });
     }
 
     public function test_it_needs_an_active_service_with_an_active_staff_member(): void

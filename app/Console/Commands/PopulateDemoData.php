@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Signature('salon:demo-data {--refresh : A mai nap körüli mintanaptár szabad helyeit frissíti}')]
+#[Signature('salon:demo-data {--refresh : A mai nap körüli mintanaptár szabad helyeit frissíti} {--repair-showroom : Csak a bemutató szakembereket és a konzultáció leírását javítja}')]
 #[Description('Élethű, szintetikus foglalásokkal tölti fel a publikált demó szalont (valós telepítésen nem fut)')]
 class PopulateDemoData extends Command
 {
@@ -42,6 +42,10 @@ class PopulateDemoData extends Command
     public function handle(): int
     {
         return DB::transaction(function (): int {
+            if ($this->option('repair-showroom')) {
+                return $this->repairShowroom();
+            }
+
             if (! Salon::where('published', true)->where('demo', true)->increment('lock_version')) {
                 $this->error('Mintaadat csak publikált demó telepítésen hozható létre.');
 
@@ -72,6 +76,37 @@ class PopulateDemoData extends Command
 
             return self::SUCCESS;
         }, 5);
+    }
+
+    private function repairShowroom(): int
+    {
+        $salon = Salon::where('demo', true)->where('published', true)->lockForUpdate()->first();
+        if (! $salon) {
+            $this->error('A javítás csak publikált demó szalonon futtatható.');
+
+            return self::FAILURE;
+        }
+
+        foreach (config('showroom.team.'.$salon->theme, []) as $name => [$title, $bio]) {
+            foreach (Staff::where('name', $name)->get() as $person) {
+                $person->fill(['title' => $title, 'bio' => $bio]);
+                if ($person->isDirty()) {
+                    $person->save();
+                }
+            }
+        }
+        Staff::where('active', true)->where('name', 'Szalon munkatársa')->where('title', 'IT')->update(['active' => false]);
+        if ($salon->theme === 'salon') {
+            foreach (Service::where('name', 'Személyes konzultáció')->get() as $service) {
+                $service->description = config('showroom.consultation');
+                if ($service->isDirty()) {
+                    $service->save();
+                }
+            }
+        }
+        $this->info('A bemutató vendégoldalának adatai rendben vannak.');
+
+        return self::SUCCESS;
     }
 
     private function pruneUnusedSamples(CarbonImmutable $before): void
