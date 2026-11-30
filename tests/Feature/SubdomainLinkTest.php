@@ -20,16 +20,22 @@ class SubdomainLinkTest extends TestCase
         config(['salon.subdomain_root' => $root]);
         Tenant::factory()->create(['slug' => 'pilot', 'domain' => 'pilot.'.config('tenancy.base_domain')]);
         try {
-            file_put_contents($source.'/default.php', 'Hostinger Coming soon');
+            file_put_contents($source.'/default.php', '<title>Coming soon</title><a href="https://www.hostinger.com/">Hostinger</a>');
             $this->artisan('salon:link-subdomain pilot --dry-run')->assertSuccessful();
             $this->assertDirectoryDoesNotExist($directory.'/subdomain-placeholders');
             file_put_contents($source.'/additional', 'customer');
             $this->artisan('salon:link-subdomain pilot')->assertFailed();
             $this->assertFileExists($source.'/additional');
             unlink($source.'/additional');
+            file_put_contents($source.'/default.php', '<?php /* Hostinger Coming soon */ echo "Saját alkalmazás";');
+            $this->artisan('salon:link-subdomain pilot')->assertFailed();
             file_put_contents($source.'/default.php', 'Hostinger ügyfél saját alkalmazása');
             $this->artisan('salon:link-subdomain pilot')->assertFailed();
-            file_put_contents($source.'/default.php', 'Hostinger Coming soon');
+            file_put_contents($source.'/default.php', '<title>Coming soon</title><a href="https://www.hostinger.com/">Hostinger</a>');
+            config(['salon.subdomain_placeholder_sha256' => str_repeat('1', 64)]);
+            $this->artisan('salon:link-subdomain pilot --dry-run')->assertFailed();
+            config(['salon.subdomain_placeholder_sha256' => hash_file('sha256', $source.'/default.php')]);
+            $this->artisan('salon:link-subdomain pilot --dry-run')->assertSuccessful();
             $this->artisan('salon:link-subdomain missing')->assertFailed();
             if (PHP_OS_FAMILY !== 'Windows') {
                 $this->artisan('salon:link-subdomain pilot')->assertSuccessful();

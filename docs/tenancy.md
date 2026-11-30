@@ -157,3 +157,5 @@ set -o pipefail
 gzip -dc database.sql.gz | mysql --host="$DB_HOST" --user="$DB_USER" --password "$URES_PROBA_ADATBAZIS"
 tar -xzf files.tar.gz -C "$URES_PROBA_KONYVTAR"
 ```
+
+A bekötési parancs a Hostinger statikus alapoldalát a lapcím és a szolgáltatói hivatkozás alapján ismeri fel. Eltérő sablonhoz egy ellenőrzött, eredeti szolgáltatói fájl SHA-256 lenyomata adható meg a `SALON_SUBDOMAIN_PLACEHOLDER_SHA256` értékében. Ilyenkor kizárólag a bájtra egyező fájl köthető be.

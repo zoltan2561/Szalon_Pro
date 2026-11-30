@@ -30,8 +30,7 @@ class SubdomainLinker
                 throw new RuntimeException('Csak az egyetlen Hostinger-helykitöltőt tartalmazó mappa köthető be.');
             }
             $contents = file_get_contents($file);
-            if (! is_string($contents) || ! str_contains(strtolower($contents), 'hostinger')
-                || ! preg_match('/coming soon|default (?:web)?page|parked domain|website is ready/i', $contents)) {
+            if (! is_string($contents) || ! $this->isHostingPlaceholder($contents)) {
                 throw new RuntimeException('A default.php nem azonosítható Hostinger-helykitöltőként.');
             }
             $directory = dirname($root).'/subdomain-placeholders';
@@ -58,5 +57,18 @@ class SubdomainLinker
 
             return 'Aldomain bekötve. A helykitöltő mentése: '.$backup;
         });
+    }
+
+    private function isHostingPlaceholder(string $contents): bool
+    {
+        $expected = config('salon.subdomain_placeholder_sha256');
+        if (filled($expected)) {
+            return hash_equals(strtolower(trim((string) $expected)), hash('sha256', $contents));
+        }
+
+        return ! str_contains($contents, '<?')
+            && preg_match('~<title>\s*(?:Hostinger[^<]*|Coming soon|Default (?:web)?page|Parked domain|Website is ready)\s*</title>~i', $contents)
+            && preg_match('~https://(?:[a-z0-9-]+\.)*hostinger\.com/~i', $contents)
+            && preg_match('~coming soon|default (?:web)?page|parked domain|website is ready|all set~i', $contents);
     }
 }

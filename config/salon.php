@@ -2,6 +2,7 @@
 
 return [
     'version' => '1.5.0',
+    'subdomain_placeholder_sha256' => env('SALON_SUBDOMAIN_PLACEHOLDER_SHA256'),
     'subdomain_root' => env('SALON_SUBDOMAIN_ROOT'),
     'backup_directory' => storage_path('app/private/backups'),
     'backup_retention_days' => 30,
