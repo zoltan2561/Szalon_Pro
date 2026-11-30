@@ -21,6 +21,7 @@ Artisan::command('salon:notify', function (NotificationSender $sender, Operation
 
     return $failures ? Command::FAILURE : Command::SUCCESS;
 })->purpose('Esedékes tartós értesítési sor feldolgozása');
+Schedule::command('salon:refresh-demos')->dailyAt('03:45')->withoutOverlapping();
 Schedule::command('salon:notify')->everyMinute()->withoutOverlapping();
 Artisan::command('salon:complete-expired', function (AutomaticBookingCompletion $completion, TenantContext $tenants): int {
     $failures = $tenants->eachSafely('salon:complete-expired', function () use ($completion): void {

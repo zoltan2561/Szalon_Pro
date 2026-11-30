@@ -4,7 +4,7 @@
             <p class="eyebrow">SZALONPRO · A VENDÉGEIDNEK ÉS NEKED</p>
             <h1 id="demo-title">Több figyelem a vendégnek.<br><em>Tisztább kép a napodról.</em></h1>
             <p class="demo-description">Online időpontfoglaló és szalonkezelő rendszer fodrászatoknak, barbereknek és körmösöknek.</p>
-            <p class="demo-lead">A vendéged időpontot foglal. Te átlátod, ki érkezik, mikor van szabad hely, és mi történt az előző alkalommal.</p>
+            <p class="demo-lead"><strong>4 900 Ft/hó, bevezetési díj nélkül.</strong> A vendéged időpontot foglal. Te átlátod, ki érkezik, mikor van szabad hely, és mi történt az előző alkalommal.</p>
             <div class="demo-hero-actions">@if($demoAccessAvailable)@include('components.demo-entry', ['showHint' => false])@else<a class="button" href="#napi-munka">Tulajdonosi bemutató <x-icon name="calendar-blank" /></a>@endif<a class="button secondary" href="{{ $demoGuestHomeUrl }}">Vendégként kipróbálom <x-icon name="arrow-right" /></a></div>
             <a class="demo-text-link" href="{{ app(\App\Services\DemoJourney::class)->contact('hero') }}">Saját szalont szeretnék <x-icon name="arrow-right" /></a><p class="demo-trial-note">Működő bemutató mintaadatokkal. Az admin jelszó nélkül, olvasóként járható be; a vendégfoglaláshoz nem kell fiók.</p>
         </div>

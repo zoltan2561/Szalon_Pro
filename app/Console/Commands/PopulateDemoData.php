@@ -51,15 +51,19 @@ class PopulateDemoData extends Command
             return self::FAILURE;
         }
         $syntheticGuestIds = Guest::where('email', 'like', self::GuestEmailPrefix.'%'.self::GuestEmailDomain)->pluck('id');
-        if ($this->option('refresh')) {
-            $this->removeSyntheticData($syntheticGuestIds->all());
-        } elseif ($syntheticGuestIds->isNotEmpty() || Booking::count() >= self::MinimumExistingBookings) {
+        if (! $this->option('refresh') && ($syntheticGuestIds->isNotEmpty() || Booking::count() >= self::MinimumExistingBookings)) {
             $this->info('A demó már tartalmaz elég foglalást; nem módosítottunk semmit. A mintaadat cseréjéhez használd a --refresh kapcsolót.');
 
             return self::SUCCESS;
         }
 
-        $created = DB::transaction(fn (): int => $this->populate($salon, $services));
+        $created = DB::transaction(function () use ($salon, $services, $syntheticGuestIds): int {
+            if ($this->option('refresh')) {
+                $this->removeSyntheticData($syntheticGuestIds->all());
+            }
+
+            return $this->populate($salon, $services);
+        });
         $this->info($created.' szintetikus mintafoglalás készült. Nem küldtünk értesítést.');
 
         return self::SUCCESS;
