@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Salon;
+use App\Models\Service;
+use App\Models\Tenant;
 use App\Models\User;
+use App\Services\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -97,7 +100,7 @@ class DemoCustomerJourneyTest extends TestCase
         $this->get('/robots.txt')->assertOk()->assertDontSee('Sitemap: https://szalon.pro/', false);
     }
 
-    public function test_each_demo_host_tracks_its_own_source_and_robots_points_to_the_primary_sitemap(): void
+    public function test_each_demo_host_tracks_its_own_source_and_advertises_its_own_sitemap(): void
     {
         $this->demo();
         foreach (['salon' => 'szalon.pro', 'barber' => 'barber.szalon.pro', 'nails' => 'nails.szalon.pro'] as $theme => $host) {
@@ -107,8 +110,28 @@ class DemoCustomerJourneyTest extends TestCase
                 ->assertSee('tipus=question&amp;termek=szalonpro', false)
                 ->assertSee('Demó adatkezelési minta')->assertDontSee('&amp;amp;', false);
             $this->get('https://'.$host.'/robots.txt')->assertOk()
-                ->assertSee('Sitemap: https://szalon.pro/sitemap.xml', false);
+                ->assertSee('Sitemap: https://'.$host.'/sitemap.xml', false);
+            $this->get('https://'.$host.'/sitemap.xml')->assertOk()->assertSee('<loc>https://'.$host.'/</loc>', false);
         }
+    }
+
+    public function test_customer_crawl_rules_follow_publication_and_the_requested_domain(): void
+    {
+        $tenant = Tenant::factory()->create(['domain' => 'pilot.example.test']);
+        $context = app(TenantContext::class);
+        $salon = $context->run($tenant, fn () => Salon::factory()->create(['published' => false, 'demo' => false]));
+        $context->run($tenant, fn () => Service::factory()->create());
+        $root = 'https://pilot.example.test';
+        $closed = $this->get($root.'/robots.txt')->assertOk()->assertDontSee('Sitemap:');
+        $this->assertContains('Disallow: /', explode("\n", $closed->getContent()));
+        $this->get($root.'/sitemap.xml')->assertNotFound();
+        $context->run($tenant, fn () => $salon->update(['published' => true]));
+        $rules = $this->get($root.'/robots.txt')->assertOk()->assertSee('Sitemap: '.$root.'/sitemap.xml', false);
+        foreach (['/foadmin', '/admin', '/szalon-admin'] as $path) {
+            $this->assertContains('Disallow: '.$path, explode("\n", $rules->getContent()));
+        }
+        $xml = $this->get($root.'/sitemap.xml')->assertOk()->getContent();
+        $this->assertSame([$root.'/', $root.'/adatkezeles'], array_map('strval', simplexml_load_string($xml)->xpath('//*[local-name()="loc"]')));
     }
 
     private function demo(): void
