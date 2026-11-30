@@ -116,6 +116,7 @@ artisan schedule:list > "$backup/schedule.txt"
 grep -Fq salon:google-sync "$backup/schedule.txt" || fail 'Hiányzik a naptárszinkron ütemezése.'
 artisan queue:restart
 check_revision
+bash scripts/hostinger-subdomains.sh --restore-missing
 if [[ "$manage_maintenance" == true ]]; then
     artisan up
 fi

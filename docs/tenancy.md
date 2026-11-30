@@ -103,6 +103,10 @@ Juditnál az 1.5.0 átálláskor a PHP-ban letiltott `symlink()` miatt SSH-n ké
 
 ### Hostinger automatikus telepítés és kiadás utáni lépések
 
+A közös alkalmazást kiszolgáló aldomainek Gitben követett listája a `scripts/hostinger-subdomains.txt`. Minden sor egy teljes hostnév, amelynek a Hostinger dokumentumgyökerében a saját alkönyvtára a `.` célra mutat. Új aldomain bekötésekor vedd fel a hostnevet a listába és commitold. A DNS-t és a tanúsítványt a hPanel kezeli.
+
+A `bash scripts/hostinger-subdomains.sh --check` ellenőrzi a bekötéseket. Az utótelepítő a hiányzó linkeket újralétrehozza. Ha a név már foglalt vagy a link más célra mutat, a kiadás megáll. Egy host levétele a listáról megőrzi a meglévő bekötést a külön jóváhagyott kivezetésig.
+
 A GitHub `main` frissítése indítja a hPanel telepítését. A Hostinger telepíti a kódot és a Composer-csomagokat. A migrációt, a gyorsítótárakat és a sorfeldolgozók újraindítását a közös alkalmazás Git-gyökerében futtatott `scripts/post-deploy-hostinger.sh` kezeli. A script a kiszolgált teljes commit-SHA-t ellenőrzi.
 
 1. Push előtt rögzítsd a jóváhagyott teljes cél-SHA-t, a kiszolgált korábbi SHA-t, a hPanel telepítési állapotát és a tárhely szabad kapacitását. Migrációs kiadásnál a régi kód alatt kapcsold be a karbantartást az `artisan down --retry=60 --no-interaction` paranccsal, és várd meg a folyamatban lévő írásokat és háttérfeladatokat.
