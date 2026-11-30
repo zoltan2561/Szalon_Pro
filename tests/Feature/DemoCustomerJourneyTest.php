@@ -41,9 +41,9 @@ class DemoCustomerJourneyTest extends TestCase
         $html = $this->get('https://szalon.pro/')->assertOk()
             ->assertSee('ÁFA-mentes ár (alanyi adómentes)')
             ->assertSee('Nincs hűségidő, 30 napos felmondással bármikor lemondható.')
-            ->assertSee('Így indulsz')->assertSee('Részletek és árak')
+            ->assertSee('Egy havi díj, hűségidő nélkül.')->assertSee('Részletek és árak')
             ->assertSee('Demó adatkezelési minta')->assertSee('A SzoftLab terméke')
-            ->assertSee('name="destination" value="admin.guests"', false)
+            ->assertSee('name="destination" value="admin.today"', false)
             ->assertDontSee('&amp;amp;', false)->getContent();
         $dom = new \DOMDocument;
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
@@ -55,10 +55,10 @@ class DemoCustomerJourneyTest extends TestCase
             $this->assertStringStartsWith('https://szoftlab.hu/kapcsolat?', $link->getAttribute('href'));
             $campaigns[] = $query['utm_campaign'];
         }
-        foreach (['hero', 'pricing', 'footer', 'header', 'contact'] as $placement) {
+        foreach (['identity', 'pricing', 'footer', 'header', 'contact'] as $placement) {
             $this->assertContains($placement, $campaigns);
         }
-        $this->assertSame(3, $xpath->query('//ol[@data-demo-start]/li')->length);
+        $this->assertSame(3, $xpath->query('//*[contains(@class,"hub-pricing-steps")]/ol/li')->length);
         $schemaFaq = null;
         foreach ($xpath->query('//script[@type="application/ld+json"]') as $script) {
             $schema = json_decode($script->textContent, true, 512, JSON_THROW_ON_ERROR);
