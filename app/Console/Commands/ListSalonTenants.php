@@ -40,12 +40,12 @@ class ListSalonTenants extends Command
             $origins[] = parse_url(config('app.url'), PHP_URL_SCHEME).'://'.$host.($port ? ':'.$port : '');
         }
         foreach (array_filter(config('salon.demo_urls')) as $url) {
-            $origins[] = rtrim($url, '/');
+            $origins[] = rtrim(explode('?', $url, 2)[0], '/');
         }
         $failed = false;
         foreach (array_unique($origins) as $origin) {
             $host = parse_url($origin, PHP_URL_HOST);
-            if (! $host || ! in_array(parse_url($origin, PHP_URL_SCHEME), ['http', 'https'], true) || parse_url($origin, PHP_URL_USER) !== null || parse_url($origin, PHP_URL_QUERY) !== null || parse_url($origin, PHP_URL_PATH)) {
+            if (! $host || ! in_array(parse_url($origin, PHP_URL_SCHEME), ['http', 'https'], true) || parse_url($origin, PHP_URL_USER) !== null || parse_url($origin, PHP_URL_QUERY) !== null || parse_url($origin, PHP_URL_FRAGMENT) !== null || parse_url($origin, PHP_URL_PATH)) {
                 $this->error('Érvénytelen host a kiadási ellenőrzésben.');
                 $failed = true;
 

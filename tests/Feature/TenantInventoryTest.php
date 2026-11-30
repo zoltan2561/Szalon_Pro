@@ -80,12 +80,15 @@ class TenantInventoryTest extends TestCase
 
     public function test_healthy_host_returns_success_and_an_unrelated_health_page_fails(): void
     {
+        config(['salon.demo_urls' => ['salon' => 'https://demo.test:8443/?view=salon']]);
         $valid = true;
         Http::fake(function (Request $request) use (&$valid) {
             return Http::response('Online', 200, $valid ? ['X-SzalonPRO-Host' => parse_url($request->url(), PHP_URL_HOST)] : []);
         });
 
         $this->artisan('salon:tenants --smoke')->assertSuccessful();
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://demo.test:8443/up');
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://demo.test:8443/');
         $valid = false;
         $this->artisan('salon:tenants --smoke')->assertFailed();
     }
