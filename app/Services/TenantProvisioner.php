@@ -13,13 +13,14 @@ use Illuminate\Validation\ValidationException;
 
 class TenantProvisioner
 {
-    public function create(string $slug, string $name, string $email): Tenant
+    public function create(string $slug, string $name, string $email, ?string $ownerName = null): Tenant
     {
         $slug = strtolower(trim($slug));
-        $data = Validator::make(compact('slug', 'name', 'email'), [
+        $data = Validator::make(compact('slug', 'name', 'email', 'ownerName'), [
             'slug' => ['required', 'string', 'max:40', 'regex:/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/', Rule::notIn(['www', 'admin', 'foadmin', 'api', 'mail', 'demo', 'barber', 'nails', 'salon', 'test', 'localhost']), Rule::unique('tenants', 'slug')],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:200'],
+            'ownerName' => ['nullable', 'string', 'max:120'],
         ])->validate();
 
         $domain = $data['slug'].'.'.config('tenancy.base_domain');
@@ -32,8 +33,8 @@ class TenantProvisioner
         return DB::transaction(function () use ($data): Tenant {
             $tenant = Tenant::create(['slug' => $data['slug'], 'name' => $data['name'], 'domain' => $data['slug'].'.'.config('tenancy.base_domain'), 'status' => 'active']);
             app(TenantContext::class)->run($tenant, function () use ($data): void {
-                Salon::create(['name' => $data['name'], 'tagline' => 'Idő magadra.', 'email' => '', 'demo' => false, 'published' => true, 'opening_hours' => [], 'appearance' => config('branding.presets.salon.appearance')]);
-                User::create(['name' => $data['name'], 'email' => mb_strtolower($data['email']), 'password' => Str::random(64), 'role' => 'owner', 'can_manage_bookings' => true, 'can_view_notes' => true]);
+                Salon::create(['name' => $data['name'], 'tagline' => 'Idő magadra.', 'email' => '', 'demo' => false, 'published' => false, 'opening_hours' => [], 'appearance' => [...config('branding.presets.salon.appearance'), 'eyebrow' => 'Személyes figyelem']]);
+                User::create(['name' => filled($data['ownerName']) ? trim($data['ownerName']) : 'Tulajdonos', 'email' => mb_strtolower($data['email']), 'password' => Str::random(64), 'role' => 'owner', 'can_manage_bookings' => true, 'can_view_notes' => true]);
             });
 
             return $tenant;

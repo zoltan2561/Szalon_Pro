@@ -17,6 +17,9 @@ class SecurityHeaders
             Vite::useCspNonce($nonce);
         }
         $response = $next($request);
+        if ($request->is('up') && $response->isOk()) {
+            $response->headers->set('X-SzalonPRO-Host', $request->getHost());
+        }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'no-referrer');
         $response->headers->set('X-Frame-Options', 'DENY');

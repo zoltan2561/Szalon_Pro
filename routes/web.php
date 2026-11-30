@@ -17,6 +17,7 @@ use App\Http\Controllers\GoogleCalendarController;
 use App\Http\Controllers\GoogleCalendarRelayController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\ModuleSettingsController;
+use App\Http\Controllers\OwnerInvitationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReviewConsentController;
@@ -75,6 +76,8 @@ Route::post('/kezeles/{token}/ujra', [PublicController::class, 'storeRebooking']
 Route::get('/belepes', fn () => view('auth.login'))->name('login');
 Route::post('/demo-belepes', [AuthController::class, 'demo'])->middleware('throttle:login')->name('demo.login');
 Route::post('/belepes', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.submit');
+Route::get('/meghivo/{token}', [OwnerInvitationController::class, 'show'])->where('token', '[a-f0-9]{64}')->middleware('throttle:login')->name('owner-invite.show');
+Route::post('/meghivo/{token}', [OwnerInvitationController::class, 'accept'])->where('token', '[a-f0-9]{64}')->middleware('throttle:password-reset-save')->name('owner-invite.accept');
 Route::get('/elfelejtett-jelszo', [PasswordResetController::class, 'request'])->name('password.request');
 Route::post('/elfelejtett-jelszo', [PasswordResetController::class, 'send'])->middleware('throttle:password-reset-link')->name('password.email');
 Route::get('/uj-jelszo/{token}', [PasswordResetController::class, 'edit'])->where('token', '[a-fA-F0-9]{64}')->name('password.reset');

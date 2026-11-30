@@ -15,7 +15,7 @@ class CreateTenant extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        return app(TenantProvisioner::class)->create($data['slug'], $data['name'], $data['admin_email']);
+        return app(TenantProvisioner::class)->create($data['slug'], $data['name'], $data['admin_email'], $data['owner_name'] ?? null);
     }
 
     protected function getRedirectUrl(): string

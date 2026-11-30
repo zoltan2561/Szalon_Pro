@@ -16,7 +16,12 @@ A főadmin a központi domain `/foadmin` címén érhető el. A hozzáférést e
 
 Az **Új ügyfélpéldány** űrlap az aldomain nevét, a szalon nevét és a tulajdonos e-mail-címét kéri. A tenant, az alapbeállítások és a tulajdonosi fiók egy tranzakcióban készülnek el. Nem másol vendéget, foglalást, szolgáltatást vagy munkatársat a demóból. Az aldomain létrehozás után nem módosítható; a szalon neve és az elérhetőségi állapot szerkeszthető.
 
-A tulajdonosi fiók véletlen, nem közölt jelszót kap. A tulajdonos az új példány `/elfelejtett-jelszo` oldalán kérhet első jelszóbeállítást. Ehhez működő, hitelesített levélküldés és a jelszó-visszaállító sor feldolgozása szükséges. A példány létrehozása önmagában nem küld e-mailt.
+A főadmin megadhatja a tulajdonos nevét is. Az alapérték **Tulajdonos**, amit az első belépéskor át lehet írni. Az új példány létrehozása után a főadmin indítja el a meghívást.
+
+1. A Hostinger hPanelben add hozzá az aldomaint a szalon.pro webhelyhez, ellenőrizd a DNS-rekordot, és aktiváld az aldomain SSL-tanúsítványát.
+2. A példány adatlapján válaszd az **Elérhetőség ellenőrzése** műveletet. Ha a Hostinger alapoldala jelenik meg, használd az **Aldomain bekötése** műveletet, majd futtasd újra az ellenőrzést.
+3. Az **Elérhető** állapot után válaszd a **Meghívó küldése** műveletet. A rendszer küldés előtt ismét ellenőrzi a HTTPS-kapcsolatot és az alkalmazás `/up` válaszát. A tulajdonos saját szalonjának címére mutató, 7 napig érvényes linket kap.
+4. A tulajdonos megadja nevét és jelszavát, majd a saját `/admin` felületére érkezik. Az állapot **Elfogadva** lesz. Elfogadás előtt az **Újraküldés** új linket ad, a korábbi link pedig érvényét veszti.
 
 A **Belépés a szalonba** művelet két percig érvényes, egyszer használható, az adott tenant és tulajdonos párosához kötött belépési jegyet ad. Csak a jegy hash-e kerül adatbázisba; a kezdeményező főadmin, a célszemély és a felhasználás időpontja visszaolvasható. A jegy másik domainen, lejárat után vagy a főadmin jogának visszavonása után nem használható. A `/szalon-admin` munkatérből a **Vissza a főadminba** gomb lezárja az ügyféloldali munkamenetet; a központi host külön munkamenete megmarad. A jegyekhez tartozó URL-eket ne másold naplóba vagy hibajegybe.
 
