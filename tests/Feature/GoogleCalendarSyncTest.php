@@ -17,8 +17,10 @@ use App\Services\GoogleCalendarSync;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -230,6 +232,73 @@ class GoogleCalendarSyncTest extends TestCase
             $this->assertSame('reconnect', $connection->fresh()->sync_status);
             $this->assertFalse(app(Availability::class)->canBook($this->service, $this->staff->fresh(), CarbonImmutable::parse('2026-10-19T10:00:00+02:00')));
         }
+    }
+
+    public function test_scheduled_sync_isolates_revoked_connections_and_resumes_after_backoff(): void
+    {
+        $broken = GoogleCalendarConnection::factory()->create(['staff_id' => $this->staff->id, 'token_expires_at' => now()->subMinute()]);
+        $healthy = GoogleCalendarConnection::factory()->create(['token_expires_at' => now()->addDay()]);
+        $renewals = 0;
+        Http::fake(function (Request $request) use (&$renewals) {
+            if ($request->url() === 'https://oauth2.googleapis.com/token') {
+                $renewals++;
+
+                return $renewals <= 3
+                    ? Http::response(['error' => 'invalid_grant', 'error_description' => 'private provider response'], 400)
+                    : Http::response(['access_token' => 'renewed', 'expires_in' => 3600]);
+            }
+
+            return Http::response(['items' => []]);
+        });
+        Log::spy();
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            $this->artisan('salon:google-sync')->assertFailed();
+            $this->assertSame($attempt, $broken->refresh()->consecutive_failures);
+            $this->assertTrue($healthy->refresh()->last_imported_at->equalTo(now()));
+            $this->travel(5)->minutes();
+        }
+
+        Log::shouldHaveReceived('warning')->with('Google Calendar sync failed.', \Mockery::on(fn (array $context): bool => preg_match('/^GoogleCalendarClient\.php:\d+$/', $context['source']) && Arr::except($context, ['source']) === [
+            'operation' => 'salon:google-sync',
+            'tenant_id' => $broken->tenant_id,
+            'connection_id' => $broken->id,
+            'exception_class' => \RuntimeException::class,
+            'message' => 'google_invalid_grant',
+            'next_retry_at' => $broken->next_retry_at->toIso8601String(),
+        ]))->once();
+        $this->assertTrue($broken->next_retry_at->equalTo(now()->addMinutes(25)));
+        $this->actingAs($this->owner)->get(route('admin.google.index'))->assertOk()
+            ->assertSee('Az Újraengedélyezés gombbal kapcsolódj újra ugyanahhoz a Google-fiókhoz.')
+            ->assertSee($broken->next_retry_at->setTimezone(Salon::current()->timezone)->format('Y. m. d. H:i'));
+        $this->artisan('salon:google-sync')->assertSuccessful();
+        $this->assertSame(3, $renewals);
+        $this->assertTrue($healthy->refresh()->last_imported_at->equalTo(now()));
+
+        $this->travelTo($broken->next_retry_at);
+        $this->artisan('salon:google-sync')->assertSuccessful();
+        $this->assertSame(4, $renewals);
+        $this->assertSame('connected', $broken->refresh()->sync_status);
+        $this->assertSame(0, $broken->consecutive_failures);
+        $this->assertNull($broken->next_retry_at);
+        $this->assertNull($broken->last_error_code);
+    }
+
+    public function test_untrusted_exception_text_is_omitted_from_scheduled_diagnostics(): void
+    {
+        $connection = GoogleCalendarConnection::factory()->create(['staff_id' => $this->staff->id]);
+        Http::fake(fn () => throw new \RuntimeException('google_'.$connection->access_token.' '.$connection->refresh_token));
+        Log::spy();
+
+        $this->artisan('salon:google-sync')->expectsOutput("Google Naptár #{$connection->id}: google_sync_failed.")->assertFailed();
+        Log::shouldHaveReceived('warning')->with('Google Calendar sync failed.', \Mockery::on(fn (array $context): bool => preg_match('/^GoogleCalendarSyncTest\.php:\d+$/', $context['source']) && Arr::except($context, ['source']) === [
+            'operation' => 'salon:google-sync',
+            'tenant_id' => $connection->tenant_id,
+            'connection_id' => $connection->id,
+            'exception_class' => \RuntimeException::class,
+            'message' => 'google_sync_failed',
+            'next_retry_at' => null,
+        ]))->once();
+        $this->assertSame('google_sync_failed', $connection->refresh()->last_error_code);
     }
 
     public function test_early_unauthorized_access_token_is_refreshed_and_request_retried_once(): void

@@ -22,7 +22,7 @@ class GoogleCalendarConnection extends Model
 
     protected function casts(): array
     {
-        return ['access_token' => 'encrypted', 'refresh_token' => 'encrypted', 'token_expires_at' => 'immutable_datetime', 'last_imported_at' => 'immutable_datetime', 'last_exported_at' => 'immutable_datetime'];
+        return ['access_token' => 'encrypted', 'refresh_token' => 'encrypted', 'token_expires_at' => 'immutable_datetime', 'last_imported_at' => 'immutable_datetime', 'last_exported_at' => 'immutable_datetime', 'consecutive_failures' => 'integer', 'next_retry_at' => 'immutable_datetime'];
     }
 
     public function staff(): BelongsTo

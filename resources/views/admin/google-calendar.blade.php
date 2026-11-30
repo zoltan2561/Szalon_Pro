@@ -12,7 +12,20 @@
 <section class="panel"><div class="section-heading"><div><p class="eyebrow">{{ $person->title ?: 'SZAKEMBER' }}</p><h2>{{ $person->name }}</h2></div><span class="badge {{ $connection?->sync_status === 'connected' ? 'completed' : 'cancelled' }}">{{ ['connected'=>'Kapcsolódva','pending'=>'Első szinkronra vár','error'=>'Szinkronhiba','reconnect'=>'Új engedélyezés kell'][$connection?->sync_status] ?? 'Nincs kapcsolat' }}</span></div>
 @if($connection)
 <p>Kapcsolt naptár: <strong>{{ $connection->calendar_id }}</strong> · Beolvasott foglalt események: <strong>{{ $connection->busy_events_count }}</strong> · Utolsó sikeres beolvasás: <strong>{{ $connection->last_imported_at?->setTimezone($salon->timezone)->format('Y. m. d. H:i') ?? 'még nem történt' }}</strong> · Utolsó foglaláskivitel: <strong>{{ $connection->last_exported_at?->setTimezone($salon->timezone)->format('Y. m. d. H:i') ?? 'még nem történt' }}</strong>.</p>
-@if($connection->last_error_code)<p class="notice error">Hibakód: {{ $connection->last_error_code }}. A naptárat frissítsd, vagy szükség esetén csatlakoztasd újra.</p>@endif
+@if($connection->sync_status === 'reconnect')
+<p class="notice error">A Google Naptárhoz adott engedély lejárt vagy visszavonták. Az Újraengedélyezés gombbal kapcsolódj újra ugyanahhoz a Google-fiókhoz.</p>
+@elseif($connection->sync_status === 'error')
+<p class="notice error">{{ match ($connection->last_error_code) {
+    'google_http_403' => 'A Google megtagadta a hozzáférést a naptárhoz.',
+    'google_http_429' => 'A Google átmenetileg korlátozza a naptár frissítését.',
+    'google_network_error' => 'A Google Naptár jelenleg nem érhető el.',
+    'google_credentials_unreadable' => 'A mentett Google-engedély nem olvasható. Engedélyezd újra a kapcsolatot.',
+    default => 'A naptár frissítése nem sikerült.',
+} }} A Frissítés most gombbal ismét próbálkozhatsz.</p>
+@endif
+@if($connection->next_retry_at)
+<p>A következő automatikus próbálkozás legkorábbi időpontja: <strong>{{ $connection->next_retry_at->setTimezone($salon->timezone)->format('Y. m. d. H:i') }}</strong>.</p>
+@endif
 <div class="actions"><form method="post" action="{{ route('admin.google.sync',$connection) }}">@csrf<button class="button secondary">Frissítés most</button></form>@if($person->active)<form method="post" action="{{ route('admin.google.connect',$person) }}">@csrf<button class="button secondary" @disabled(!$configured)>Újraengedélyezés</button></form>@endif</div>
 <details><summary>Kapcsolat bontása</summary><p>A kapcsolat és a helyben tárolt Google-foglaltság törlődik. A rendszer előbb megpróbálja törölni a saját kivitt eseményeit a Google Naptárból. Ha a Google-hozzáférés már nem működik, a második jelölővel a korábbi eseményeket ott hagyva is bonthatod a helyi kapcsolatot.</p><form method="post" action="{{ route('admin.google.disconnect',$connection) }}">@csrf<label class="check"><input type="checkbox" name="confirm" value="1" required><span>Kérem a kapcsolat bontását.</span></label><label class="check"><input type="checkbox" name="leave_events" value="1"><span>A Google-eseményeket ott hagyom, és külön kezelem őket.</span></label><button class="button danger">Kapcsolat bontása</button></form></details>
 @else

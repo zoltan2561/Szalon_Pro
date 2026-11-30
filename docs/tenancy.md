@@ -22,6 +22,12 @@ A **Belépés a szalonba** művelet két percig érvényes, egyszer használhat�
 
 A tenant Filament-munkatere `/szalon-admin`. Innen elérhető a napi naptár, a foglaláslista, a vendéglista, a szolgáltatás- és árkezelés, a munkatársak, valamint az arculat és tartalom szerkesztése. Az új beállítások a saját szalonrekord JSON-adataiban maradnak, a közös kód és verzió változtatása nélkül.
 
+## Naptárszinkron és naplózás
+
+A `salon:google-sync` ötpercenként ellenőrzi az aktív szalonok naptárait. A harmadik egymást követő hiba után a következő automatikus próbálkozás 30 perc múlva esedékes. További hibáknál a várakozás 1 órára, 2 órára, végül 6 órára nő. A többi kapcsolat frissítése folytatódik. A szalon adminisztrátora a Google Naptár oldalon láthatja a következő próbálkozás idejét, azonnali frissítést indíthat, vagy újra megadhatja a Google-engedélyt. Sikeres szinkron után visszaáll az ötperces ütem.
+
+Az alapbeállítás `LOG_CHANNEL=stack`, `LOG_STACK=daily`, `LOG_DAILY_DAYS=14`. Az alkalmazás dátumozott fájlokat ír a `storage/logs` könyvtárba, és a napi naplókból 14-et őriz meg. A Google-hibákat az üzemeltető a `Google Calendar sync failed.` üzenettel, a tenant és a kapcsolat azonosítójával keresheti. Minden bejegyzés tartalmazza a kivétel típusát és biztonságos hibakódját. Például a `google_invalid_grant` a frissítési engedély elutasítását jelzi. Meglévő telepítésnél a kifejezetten beállított `LOG_STACK=single` felülírja az alapértéket. Az éles környezet átállítása és a konfiguráció gyorsítótárának frissítése külön jóváhagyott üzemeltetési lépés.
+
 ## Vanessa helyi tesztpéldánya
 
 A `salon:prepare-test-tenant --email=vanessa@example.test` parancs kizárólag helyi/tesztkörnyezetben készíti elő Vanessa példányát. Csak külön, eldobható helyi adatbázison futtasd; a már használatban lévő demóadatbázis és az éles adatbázis külön cél. A parancs ismételt futtatása nem hoz létre második Vanessa-példányt. Judit példánya nem része ennek az előkészítésnek: azt később Zoltán hozza létre a főadminból.

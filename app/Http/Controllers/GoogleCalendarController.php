@@ -86,6 +86,9 @@ class GoogleCalendarController extends Controller
                 'refresh_token' => $token['refresh_token'],
                 'token_expires_at' => now()->addSeconds($token['expires_in']),
                 'sync_status' => 'pending',
+                'last_error_code' => null,
+                'consecutive_failures' => 0,
+                'next_retry_at' => null,
                 'last_imported_at' => null,
             ];
             if ($connection) {

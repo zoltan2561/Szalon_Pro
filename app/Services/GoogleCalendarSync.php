@@ -8,6 +8,8 @@ use App\Models\GoogleCalendarConnection;
 use App\Models\GoogleCalendarEvent;
 use App\Models\Salon;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -17,24 +19,65 @@ class GoogleCalendarSync
 {
     public function __construct(private GoogleCalendarClient $client) {}
 
-    public function sync(GoogleCalendarConnection $connection): void
+    public function sync(GoogleCalendarConnection $connection, bool $scheduled = false): bool
     {
         $lock = Cache::lock('google-calendar-sync-'.$connection->id, 600);
         if (! $lock->get()) {
+            if ($scheduled) {
+                return false;
+            }
+
             throw new RuntimeException('google_sync_running');
         }
 
         try {
+            $connection->refresh();
+            if ($scheduled && $connection->next_retry_at?->isFuture()) {
+                return false;
+            }
             $this->exportBookings($connection);
             $connection->update(['last_exported_at' => now()]);
             $this->importBusy($connection);
+
+            return true;
         } catch (Throwable $exception) {
-            $code = $exception instanceof RuntimeException && str_starts_with($exception->getMessage(), 'google_') ? $exception->getMessage() : 'google_sync_failed';
-            $connection->update(['sync_status' => $code === 'google_reconnect_required' ? 'reconnect' : 'error', 'last_error_code' => mb_substr($code, 0, 100)]);
+            $code = self::failureCode($exception);
+            $failures = $connection->consecutive_failures + 1;
+            $connection->update([
+                'sync_status' => in_array($code, ['google_invalid_grant', 'google_reconnect_required'], true) ? 'reconnect' : 'error',
+                'last_error_code' => $code,
+                'consecutive_failures' => $failures,
+                'next_retry_at' => match ($failures) {
+                    1, 2 => null,
+                    3 => now()->addMinutes(30),
+                    4 => now()->addHour(),
+                    5 => now()->addHours(2),
+                    default => now()->addHours(6),
+                },
+            ]);
             throw $exception;
         } finally {
             $lock->release();
         }
+    }
+
+    public static function failureCode(Throwable $exception): string
+    {
+        $message = $exception->getMessage();
+        if ($exception instanceof RuntimeException && (
+            in_array($message, ['google_invalid_grant', 'google_reconnect_required', 'google_invalid_token',
+                'google_invalid_events', 'google_invalid_calendar', 'google_event_collision', 'google_event_limit',
+                'google_not_configured', 'google_insecure_redirect', 'google_sync_running'], true)
+            || preg_match('/^google_http_[1-5][0-9]{2}$/D', $message)
+        )) {
+            return $message;
+        }
+
+        return match (true) {
+            $exception instanceof ConnectionException => 'google_network_error',
+            $exception instanceof DecryptException => 'google_credentials_unreadable',
+            default => 'google_sync_failed',
+        };
     }
 
     private function exportBookings(GoogleCalendarConnection $connection): void
@@ -113,7 +156,7 @@ class GoogleCalendarSync
             foreach (array_chunk($rows, 100) as $chunk) {
                 GoogleCalendarBusy::insert($chunk);
             }
-            $connection->update(['last_imported_at' => now(), 'sync_status' => 'connected', 'last_error_code' => null]);
+            $connection->update(['last_imported_at' => now(), 'sync_status' => 'connected', 'last_error_code' => null, 'consecutive_failures' => 0, 'next_retry_at' => null]);
         });
     }
 

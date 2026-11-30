@@ -112,7 +112,7 @@ class GoogleCalendarClient
             'grant_type' => 'refresh_token',
         ]);
         if ($response->status() === 400 && $response->json('error') === 'invalid_grant') {
-            throw new RuntimeException('google_reconnect_required');
+            throw new RuntimeException('google_invalid_grant');
         }
         $this->requireSuccess($response);
         $token = $response->json();
