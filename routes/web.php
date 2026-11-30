@@ -51,8 +51,8 @@ Route::get('/robots.txt', function () {
 })->name('robots');
 Route::get('/google-naptar/kozponti-visszateres', GoogleCalendarRelayController::class)->name('google.relay');
 Route::get('/ajandek/{token}', [VoucherController::class, 'show'])->middleware('throttle:booking')->name('vouchers.show');
-Route::get('/ertekeles/lemondas/{guest}', [ReviewConsentController::class, 'show'])->middleware('signed')->name('reviews.unsubscribe');
-Route::post('/ertekeles/lemondas/{guest}', [ReviewConsentController::class, 'unsubscribe'])->middleware('signed')->name('reviews.unsubscribe.update');
+Route::get('/ertekeles/lemondas/{guest}', [ReviewConsentController::class, 'show'])->middleware('signed:lang')->name('reviews.unsubscribe');
+Route::post('/ertekeles/lemondas/{guest}', [ReviewConsentController::class, 'unsubscribe'])->middleware('signed:lang')->name('reviews.unsubscribe.update');
 Route::get('/adatkezeles', function () {
     abort_unless(Salon::current()->published || auth()->user()?->role === 'owner', 404);
 
@@ -88,6 +88,7 @@ Route::prefix('admin')->middleware('admin')->name('admin.')->group(function (): 
     Route::post('/foglalasi-jelzesek/olvasott', [BookingInboxController::class, 'read'])->name('inbox.read');
     Route::post('/foglalasi-jelzesek/{notification}/megnyitas', [BookingInboxController::class, 'open'])->whereUuid('notification')->name('inbox.open');
     Route::get('/', [AdminController::class, 'today'])->name('today');
+    Route::post('/fiok/nyelv', [AccountController::class, 'updateLocale'])->name('account.locale');
     Route::get('/naptar', [AdminController::class, 'today'])->name('calendar');
     Route::get('/uj-foglalas', [AdminController::class, 'create'])->name('create');
     Route::get('/ismetles-elonezet', [BookingSeriesController::class, 'preview'])->name('series.preview');

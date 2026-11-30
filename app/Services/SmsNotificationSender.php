@@ -119,7 +119,7 @@ class SmsNotificationSender
             return __('notifications.sms_reminder', compact('name', 'time'));
         }
         if ($message->kind === 'review') {
-            return __('notifications.sms_review', ['name' => $name, 'url' => $salon->review_url, 'unsubscribe' => app(ReviewRequests::class)->unsubscribeUrl($booking->guest)]);
+            return __('notifications.sms_review', ['name' => $name, 'url' => $salon->review_url, 'unsubscribe' => app(ReviewRequests::class)->unsubscribeUrl($booking->guest, $booking->locale)]);
         }
         $label = __('notifications.sms_'.$message->kind);
 

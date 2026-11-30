@@ -45,7 +45,7 @@ class NotificationSender
                 if (in_array($transport, ['log', 'failover', 'roundrobin'])) {
                     throw new \LogicException('Private links require a direct, non-logging transport.');
                 }
-                $unsubscribeUrl = $message->kind === 'review' ? app(ReviewRequests::class)->unsubscribeUrl($booking->guest) : null;
+                $unsubscribeUrl = $message->kind === 'review' ? app(ReviewRequests::class)->unsubscribeUrl($booking->guest, $booking->locale) : null;
                 $view = match ($message->kind) {
                     'review' => 'emails.review',
                     'new_booking' => 'emails.new-booking',

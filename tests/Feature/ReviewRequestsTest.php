@@ -10,6 +10,7 @@ use App\Services\NotificationSender;
 use App\Services\ReviewRequests;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class ReviewRequestsTest extends TestCase
@@ -40,6 +41,30 @@ class ReviewRequestsTest extends TestCase
         $this->assertNotNull($guest->fresh()->review_opt_out_at);
         $this->travel(4)->hours();
         $this->assertSame(0, app(NotificationSender::class)->sendDue());
+    }
+
+    public function test_unsubscribe_links_allow_language_changes_and_preserve_all_other_signature_checks(): void
+    {
+        Salon::factory()->create(['enabled_locales' => ['hu', 'en', 'uk']]);
+        $guest = Guest::factory()->create(['review_opt_in_at' => now()]);
+        $other = Guest::factory()->create(['review_opt_in_at' => now()]);
+        $legacy = URL::temporarySignedRoute('reviews.unsubscribe', now()->addYear(), ['guest' => $guest]);
+        $this->get($legacy)->assertOk();
+        $generated = app(ReviewRequests::class)->unsubscribeUrl($guest, 'uk');
+        $this->get($generated)->assertOk()->assertSee('lang="uk"', false);
+        $switched = URL::query($generated, ['lang' => 'en']);
+        $this->get($switched)->assertOk()->assertSee('lang="en"', false);
+        $this->assertNull($guest->fresh()->review_opt_out_at);
+
+        $otherGuest = str_replace('/lemondas/'.$guest->id.'?', '/lemondas/'.$other->id.'?', $generated);
+        foreach ([URL::query($generated, ['extra' => 'x']), URL::query($generated, ['expires' => now()->addYears(2)->timestamp]), URL::query($generated, ['signature' => str_repeat('0', 64)]), $otherGuest] as $invalid) {
+            $this->get($invalid)->assertForbidden();
+            $this->post($invalid)->assertForbidden();
+        }
+        $this->assertNull($other->fresh()->review_opt_out_at);
+        $this->post($switched)->assertOk()->assertSee('lang="en"', false);
+        $this->assertNotNull($guest->fresh()->review_opt_out_at);
+        $this->post($legacy)->assertOk();
     }
 
     public function test_no_consent_or_disabled_module_never_queues_review(): void

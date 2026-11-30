@@ -43,9 +43,11 @@ class ReviewRequests
             && ! $this->contactGuests($guest)->where('review_opt_out_at', '>=', $guest->review_opt_in_at)->exists();
     }
 
-    public function unsubscribeUrl(Guest $guest): string
+    public function unsubscribeUrl(Guest $guest, ?string $locale = null): string
     {
-        return URL::temporarySignedRoute('reviews.unsubscribe', now()->addYear(), ['guest' => $guest->id]);
+        $signed = URL::temporarySignedRoute('reviews.unsubscribe', now()->addYear(), ['guest' => $guest->id]);
+
+        return URL::query($signed, ['lang' => MessageLocale::stored($locale)]);
     }
 
     public function unsubscribe(Guest $guest): void
