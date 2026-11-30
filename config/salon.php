@@ -1,7 +1,8 @@
 <?php
 
 return [
-    'version' => '1.4.6',
+    'version' => '1.5.0',
+    'subdomain_root' => env('SALON_SUBDOMAIN_ROOT'),
     'backup_directory' => storage_path('app/private/backups'),
     'backup_retention_days' => 30,
     'admin_password' => env('SALON_ADMIN_PASSWORD'),
