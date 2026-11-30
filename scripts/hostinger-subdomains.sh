@@ -7,9 +7,12 @@ mode=${1:---check}
 cd -- "$(dirname -- "$0")/.."
 [[ "$(pwd -P)" == "$(git rev-parse --show-toplevel)" ]] || exit 1
 declare -a missing=()
+declare -A registered=()
 while IFS= read -r host || [[ -n "$host" ]]; do
     [[ "$host" =~ ^([a-z][a-z0-9]*(-[a-z0-9]+)*)\.szalon\.pro$ ]] || { echo "Invalid subdomain in manifest: $host" >&2; exit 1; }
     slug=${BASH_REMATCH[1]}
+    [[ -z "${registered[$slug]+listed}" ]] || { echo "Duplicate subdomain: $host" >&2; exit 1; }
+    registered[$slug]=1
     if [[ -L "$slug" && "$(readlink -- "$slug")" == . ]]; then
         continue
     fi
@@ -19,6 +22,12 @@ while IFS= read -r host || [[ -n "$host" ]]; do
     fi
     missing+=("$slug")
 done < scripts/hostinger-subdomains.txt
+for entry in *; do
+    if [[ -L "$entry" && "$(readlink -- "$entry")" == . && -z "${registered[$entry]+listed}" ]]; then
+        echo "Add the active document root to the Git manifest: $entry" >&2
+        exit 1
+    fi
+done
 for slug in "${missing[@]}"; do
     if [[ "$mode" == --check ]]; then
         echo "Missing document root: $slug.szalon.pro" >&2
