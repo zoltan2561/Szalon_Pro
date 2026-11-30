@@ -139,7 +139,8 @@ for slug in barber nails; do
 done
 ```
 
-4. Folytasd az első munkamenetet. A szkript ellenőrzi mindkét új célt, megnyitja az alkalmazást, és lefuttatja a teljes hostlistát. Nyisd meg a két demó vendég- és olvasó tulajdonosi felületét is. Visszaálláskor a közös gyökérben készíts munkapéldányt a két mentett linkből, majd `mv -T` segítségével állítsd vissza az eredeti helyükre. Ellenőrizd, hogy mindkettő az eltárolt régi alkalmazást szolgálja ki. Részleges linkcsere esetén csak a már lecserélt linket kell visszaállítani.
+4. Ha Judit aktív példánya még a Hostinger alapoldalát mutatja, ugyanebben a karbantartási ablakban futtasd a `salon:link-subdomain judit --dry-run` parancsot az új kóddal. Ellenőrizd a forrást, a külső mentési célt és a tenantot, majd végezd el a bekötést a `--dry-run` elhagyásával. Jegyezd fel a mentési útvonalat a visszaállításhoz.
+5. Folytasd az első munkamenetet. A szkript ellenőrzi mindkét új célt, megnyitja az alkalmazást, és lefuttatja a teljes hostlistát. Nyisd meg a két demó vendég- és olvasó tulajdonosi felületét is. Visszaálláskor a közös gyökérben készíts munkapéldányt a két mentett linkből, majd `mv -T` segítségével állítsd vissza az eredeti helyükre. Ellenőrizd, hogy mindkettő az eltárolt régi alkalmazást szolgálja ki. Részleges linkcsere esetén csak a már lecserélt linket kell visszaállítani.
 
 ### Visszaállítás
 

@@ -59,7 +59,7 @@
         'sqlite_wal' => __('workspace.a_foglalasi_adatbazis_beallitasat_ellenorizni_kell'),
     ];
 @endphp
-@if($displayWarnings->isNotEmpty())<details class="notice compact-warning operation-status" aria-label="{{ __('workspace.mukodesi_figyelmeztetesek') }}"><summary>{{ $displayWarnings->count() }} {{ __('workspace.mukodesi_teendo') }}</summary><ul>@foreach($displayWarnings as $key => $warning)<li>{{ $warningLabels[$key] ?? $warning }}</li>@endforeach</ul><a href="{{ route('admin.notifications') }}">{{ __('workspace.allapot_es_teendok_megnyitasa') }}</a></details>@endif
+@if($displayWarnings->isNotEmpty())<details class="notice compact-warning operation-status" aria-label="{{ __('workspace.mukodesi_figyelmeztetesek') }}"><summary>{{ __('salon.operational_count', ['count' => $displayWarnings->count()]) }}</summary><ul>@foreach($displayWarnings as $key => $warning)<li>{{ $warningLabels[$key] ?? $warning }}</li>@endforeach</ul><a href="{{ route('admin.notifications') }}">{{ __('workspace.allapot_es_teendok_megnyitasa') }}</a></details>@endif
 @if(!$salon->demo && auth()->user()->role === 'owner' && request()->routeIs('admin.today'))
     @include('components.salon-setup')
 @endif

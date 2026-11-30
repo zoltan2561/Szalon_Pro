@@ -15,6 +15,7 @@ return [
     'date_format' => 'M j, Y',
     'short_date_time_format' => 'M j H:i',
     'compact_date_time_format' => 'M j, Y H:i',
+    'operational_count' => 'Items needing attention: :count',
     'payment' => [
         'készpénz' => 'Cash',
         'bankkártya' => 'Card',

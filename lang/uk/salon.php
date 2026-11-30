@@ -15,6 +15,7 @@ return [
     'date_format' => 'd.m.Y',
     'short_date_time_format' => 'd.m H:i',
     'compact_date_time_format' => 'd.m.Y H:i',
+    'operational_count' => 'Потребують уваги: :count',
     'payment' => [
         'készpénz' => 'Готівка',
         'bankkártya' => 'Картка',
