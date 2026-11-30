@@ -35,6 +35,14 @@ class SubdomainLinker
             }
             $directory = dirname($root).'/subdomain-placeholders';
             $backup = $directory.'/'.$slug.'-'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(4));
+            if (! $this->canCreateSymlink()) {
+                $message = $this->shellInstructions($root, $slug, hash('sha256', $contents));
+                if ($dryRun) {
+                    return $message;
+                }
+
+                throw new RuntimeException($message);
+            }
             if ($dryRun) {
                 return 'Próba: '.$source.' mentése ide: '.$backup.'; utána hivatkozás a közös gyökérre.';
             }
@@ -57,6 +65,37 @@ class SubdomainLinker
 
             return 'Aldomain bekötve. A helykitöltő mentése: '.$backup;
         });
+    }
+
+    protected function canCreateSymlink(): bool
+    {
+        return function_exists('symlink');
+    }
+
+    private function shellInstructions(string $root, string $slug, string $digest): string
+    {
+        return strtr(<<<'BASH'
+A PHP symlink() függvénye le van tiltva. A helykitöltő az eredeti helyén van. Futtasd SSH-n, Bash alatt az alábbi blokkot, majd ellenőrizd újra az elérhetőséget.
+(
+set -eu
+cd -- ROOT
+test "$(pwd -P)" = "$(git rev-parse --show-toplevel)"
+slug=SLUG
+test -d "$slug" && test ! -L "$slug" || exit 1
+test "$(find "$slug" -mindepth 1 -maxdepth 1 -printf x)" = x
+test -f "$slug/default.php" && test ! -L "$slug/default.php" || exit 1
+printf '%s  %s\n' DIGEST "$slug/default.php" | sha256sum -c -
+test ! -L ../subdomain-placeholders
+mkdir -p -m 700 ../subdomain-placeholders
+backup=$(mktemp -d "../subdomain-placeholders/$slug-XXXXXXXX")
+exclude=$(git rev-parse --git-path info/exclude)
+grep -Fqx -- "/$slug" "$exclude" || printf '\n/%s\n' "$slug" >> "$exclude"
+mv -T -- "$slug" "$backup"
+if ! ln -sT . "$slug"; then mv -Tn -- "$backup" "$slug"; exit 1; fi
+test "$(realpath "$slug")" = "$(pwd -P)"
+printf 'Helykitöltő mentése: %s\n' "$backup"
+)
+BASH, ['ROOT' => escapeshellarg($root), 'SLUG' => $slug, 'DIGEST' => $digest]);
     }
 
     private function isHostingPlaceholder(string $contents): bool

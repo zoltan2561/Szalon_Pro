@@ -143,7 +143,8 @@ class TenantResource extends Resource
                     try {
                         $message = app(SubdomainLinker::class)->link($record, false);
                     } catch (\RuntimeException $exception) {
-                        Notification::make()->danger()->title($exception->getMessage())->send();
+                        Notification::make()->danger()->title('Az aldomain bekötése megállt')
+                            ->body(nl2br(e($exception->getMessage())))->persistent()->send();
 
                         return;
                     }

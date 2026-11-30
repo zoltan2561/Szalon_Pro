@@ -6,7 +6,7 @@ Forrás: a [2026. november 2-i munkautasítás](https://szoftlabworkspace.slack.
 
 Egy Laravel-alkalmazás, egy telepített verzió és egy közös adatbázis szolgálja ki a példányokat. Az ügyféladatok `tenant_id` mezőt kapnak. A modellek globális szűrője, a kapcsolt rekordok tulajdonosának ellenőrzése és a tenant szerint szűrt validáció együtt védi az adatokat. A Stancl Tenancy egyadatbázisos módban fut; nem hoz létre külön ügyfél-adatbázisokat.
 
-A migráció a meglévő rekordokat az első, `demo` azonosítójú példányhoz rendeli. Nem másolja vagy cseréli le a jelenlegi demó tartalmát. A meglévő `/admin` és `/belepes` felület megmarad. A `salon:install-demo-tenants` parancs a barber és a nails bemutatóhoz külön, mintadatokkal feltöltött tenantot készít a közös adatbázisban. Mindkét host a saját tenantját választja ki. A korábbi külön SQLite-bemutatók a bekötés jóváhagyott átállításáig önálló telepítésen futnak.
+A migráció a meglévő rekordokat az első, `demo` azonosítójú példányhoz rendeli. Nem másolja vagy cseréli le a jelenlegi demó tartalmát. A meglévő `/admin` és `/belepes` felület megmarad. A `salon:install-demo-tenants` parancs a barber és a nails bemutatóhoz külön, mintadatokkal feltöltött tenantot készít a közös adatbázisban. Mindkét host a saját tenantját választja ki. A barber és a nails a közös telepítésre mutat az 1.5.0 átállás óta.
 
 Ismeretlen domain nem kap automatikusan demóadatokat. A felfüggesztett példány HTTP 503 választ ad; az adatai megmaradnak. A demópéldány felfüggesztése tiltott. A tenantot és a munkamenetet a domain határozza meg, a munkamenetsüti hosthoz kötött. A főadmin joga nem jelent automatikus ügyféladat-hozzáférést más domainen.
 
@@ -19,7 +19,7 @@ Az **Új ügyfélpéldány** űrlap az aldomain nevét, a szalon nevét és a tu
 A főadmin megadhatja a tulajdonos nevét is. Az alapérték **Tulajdonos**, amit az első belépéskor át lehet írni. Az új példány létrehozása után a főadmin indítja el a meghívást.
 
 1. A Hostinger hPanelben add hozzá az aldomaint a szalon.pro webhelyhez, ellenőrizd a DNS-rekordot, és aktiváld az aldomain SSL-tanúsítványát.
-2. A példány adatlapján válaszd az **Elérhetőség ellenőrzése** műveletet. Ha a Hostinger alapoldala jelenik meg, használd az **Aldomain bekötése** műveletet, majd futtasd újra az ellenőrzést.
+2. A példány adatlapján válaszd az **Elérhetőség ellenőrzése** műveletet. Ha a Hostinger alapoldala jelenik meg, használd az **Aldomain bekötése** műveletet. A Hostinger SSH-parancsait az alábbi bekötési eljárás szerint futtasd, majd ismételd meg az ellenőrzést.
 3. Az **Elérhető** állapot után válaszd a **Meghívó küldése** műveletet. A rendszer küldés előtt ismét ellenőrzi a HTTPS-kapcsolatot és az alkalmazás `/up` válaszát. A tulajdonos saját szalonjának címére mutató, 7 napig érvényes linket kap.
 4. A tulajdonos megadja nevét és jelszavát, majd a saját `/admin` felületére érkezik. Az állapot **Elfogadva** lesz. Elfogadás előtt az **Újraküldés** új linket ad, a korábbi link pedig érvényét veszti.
 
@@ -90,73 +90,48 @@ A wildcard DNS-rekord és a proxyn keresztüli kiszolgálás külön beállítá
 
 Az új ügyfélpéldányok Google Naptár OAuth-visszatérési címe a központi `APP_URL` alatti `/google-naptar/kozponti-visszateres`. Ezt előre fel kell venni a közös Google OAuth-kliens engedélyezett visszatérési címei közé. A központi végpont aláírt, rövid ideig érvényes állapot alapján irányít az aktív példány saját visszatérési címére; tetszőleges kliensoldali URL nem fogadható el. A meglévő demó külön Google-beállítása megmarad. A helyi, HTTP-klienssel helyettesített teszt nem valódi Google-kapcsolódási bizonyíték.
 
-### Jóváhagyott Hostinger-kiadás
+### Aldomain bekötése a Hostingeren
 
-A Bash-szkriptet a közös alkalmazás Git-gyökerében kell elindítani. Kizárólag a SzalonPRO tárhelyén dolgozz. Első telepítéskor a célcommitból előzetesen felülvizsgált szkriptet a webgyökéren kívülről is indíthatod. A szkript teljes commit-SHA-t vagy tageket fogad el. A Composer elérési útjának PHP-val futtatható Composer-fájlra kell mutatnia.
-
-1. Ellenőrizd a kiadás jóváhagyott SHA-ját, a szabad tárhelyet, a visszaállítható külső mentést, a futó háttérfeladatok befejezését, a DNS-t és az SSL-t. A beállított aktív hostok közül bármelyik elérhetetlensége sikertelen ellenőrzést jelent. A helyi repository követett fájljai legyenek tiszták. A ténylegesen ellenőrzött, telepítéshez tartozó aldomain-symlinkeket külön-külön vedd fel a helyi `.git/info/exclude` fájlba. Ismeretlen mappát vagy módosítást vizsgálj ki.
-2. Első összevonáskor rögzítsd a barber és a nails korábbi symlinkjének pontos célját, és mentsd a régi demóalkalmazásokat az SQLite-adatbázisaikkal. Ezek a közös webgyökér mellett vannak, ezért külön mentést igényelnek. Az 1V átállási ablakában az ellenőrzött régi demólinkeket az üzemeltető irányítja a közös gyökérre. A `salon:link-subdomain` kizárólag ellenőrzött Hostinger-helykitöltőből készít új bekötést. A két bemutató tenantot a kiadási szkript hozza létre a migrációk után. A meglévő ügyfélrekorddal ütköző demónév leállítja a műveletet.
-3. Futtasd a kiadást. Az alapértelmezett PHP a `/opt/alt/php84/usr/bin/php`. A `PHP_BIN`, `COMPOSER_BIN` és `MYSQLDUMP_BIN` változókkal a megfelelő telepített programok választhatók ki.
+A hPanel által létrehozott helykitöltőt a főadmin **Aldomain bekötése** művelete és az Artisan-parancs ugyanúgy ellenőrzi. A megadott tenant domainjének egyeznie kell, a könyvtárban egyetlen rendes `default.php` fájl lehet. Az ellenőrzés a `SALON_SUBDOMAIN_PLACEHOLDER_SHA256` beállítás esetén a fájl teljes SHA-256 lenyomatát vizsgálja. Enélkül a statikus Hostinger-sablon ismertetőjegyeit keresi.
 
 ```bash
 cd ~/domains/szalon.pro/public_html
-bash scripts/deploy-hostinger.sh "$JOVAHAGYOTT_SHA"
+/opt/alt/php84/usr/bin/php artisan salon:link-subdomain judit --dry-run --no-interaction
 ```
 
-A szkript karbantartási módot kapcsol. A `~/domains/szalon.pro/backups` privát alkönyvtárába menti az előző és a célcommitot, az adatbázis tömörített SQL-dumpját, az előző commit forrását, valamint a `public` és a `storage/app` állományait. A médiaarchívum a symlinkeket hivatkozásként tárolja. A hitelesítő adatok a Laravel által feloldott konfigurációból, rövid életű, csak az adott felhasználó által olvasható MySQL-kliensfájlba kerülnek. A `.env` és a külső médiatároló saját, védett üzemeltetői mentést igényel. Másik környezet helyi próbájához a `BACKUP_ROOT` a webgyökéren kívüli mappára állítható.
+Juditnál az 1.5.0 átálláskor a PHP-ban letiltott `symlink()` miatt SSH-n készült a bekötés. Ilyen tárhelyen a főadmin és a parancs is kiírja a konkrét aldomainre és az ellenőrzött fájlra szabott Bash-blokkot. Futtasd egyben a kiírt blokkot. Ismét ellenőrzi a könyvtár tartalmát és a fájl lenyomatát, felveszi a linket a Git helyi `info/exclude` fájljába, majd a helykitöltőt a webgyökér melletti `subdomain-placeholders/` egyedi alkönyvtárába mozgatja. A `ln -sT . "$slug"` a közös gyökérre mutató linket hozza létre. Ha a link létrehozása meghiúsul, a blokk megkísérli visszatenni az eredeti könyvtárat. Őrizd meg a kiírt mentési útvonalat, és futtasd a főadminból az **Elérhetőség ellenőrzése** műveletet.
 
-A csomagok telepítését a migrációk, a demók előkészítése, a Filament-eszközök frissítése, a `public/storage` céljának ellenőrzése, a gyorsítótárak építése és a sorfeldolgozók újraindítási jelzése követi. A `schedule.txt` tartalmazza a regisztrált ütemezést. A hPanel cron és a munkások tényleges működését ezután a friss futási napló és a sorok feldolgozása alapján ellenőrizd.
+### Hostinger automatikus telepítés és kiadás utáni lépések
 
-A megnyitás után a `salon:tenants --smoke` minden aktív példány és konfigurált demó `/up` és `/` címét ellenőrzi. A sikerhez HTTP 200, a webhelyhez tartozó `X-SzalonPRO-Host` fejléc a `/up` válaszon, valamint valódi kezdőoldal szükséges. Az eredmény a `tenant-smoke.txt` fájlba kerül. Ha egy host hibázik, a szkript hibakódot ad, az összes host eredménye látható, és a már megnyitott alkalmazás elérhető marad. A host javítása után ismételd meg az ellenőrzést. A `salon:tenants` kapcsoló nélkül listázza az összes tenant állapotát, nyelveit, pénznemét, aldomain-bekötését és az utolsó foglalás létrehozásának idejét.
+A GitHub `main` frissítése indítja a hPanel telepítését. A Hostinger telepíti a kódot és a Composer-csomagokat. A migrációt, a gyorsítótárakat és a sorfeldolgozók újraindítását a közös alkalmazás Git-gyökerében futtatott `scripts/post-deploy-hostinger.sh` kezeli. A script a kiszolgált teljes commit-SHA-t ellenőrzi.
 
-### Első 1V átállás a két önálló demóról
-
-A központi demóhubon ellenőrizd a `SALON_DEMO_HUB=true` beállítást és mindhárom külön célcímet. A `SALON_DEMO_SALON_URL` a központi fodrászbemutatóra, a `SALON_DEMO_BARBER_URL` a barber hostra, a `SALON_DEMO_NAILS_URL` a körmös hostra mutasson. Üres célcímekkel hiányoznak a megfelelő demókártyák linkjei. Konfiguráció-gyorsítótárazás után a telefonos nézetből is nyisd meg mindhárom vendég- és tulajdonosi demót.
-
-1. A barber és a nails korábbi alkalmazását, SQLite-adatbázisát, feltöltéseit és pontos linkcélját külön mentsd. A titkos konfigurációhoz a védett üzemeltetői tárolót használd. Az eredeti könyvtárakat a sikeres átállás után legalább hét napig tartsd meg. Nézd át az aktív tenantok hostjait is. Ha például egy aktív pilot vagy régi QA-példány DNS-e hiányzik, kérj döntést a tulajdonosától a DNS helyreállításáról vagy a tenant állapotáról. A smoke az ilyen hostot hibaként jelzi.
-2. Az első munkamenetben indítsd a szkriptet az opcionális `--pause-for-demo-links` kapcsolóval. A mentés, a migrációk, a demótelepítő és az eszközök frissítése után a szkript karbantartási módban megvárja a linkcserét. A második munkamenetben a `salon:tenants` kimenetében ellenőrizd a `barber` és `nails` példányt.
-3. A második munkamenetben a következő Bash-parancsok mindkét meglévő symlink célját ellenőrzik, majd egyenként atomikusan cserélik a hivatkozásokat. Ha a tárhely szerkezete eltér, állj meg, és ellenőrizd a tényleges útvonalakat. A `CUTOVER` mappát és a benne maradó visszaállító linkeket is őrizd meg hét napig.
+1. Push előtt rögzítsd a jóváhagyott teljes cél-SHA-t, a kiszolgált korábbi SHA-t, a hPanel telepítési állapotát és a tárhely szabad kapacitását. Migrációs kiadásnál a régi kód alatt kapcsold be a karbantartást az `artisan down --retry=60 --no-interaction` paranccsal, és várd meg a folyamatban lévő írásokat és háttérfeladatokat.
+2. Készíts és ellenőrizz privát, push **előtti** visszaállítási pontot a `~/domains/szalon.pro/backups/` alatt. Együtt őrizd meg a kiszolgált SHA-t, az SQL-dumpot, a korábbi kódot, a ténylegesen kiszolgált fájlokat és feltöltéseket, az aldomainlinkek céljait és a helyi Git-kizárásokat. A csomagokat a korábbi `composer.lock` alapján lehet visszatelepíteni. A titkos konfigurációt a védett üzemeltetői tároló kezeli. Ellenőrizd a tömörített állományokat és fájllistáikat, valamint az ellenőrzőösszegeket (`sha256sum -c SHA256SUMS`). A régi külön demóalkalmazásokhoz tartozó mentést és az 1.5.0 esetén rögzített korábbi linkcélokat a hozzájuk tartozó megőrzési idő végéig tartsd meg.
+3. Push után várd meg a hPanel automatikus telepítésének végét és az elvárt HEAD-et. Migrációs kiadásnál a következő parancs a már aktív karbantartást átveszi. Ha a webhely még nyitva van, a kapcsoló a migráció előtti mentéshez lezárja. Migráció nélküli kiadásnál hagyd el a `--down` kapcsolót, ekkor a webhely végig elérhető.
 
 ```bash
-set -euo pipefail
 cd ~/domains/szalon.pro/public_html
-ROOT=$(pwd -P)
-mkdir -p -m 700 ../backups
-CUTOVER=$(mktemp -d ../backups/demo-cutover-XXXXXX)
-for slug in barber nails; do
-    test -L "$slug"
-    previous=$(realpath "$slug")
-    old_app=$(realpath "../$slug-app")
-    test "$previous" = "$old_app" || test "$previous" = "$old_app/public"
-    cp -P -- "$slug" "$CUTOVER/$slug.previous"
-    ln -s . "$CUTOVER/$slug.next"
-done
-test "$(stat -c %d "$CUTOVER")" = "$(stat -c %d .)"
-for slug in barber nails; do
-    test "$(readlink "$slug")" = "$(readlink "$CUTOVER/$slug.previous")"
-    mv -T -- "$CUTOVER/$slug.next" "$slug"
-    test "$(realpath "$slug")" = "$ROOT"
-done
+bash scripts/post-deploy-hostinger.sh "$JOVAHAGYOTT_TELJES_SHA" --down
 ```
 
-4. Ha Judit aktív példánya még a Hostinger alapoldalát mutatja, ugyanebben a karbantartási ablakban futtasd a `salon:link-subdomain judit --dry-run` parancsot az új kóddal. Ellenőrizd a forrást, a külső mentési célt és a tenantot, majd végezd el a bekötést a `--dry-run` elhagyásával. Jegyezd fel a mentési útvonalat a visszaállításhoz.
-5. Folytasd az első munkamenetet. A szkript ellenőrzi mindkét új célt, megnyitja az alkalmazást, és lefuttatja a teljes hostlistát. Nyisd meg a két demó vendég- és olvasó tulajdonosi felületét is. Visszaálláskor a közös gyökérben készíts munkapéldányt a két mentett linkből, majd `mv -T` segítségével állítsd vissza az eredeti helyükre. Ellenőrizd, hogy mindkettő az eltárolt régi alkalmazást szolgálja ki. Részleges linkcsere esetén csak a már lecserélt linket kell visszaállítani.
+A régi QA-tenant DNS nélküli, aktív példány. A dokumentált kivétel elfogadásához add hozzá a `--allow-qa-dns-failure` kapcsolót. A teljes `salon:tenants --smoke` ilyenkor is minden aktív hostot ellenőriz. Csak a `qa-tenant-20261102.szalon.pro` cURL 6-os DNS-feloldási hibáját jelöli figyelmeztetésként. Minden más DNS-, TLS-, HTTP- vagy alkalmazáshiba sikertelen eredményt ad. A smoke csak olvassa a tenantrekordokat.
+
+A szkript a `~/domains/szalon.pro/backups/<időpont>-post-…/` privát könyvtárban rögzíti az ellenőrzött cél-SHA-t (`deployed-sha`), a **migráció előtti** tömörített SQL-dumpot, az **újonnan telepített** commit kódját, a `public` és `storage/app` könyvtárat, valamint a `SHA256SUMS` ellenőrzőlistát. A szimbolikus linkek az archívumban linkek maradnak. A privát MySQL-kliensfájl automatikusan törlődik. Az alapértelmezett PHP a `/opt/alt/php84/usr/bin/php`; eltérő telepítésnél a `PHP_BIN` és `MYSQLDUMP_BIN` változók használhatók.
+
+Mentés után a szkript migrál, törli a gyorsítótárakat, közzéteszi a Filament-eszközöket, ellenőrzi a `public/storage` linket, és újraépíti a konfiguráció-, route- és nézetcache-t. A `schedule.txt` rögzíti az ütemezést. A `queue:restart` után a migrációs kiadás megnyitja a webhelyet. A `tenant-smoke.txt` az összes ellenőrzött `/up` és `/` végpont eredményét tartalmazza. Ellenőrizd kívülről a fontosabb oldalakat, valamint az ütemező és a munkások következő futását.
 
 ### Visszaállítás
 
-1. Jegyezd fel, mikor nyílt meg a kiadás, és érkezett-e azóta foglalás vagy más új adat. A teljes SQL-visszaállítás minden tenantra kihat. Az új adatokat egyeztesd a tulajdonossal, és készíts külön mentést az aktuális állapotról. Állítsd karbantartási módba a közös alkalmazást, és várd meg a folyamatban lévő feladatokat.
-2. A kiválasztott kiadás mentési könyvtárában futtasd a `sha256sum -c SHA256SUMS` parancsot. A `previous-sha`, a `database.sql.gz` és a `files.tar.gz` ugyanahhoz a kiadási ponthoz tartozzon. A dumpot először üres, elkülönített MySQL-adatbázisba töltsd, a fájlokat üres helyre bontsd ki. Ellenőrizd a tenantokat, a foglalások számát és a hivatkozott médiafájlokat.
-3. Az elfogadott visszaállítási pontnál állj vissza a `previous-sha` szerinti commitra, telepítsd a lock fájl szerinti korábbi csomagokat, és állítsd be a visszatöltött adatbázist. A korábbi adatbázis és média állapotát tartsd meg az egyeztetésig. A `public` és `storage/app` könyvtárakat a kibontott mentésből állítsd vissza. A védett alkalmazáskulcsnak egyeznie kell a mentett adatok kulcsával. A külön demókra való visszatéréskor a rögzített eredeti symlinkcélokat használd.
-4. A korábbi kóddal futtasd az `optimize:clear`, `filament:assets`, `config:cache`, `route:cache`, `view:cache`, `queue:restart`, végül az `up` Artisan-parancsot. Ellenőrizd a `public/storage` célt, a korábbi hostlistát, a főoldalakat, a belépést, egy meglévő foglalás megtekintését és az ütemező következő futását.
-
-Példa az elkülönített visszatöltésre. A MySQL-kliens a jelszót interaktívan kéri.
+1. Hiba esetén őrizd meg a hibakódot és a privát mentési könyvtárat. A karbantartás alatti hiba zárva hagyja az alkalmazást. A megnyitás utáni smoke hibája esetén az alkalmazás nyitva marad. Adatvisszaállítás előtt kapcsold karbantartási módba, várd meg a folyamatban lévő írásokat, és mentsd az aktuális állapotot. Egyeztesd a mentés óta érkezett foglalásokat és más adatokat.
+2. A kódhoz a **push előtti** SHA-t és a hozzá tartozó fájlmentést használd. A `post-` mentés kódja már az új commit. Mindkét érintett csomagnál ellenőrizd a `SHA256SUMS` listát. A migrációk hatásától függően dönts a DB-visszatöltésről. A teljes dump minden tenantot érint. Először üres, elkülönített adatbázisban és könyvtárban ellenőrizd a mentést, a tenantokat, foglalásokat és feltöltéseket. A védett adatbázis-kliensfájl csak az üzemeltető számára legyen olvasható.
 
 ```bash
 cd "$MENTES_KONYVTARA"
 sha256sum -c SHA256SUMS
 set -o pipefail
-gzip -dc database.sql.gz | mysql --host="$DB_HOST" --user="$DB_USER" --password "$URES_PROBA_ADATBAZIS"
+gzip -dc database.sql.gz | mysql --defaults-extra-file="$VEDTETT_KLIENSFAJL" "$URES_PROBA_ADATBAZIS"
 tar -xzf files.tar.gz -C "$URES_PROBA_KONYVTAR"
 ```
 
-A bekötési parancs a Hostinger statikus alapoldalát a lapcím és a szolgáltatói hivatkozás alapján ismeri fel. Eltérő sablonhoz egy ellenőrzött, eredeti szolgáltatói fájl SHA-256 lenyomata adható meg a `SALON_SUBDOMAIN_PLACEHOLDER_SHA256` értékében. Ilyenkor kizárólag a bájtra egyező fájl köthető be.
+3. Állítsd vissza az előző jóváhagyott kódot a Hostinger kiadási folyamatával. A hibás változások visszavonásához használj az előző kódfával egyező Git-visszavonó commitot a `main` ágon. Ellenőrizd az automatikus telepítés végét és az előző fájlok egyezését. Állítsd helyre a megállapított adatbázist, médiát és szimbolikus linkeket a mentésből. Őrizd meg ugyanazt a védett alkalmazáskulcsot.
+4. A visszaállított kóddal futtasd az `optimize:clear`, `filament:assets`, `config:cache`, `route:cache`, `view:cache`, `queue:restart` és `up` Artisan-parancsokat. Ellenőrizd újra a `public/storage` célját, a teljes tenant-smoke eredményét, egy meglévő foglalást, a belépést és az ütemező következő futását.

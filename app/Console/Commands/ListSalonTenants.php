@@ -6,13 +6,15 @@ use App\Models\Booking;
 use App\Models\Salon;
 use App\Models\Tenant;
 use App\Services\TenantReachability;
+use GuzzleHttp\Exception\ConnectException;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-#[Signature('salon:tenants {--smoke : Minden aktív szalon és konfigurált demó HTTP-ellenőrzése}')]
+#[Signature('salon:tenants {--smoke : Minden aktív szalon és konfigurált demó HTTP-ellenőrzése}
+    {--allow-qa-dns-failure : Az ismert qa-tenant-20261102.szalon.pro DNS-hibája csak figyelmeztetés}')]
 #[Description('Tenantok, aldomain-bekötések és utolsó foglalások áttekintése')]
 class ListSalonTenants extends Command
 {
@@ -60,7 +62,14 @@ class ListSalonTenants extends Command
                         continue;
                     }
                     $this->error('HIBA '.$url.' (HTTP '.$response->status().', ellenőrizd a bekötést)');
-                } catch (ConnectionException) {
+                } catch (ConnectionException $exception) {
+                    $cause = $exception->getPrevious();
+                    if ($this->option('allow-qa-dns-failure') && $host === 'qa-tenant-20261102.szalon.pro'
+                        && $cause instanceof ConnectException && str_starts_with($cause->getMessage(), 'cURL error 6:')) {
+                        $this->warn('FIGYELEM '.$url.' (ismert QA DNS-hiba, cURL 6)');
+
+                        continue;
+                    }
                     $this->error('HIBA '.$url.' (kapcsolati vagy TLS-hiba)');
                 }
                 $failed = true;
