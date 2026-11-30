@@ -38,7 +38,16 @@ class Guest extends Model
 
     protected function name(): Attribute
     {
-        return Attribute::get(fn (?string $value): ?string => auth()->user()?->isDemoViewer() ? 'Minta vendég #'.$this->id : $value);
+        return Attribute::get(function (?string $value): ?string {
+            if (auth()->user()?->isDemoViewer()) {
+                return __('admin_messages.sample_guest', ['number' => $this->id]);
+            }
+            if ($this->anonymized_at && $value === 'Törölt vendég #'.$this->id) {
+                return __('admin_messages.deleted_guest', ['number' => $this->id]);
+            }
+
+            return $value;
+        });
     }
 
     protected function email(): Attribute
@@ -53,7 +62,8 @@ class Guest extends Model
 
     public function scopeMatchingDemoIdentity(Builder $query, string $search): void
     {
-        if (preg_match('/^(?:Minta vendég #|vendeg-)?([1-9][0-9]*)(?:@example\.test)?$/iu', trim($search), $matches)) {
+        $prefix = preg_quote(__('admin_messages.sample_guest', ['number' => '']), '/');
+        if (preg_match('/^(?:'.$prefix.'|Minta vendég #|vendeg-)?([1-9][0-9]*)(?:@example\.test)?$/iu', trim($search), $matches)) {
             $query->whereKey((int) $matches[1]);
         } else {
             $query->whereRaw('1 = 0');

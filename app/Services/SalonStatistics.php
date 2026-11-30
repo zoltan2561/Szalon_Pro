@@ -18,7 +18,7 @@ class SalonStatistics
         $bookings = Booking::with('staff')->where('starts_at', '>=', $from->utc())->where('starts_at', '<', $until->utc())->get();
         $total = $bookings->count();
         $statuses = [];
-        foreach (['confirmed' => 'Visszaigazolt', 'completed' => 'Teljesült', 'cancelled' => 'Lemondott', 'no_show' => 'Nem jelent meg'] as $key => $label) {
+        foreach (['confirmed' => __('admin_messages.confirmed'), 'completed' => __('admin_messages.completed'), 'cancelled' => __('admin_messages.cancelled'), 'no_show' => __('admin_messages.no_show')] as $key => $label) {
             $count = $bookings->where('status', $key)->count();
             $statuses[$key] = ['label' => $label, 'count' => $count, 'percent' => $total ? round($count / $total * 100, 1) : 0];
         }
@@ -59,12 +59,12 @@ class SalonStatistics
             $utilization[] = ['id' => $person->id, 'name' => $person->name, 'work_minutes' => (int) $workMinutes, 'booked_minutes' => (int) $bookedMinutes, 'percent' => $workMinutes ? min(100, round($bookedMinutes / $workMinutes * 100, 1)) : 0];
         }
         $channels = [];
-        foreach (['online' => 'Online', 'manual' => 'Admin / telefon'] as $key => $label) {
+        foreach (['online' => __('admin_messages.online'), 'manual' => __('admin_messages.staff_phone')] as $key => $label) {
             $count = $bookings->where('source', $key)->count();
             $channels[] = ['label' => $label, 'count' => $count, 'percent' => $total ? round($count / $total * 100, 1) : 0];
         }
 
-        return ['total' => $total, 'statuses' => $statuses, 'channels' => $channels, 'sources' => $bookings->groupBy(fn ($booking) => $booking->referral_source ?: 'közvetlen / nem ismert')->map->count(),
+        return ['total' => $total, 'statuses' => $statuses, 'channels' => $channels, 'sources' => $bookings->groupBy(fn ($booking) => $booking->referral_source ?: __('admin_messages.direct_unknown'))->map->count(),
             'services' => $bookings->where('status', '!=', 'cancelled')->groupBy('service_id')->map(fn ($rows) => ['name' => $rows->first()->service_name, 'count' => $rows->count()])->sortByDesc('count')->take(10),
             'utilization' => $utilization, 'amount' => $salon->featureEnabled('financials') ? (int) $bookings->where('status', 'completed')->sum('actual_amount') : null,
             'voucher_amount' => $salon->featureEnabled('financials') && $salon->featureEnabled('vouchers') ? (int) VoucherRedemption::whereIn('booking_id', $bookings->modelKeys())->whereNull('reversed_at')->sum('amount') : null];

@@ -33,7 +33,7 @@ class BillingController extends Controller
         $data['billing_approved_at'] = now();
         Salon::current()->update($data);
 
-        return back()->with('success', 'A bizonylatkezelés beállításait elmentettük.');
+        return back()->with('success', __('admin_messages.invoice_and_receipt_settings_saved'));
     }
 
     public function issue(Booking $booking, Request $request, BillingService $billing): RedirectResponse
@@ -42,7 +42,7 @@ class BillingController extends Controller
         $data = $request->validate(['kind' => ['required', Rule::in(['invoice', 'receipt'])], 'payment_method' => ['required', Rule::in(['készpénz', 'bankkártya', 'átutalás', 'ajándékutalvány', 'vegyes'])], 'buyer_name' => 'required_if:kind,invoice|nullable|string|max:120', 'buyer_postcode' => 'required_if:kind,invoice|nullable|string|max:20', 'buyer_city' => 'required_if:kind,invoice|nullable|string|max:100', 'buyer_address' => 'required_if:kind,invoice|nullable|string|max:200', 'buyer_email' => 'nullable|email|max:200', 'buyer_tax_number' => 'nullable|regex:/^[0-9]{8}-[1-5]-[0-9]{2}$/', 'confirm' => 'accepted']);
         $document = $billing->issue($booking, $data, $request->user());
 
-        return back()->with($document->status === 'issued' ? 'success' : 'error', $document->status === 'issued' ? 'A bizonylat elkészült: '.$document->document_number : 'A kiállítás nem igazolt. Állapot: '.$document->status.'. Ellenőrizd a bizonylatnaplót.');
+        return back()->with($document->status === 'issued' ? 'success' : 'error', $document->status === 'issued' ? __('admin_messages.document_issued_number', ['number' => $document->document_number]) : __('admin_messages.issuance_has_not_been_confirmed_status_status_check', ['status' => $document->status]));
     }
 
     public function reconcile(FiscalDocument $document, Request $request, BillingService $billing): RedirectResponse
@@ -50,7 +50,7 @@ class BillingController extends Controller
         $this->enabled();
         $document = $billing->reconcile($document, $request->user());
 
-        return back()->with($document->status === 'issued' ? 'success' : 'error', $document->status === 'issued' ? 'A szolgáltatói egyeztetés sikeres.' : 'A szolgáltatói eredmény továbbra sem igazolt. Új bizonylat nem indult.');
+        return back()->with($document->status === 'issued' ? 'success' : 'error', $document->status === 'issued' ? __('admin_messages.reconciliation_with_the_provider_was_successful') : __('admin_messages.the_provider_has_not_confirmed_the_result_no'));
     }
 
     public function pdf(FiscalDocument $document): Response

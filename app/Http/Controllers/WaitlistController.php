@@ -58,7 +58,7 @@ class WaitlistController extends Controller
         $service = Service::where('active', true)->findOrFail($data['service_id']);
         $staffId = $user->role === 'owner' ? ($data['staff_id'] ?? null) : $user->staff_id;
         if ($staffId && ! $service->staff()->whereKey($staffId)->where('active', true)->exists()) {
-            throw ValidationException::withMessages(['staff_id' => 'A szakember nem végezheti ezt a szolgáltatást.']);
+            throw ValidationException::withMessages(['staff_id' => __('admin_messages.this_specialist_cannot_provide_the_selected_service')]);
         }
         DB::transaction(function () use ($user, $data, $service, $staffId): void {
             Salon::whereKey(Salon::current()->id)->increment('lock_version');
@@ -68,12 +68,12 @@ class WaitlistController extends Controller
                 abort_unless($user->role === 'owner' || $guest->bookings()->visibleTo($user)->exists() || WaitlistEntry::visibleTo($user)->where('guest_id', $guest->id)->exists(), 403);
             } else {
                 if (empty($data['email']) && empty($data['phone'])) {
-                    throw ValidationException::withMessages(['phone' => 'A várólistához telefonszám vagy e-mail-cím kell, hogy elérhesd a vendéget.']);
+                    throw ValidationException::withMessages(['phone' => __('admin_messages.enter_a_phone_number_or_email_address_so_you_can_contact_the_waitlisted_client')]);
                 }
                 $guest = Guest::create(['locale' => app()->getLocale(), 'name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null]);
             }
             if (! $guest->email && ! $guest->phone) {
-                throw ValidationException::withMessages(['guest_id' => 'Ehhez a vendéghez nincs elérhetőség. Egészítsd ki a vendégkartont.']);
+                throw ValidationException::withMessages(['guest_id' => __('admin_messages.this_client_has_no_contact_details_update_their')]);
             }
             $token = bin2hex(random_bytes(32));
             WaitlistEntry::create([
@@ -87,7 +87,7 @@ class WaitlistController extends Controller
             ]);
         }, 5);
 
-        return redirect()->route('admin.waitlist.index')->with('success', 'A vendéget felvettük a várólistára. Szabad időpontnál a foglalást külön kell véglegesíteni.');
+        return redirect()->route('admin.waitlist.index')->with('success', __('admin_messages.client_added_to_the_waitlist_when_a_slot'));
     }
 
     public function cancel(WaitlistEntry $entry, Request $request): RedirectResponse
@@ -103,7 +103,7 @@ class WaitlistController extends Controller
             WaitlistOffer::where('waitlist_entry_id', $entry->id)->whereIn('status', ['pending', 'retry', 'sent'])->update(['status' => 'obsolete']);
         }, 5);
 
-        return back()->with('success', 'A várólistás kérést lezártuk.');
+        return back()->with('success', __('admin_messages.waitlist_request_closed'));
     }
 
     public function consent(WaitlistEntry $entry, Request $request): RedirectResponse
@@ -115,7 +115,7 @@ class WaitlistController extends Controller
         abort_unless($entry->status === 'waiting' && ! $entry->guest->anonymized_at, 422);
         $entry->update(['notification_consent_at' => now()]);
 
-        return back()->with('success', 'Az értesítéskérést elmentettük. Automatikus ajánlatot csak bekapcsolt, beállított küldéssel adunk.');
+        return back()->with('success', __('admin_messages.notification_preferences_saved_automatic_offers_require_a_configured'));
     }
 
     private function ensureEnabled(): void

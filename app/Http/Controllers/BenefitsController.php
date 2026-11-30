@@ -33,7 +33,7 @@ class BenefitsController extends Controller
             BenefitSettings::updateOrCreate(['salon_id' => Salon::current()->id], $data);
         }, 5);
 
-        return back()->with('success', 'A hűségprogram szabályait elmentettük. A korábbi pontok változatlanok.');
+        return back()->with('success', __('admin_messages.loyalty_rules_saved_points_already_earned_are_unchanged'));
     }
 
     public function savePlan(Request $request, ?PassPlan $passPlan = null): RedirectResponse
@@ -45,7 +45,7 @@ class BenefitsController extends Controller
             ($passPlan ?? new PassPlan)->fill($data + ['active' => $request->boolean('active')])->save();
         }, 5);
 
-        return back()->with('success', 'A bérlettípust elmentettük. A már kiadott bérletek feltételei változatlanok.');
+        return back()->with('success', __('admin_messages.pass_type_saved_the_terms_of_previously_issued'));
     }
 
     public function saveServicePoints(Request $request, Service $service): RedirectResponse
@@ -57,7 +57,7 @@ class BenefitsController extends Controller
             $service->update(['loyalty_points' => $data['loyalty_points'] ?? null]);
         }, 5);
 
-        return back()->with('success', 'A szolgáltatás pontszabályát elmentettük.');
+        return back()->with('success', __('admin_messages.points_for_this_service_have_been_saved'));
     }
 
     public function issuePass(Request $request, Guest $guest, BenefitsService $benefits): RedirectResponse
@@ -66,7 +66,7 @@ class BenefitsController extends Controller
         $data = $request->validate(['pass_plan_id' => 'required|integer|exists:pass_plans,id', 'request_key' => 'required|uuid']);
         $benefits->issuePass($guest, PassPlan::findOrFail($data['pass_plan_id']), $request->user(), $data['request_key']);
 
-        return back()->with('success', 'A bérletet kiadtuk a vendégnek. Pénzügyi tranzakció nem történt.');
+        return back()->with('success', __('admin_messages.pass_issued_to_the_client_no_payment_was'));
     }
 
     public function voidPass(Request $request, Guest $guest, GuestPass $guestPass, BenefitsService $benefits): RedirectResponse
@@ -76,7 +76,7 @@ class BenefitsController extends Controller
         $request->validate(['confirm' => 'accepted']);
         $benefits->voidPass($guestPass);
 
-        return back()->with('success', 'A bérlet további felhasználását megszüntettük; a korábbi alkalmak megmaradtak.');
+        return back()->with('success', __('admin_messages.pass_deactivated_previously_used_visits_have_been_retained'));
     }
 
     public function redeemReward(Request $request, Guest $guest, BenefitsService $benefits): RedirectResponse
@@ -85,7 +85,7 @@ class BenefitsController extends Controller
         $data = $request->validate(['request_key' => 'required|uuid']);
         $benefits->redeemReward($guest, $data['request_key']);
 
-        return back()->with('success', 'A hűségjutalmat rögzítettük. A jutalom teljesítését a szalon intézi.');
+        return back()->with('success', __('admin_messages.reward_redemption_recorded_the_salon_provides_the_reward'));
     }
 
     private function authorizeOwner(Request $request): void

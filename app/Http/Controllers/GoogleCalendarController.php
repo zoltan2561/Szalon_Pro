@@ -32,12 +32,12 @@ class GoogleCalendarController extends Controller
         $this->authorizeStaff($request, $staff->id);
         abort_unless($staff->active, 422);
         if (! $client->configured()) {
-            return back()->withErrors(['google' => 'A Google Naptár kapcsolódás még nincs beállítva.']);
+            return back()->withErrors(['google' => __('admin_messages.the_google_calendar_connection_has_not_been_configured')]);
         }
         try {
             $state = $relay->state(Str::random(64));
         } catch (\RuntimeException) {
-            return back()->withErrors(['google' => 'A közös Google-kapcsolat beállítása hiányos. Kérd az üzemeltető segítségét.']);
+            return back()->withErrors(['google' => __('admin_messages.the_shared_google_connection_settings_are_incomplete_contact')]);
         }
         $request->session()->put('google_calendar_oauth', ['state' => $state, 'tenant_id' => app(TenantContext::class)->id(), 'staff_id' => $staff->id, 'user_id' => $request->user()->id, 'started_at' => now()->timestamp]);
 
@@ -51,34 +51,34 @@ class GoogleCalendarController extends Controller
             || ! hash_equals($pending['state'], $request->query('state')) || ($pending['user_id'] ?? null) !== $request->user()->id
             || ($pending['tenant_id'] ?? 1) !== app(TenantContext::class)->id()
             || ($pending['started_at'] ?? 0) < now()->subMinutes(10)->timestamp) {
-            return redirect()->route('admin.google.index')->withErrors(['google' => 'A kapcsolódási kérés lejárt vagy érvénytelen. Indítsd újra.']);
+            return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.this_connection_request_has_expired_or_is_invalid')]);
         }
         $request->session()->forget('google_calendar_oauth');
         if ($request->filled('error')) {
-            return redirect()->route('admin.google.index')->withErrors(['google' => 'A Google hozzáférés nem lett engedélyezve.']);
+            return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.access_to_google_calendar_was_not_granted')]);
         }
         $code = $request->query('code');
         if (! is_string($code) || strlen($code) > 4096 || ! $code) {
-            return redirect()->route('admin.google.index')->withErrors(['google' => 'Hiányzik az engedélyezési kód.']);
+            return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.the_authorisation_code_is_missing')]);
         }
         $staff = Staff::whereKey($pending['staff_id'])->where('active', true)->first();
         if (! $staff) {
-            return redirect()->route('admin.google.index')->withErrors(['google' => 'A szakember kapcsolata időközben megváltozott.']);
+            return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.the_calendar_connection_for_this_specialist_has_changed')]);
         }
         $this->authorizeStaff($request, $staff->id);
         try {
             $token = $client->exchangeCode($code);
             $calendar = $client->primaryCalendar($token['access_token']);
             if ($calendar['timeZone'] !== Salon::current()->timezone) {
-                return redirect()->route('admin.google.index')->withErrors(['google' => 'A Google Naptár időzónája eltér a szalonétól. Állítsd azonosra a Google Naptárban, majd próbáld újra.']);
+                return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.the_google_calendar_time_zone_differs_from_the')]);
             }
             $calendarId = $calendar['id'];
             $connection = GoogleCalendarConnection::where('staff_id', $staff->id)->first();
             if ($connection && $connection->calendar_id !== $calendarId) {
-                return redirect()->route('admin.google.index')->withErrors(['google' => 'Másik Google-fiókot választottál. Ehhez a szakemberhez az eredeti naptárt engedélyezd újra, vagy előbb bontsd a korábbi kapcsolatot.']);
+                return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.you_selected_a_different_google_account_reauthorise_this')]);
             }
             if (GoogleCalendarConnection::where('calendar_id', $calendarId)->where('staff_id', '!=', $staff->id)->exists()) {
-                return redirect()->route('admin.google.index')->withErrors(['google' => 'Ez a Google Naptár már másik szakemberhez kapcsolódik. Válassz külön naptárat.']);
+                return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.this_google_calendar_is_already_linked_to_another')]);
             }
             $values = [
                 'calendar_id' => $calendarId,
@@ -97,15 +97,15 @@ class GoogleCalendarController extends Controller
                 $connection = GoogleCalendarConnection::create(['staff_id' => $staff->id] + $values);
             }
         } catch (Throwable) {
-            return redirect()->route('admin.google.index')->withErrors(['google' => 'A Google kapcsolat létrehozása nem sikerült. Próbáld újra.']);
+            return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.the_google_connection_could_not_be_established_try')]);
         }
         try {
             $sync->sync($connection);
         } catch (Throwable) {
-            return redirect()->route('admin.google.index')->withErrors(['google' => 'A kapcsolat létrejött, de a szinkron hibázott. A foglalás ennél a szakembernél szünetel az újrapróbálásig.']);
+            return redirect()->route('admin.google.index')->withErrors(['google' => __('admin_messages.the_calendar_is_connected_but_the_sync_failed')]);
         }
 
-        return redirect()->route('admin.google.index')->with('success', $staff->name.' Google Naptára kapcsolódott.');
+        return redirect()->route('admin.google.index')->with('success', __('admin_messages.google_calendar_connected_for_name', ['name' => $staff->name]));
     }
 
     public function syncNow(GoogleCalendarConnection $connection, Request $request, GoogleCalendarSync $sync): RedirectResponse
@@ -114,10 +114,10 @@ class GoogleCalendarController extends Controller
         try {
             $sync->sync($connection);
         } catch (Throwable) {
-            return back()->withErrors(['google' => 'A szinkron nem sikerült. A részletes állapot lent látható.']);
+            return back()->withErrors(['google' => __('admin_messages.sync_failed_see_the_status_below_for_details')]);
         }
 
-        return back()->with('success', 'A Google Naptár frissült.');
+        return back()->with('success', __('admin_messages.google_calendar_updated'));
     }
 
     public function disconnect(GoogleCalendarConnection $connection, Request $request, GoogleCalendarClient $client): RedirectResponse
@@ -126,7 +126,7 @@ class GoogleCalendarController extends Controller
         $request->validate(['confirm' => 'accepted', 'leave_events' => 'sometimes|accepted']);
         $lock = Cache::lock('google-calendar-sync-'.$connection->id, 600);
         if (! $lock->get()) {
-            return back()->withErrors(['google' => 'A naptár frissítése még fut. A bontást próbáld újra később.']);
+            return back()->withErrors(['google' => __('admin_messages.a_calendar_update_is_in_progress_try_disconnecting')]);
         }
         try {
             if (! $request->boolean('leave_events')) {
@@ -136,12 +136,12 @@ class GoogleCalendarController extends Controller
             }
             $connection->delete();
         } catch (Throwable) {
-            return back()->withErrors(['google' => 'A kivitt Google-események törlése nem sikerült. Frissítsd vagy engedélyezd újra a kapcsolatot, majd próbáld újra. Szükség esetén választhatod a helyi kapcsolat bontását úgy, hogy a Google-eseményeket ott külön kezeled.']);
+            return back()->withErrors(['google' => __('admin_messages.exported_google_events_could_not_be_deleted_refresh')]);
         } finally {
             $lock->release();
         }
 
-        return back()->with('success', $request->boolean('leave_events') ? 'A helyi kapcsolat megszűnt. A korábbi Google-eseményeket ott külön töröld.' : 'A kapcsolat és a kivitt Google-események törlődtek.');
+        return back()->with('success', $request->boolean('leave_events') ? __('admin_messages.calendar_disconnected_locally_delete_earlier_events_in_google') : __('admin_messages.the_connection_and_the_exported_google_events_have'));
     }
 
     private function authorizeStaff(Request $request, int $staffId): void

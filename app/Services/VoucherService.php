@@ -25,7 +25,7 @@ class VoucherService
                 if ($existing->buyer_name !== $data['buyer_name'] || $existing->service_id !== ($data['service_id'] ?? null)
                     || (isset($data['amount']) && $existing->initial_amount !== (int) $data['amount'])
                     || ! $existing->expires_at->equalTo(CarbonImmutable::parse($data['expires_at']))) {
-                    $this->error('A kiadási azonosító másik utalványhoz tartozik.');
+                    $this->error(__('admin_messages.this_issue_reference_belongs_to_another_voucher'));
                 }
 
                 return $existing;
@@ -33,7 +33,7 @@ class VoucherService
             $service = ! empty($data['service_id']) ? Service::where('active', true)->findOrFail($data['service_id']) : null;
             $amount = $data['amount'] ?? $service?->price;
             if (! $amount || $amount < 1) {
-                $this->error('Pozitív utalványösszeg szükséges.');
+                $this->error(__('admin_messages.the_voucher_amount_must_be_greater_than_zero'));
             }
             $token = bin2hex(random_bytes(32));
 
@@ -49,7 +49,7 @@ class VoucherService
             Salon::whereKey(Salon::current()->id)->increment('lock_version');
             if ($existing = VoucherRedemption::where('request_key', $requestKey)->first()) {
                 if ($existing->gift_voucher_id !== $voucher->id || $existing->booking_id !== $booking->id || $existing->amount !== $amount) {
-                    $this->error('Ez a beváltási azonosító másik művelethez tartozik.');
+                    $this->error(__('admin_messages.this_redemption_reference_belongs_to_a_different_operation'));
                 }
 
                 return $existing;
@@ -57,13 +57,13 @@ class VoucherService
             $voucher = GiftVoucher::lockForUpdate()->findOrFail($voucher->id);
             $booking = Booking::findOrFail($booking->id);
             if ($booking->isAutomaticallyCompleted()) {
-                $this->error('Utalvány beváltása előtt pontosítsd az automatikusan lezárt látogatást.');
+                $this->error(__('admin_messages.review_the_automatically_completed_visit_before_redeeming_a'));
             }
             $used = VoucherRedemption::where('booking_id', $booking->id)->whereNull('reversed_at')->sum('amount');
             if ($booking->status !== 'completed' || $voucher->voided_at || $voucher->expires_at->lte(now()) || $amount < 1
                 || ($voucher->service_id && $voucher->service_id !== $booking->service_id)
                 || $used + $amount > ($booking->actual_amount ?? $booking->price) || $amount > $voucher->balance_amount) {
-                $this->error('Az utalvány, az összeg vagy a foglalás nem alkalmas erre a beváltásra.');
+                $this->error(__('admin_messages.this_voucher_amount_or_booking_cannot_be_used'));
             }
             $voucher->decrement('balance_amount', $amount);
 

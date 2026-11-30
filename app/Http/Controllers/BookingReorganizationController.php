@@ -35,6 +35,6 @@ class BookingReorganizationController extends Controller
         $data = $request->validate(['plan_token' => 'required|string|max:20000']);
         $count = $schedule->commit($booking, $data['plan_token'], $request->user());
 
-        return redirect()->route('admin.booking', $booking)->with('success', $count.' foglalás új időpontját elmentettük.');
+        return redirect()->route('admin.booking', $booking)->with('success', __('admin_messages.appointments_rescheduled_count', ['count' => $count]));
     }
 }

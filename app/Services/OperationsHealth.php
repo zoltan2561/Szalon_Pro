@@ -78,7 +78,7 @@ class OperationsHealth
         $warnings = [];
         $connection = DB::connection();
         if ($connection->getDriverName() === 'sqlite' && $connection->getDatabaseName() !== ':memory:' && strtolower($connection->selectOne('PRAGMA journal_mode')->journal_mode) !== 'wal') {
-            $warnings['sqlite_wal'] = 'Az SQLite adatbázis nem WAL módban fut. A párhuzamos foglalásokhoz kérd az üzemeltetőtől a WAL mód bekapcsolását.';
+            $warnings['sqlite_wal'] = __('admin_messages.the_sqlite_database_is_not_using_wal_mode');
         }
         $smsEnabled = Schema::hasTable('salons') && (Salon::query()->first()?->featureEnabled('sms') ?? false);
         if (Schema::hasTable('fiscal_documents')) {
@@ -86,11 +86,11 @@ class OperationsHealth
                 $query->whereIn('status', ['failed', 'uncertain', 'pending'])->orWhere(fn ($stale) => $stale->where('status', 'sending')->where('last_attempt_at', '<', now()->subMinutes(5)));
             })->count();
             if ($billingIssues) {
-                $warnings['billing_documents'] = $billingIssues.' bizonylatkérés egyeztetésre vagy javításra vár.';
+                $warnings['billing_documents'] = __('admin_messages.document_requests_awaiting_reconciliation_or_correction_count', ['count' => $billingIssues]);
             }
         }
         if (! $this->schemaReady()) {
-            $warnings['schema'] = 'Adatbázis-frissítés szükséges. Kérd az üzemeltető segítségét; a foglalási adatok megmaradnak.';
+            $warnings['schema'] = __('admin_messages.a_database_update_is_required_contact_your_system');
         }
         $queueConnection = DB::connection(config('queue.connections.database.connection'));
         $queueTable = config('queue.connections.database.table', 'jobs');
@@ -103,15 +103,15 @@ class OperationsHealth
                 }
             })->where('created_at', '<', now()->subMinutes(5)->timestamp)->where('available_at', '<=', now()->timestamp)->count();
             if ($stalePasswordRequests > 0) {
-                $warnings['password_reset_queue'] = $stalePasswordRequests.' jelszó-visszaállítási kérés több mint öt perce feldolgozásra vár. Ellenőrizd az időzítőt és a password-resets feldolgozót.';
+                $warnings['password_reset_queue'] = __('admin_messages.password_reset_requests_waiting_longer_than_five_minutes', ['count' => $stalePasswordRequests]);
             }
         }
         $lastPasswordResetFailure = $this->lastRun('password_reset_failure');
         if ($lastPasswordResetFailure && $lastPasswordResetFailure->gte(now()->subHour())) {
-            $warnings['password_reset_delivery'] = 'Az elmúlt órában sikertelen jelszó-visszaállító levélküldés történt. Ellenőrizd a levélküldést; szükség esetén kérj új visszaállító hivatkozást.';
+            $warnings['password_reset_delivery'] = __('admin_messages.a_password_reset_email_failed_to_send_in');
         }
         if (app()->environment('production') && config('app.debug')) {
-            $warnings['debug'] = 'Az éles környezet hibakeresési módja bekapcsolva maradt.';
+            $warnings['debug'] = __('admin_messages.debug_mode_is_enabled_in_the_production_environment');
         }
         foreach (['email' => 'E-mail', 'sms' => 'SMS'] as $channel => $label) {
             if ($channel === 'sms' && ! $smsEnabled) {
@@ -119,23 +119,23 @@ class OperationsHealth
             }
             $lastRun = $this->lastRun($channel);
             if (! $lastRun || $lastRun->lt(now()->subMinutes(5))) {
-                $warnings['heartbeat_'.$channel] = $label.': az időzített feldolgozás több mint öt perce nem jelentkezett.';
+                $warnings['heartbeat_'.$channel] = __('admin_messages.channel_the_scheduled_task_has_not_reported_a', ['channel' => $label]);
             }
         }
         foreach ($this->dueCounts() as $channel => $count) {
             if ($count > 0) {
-                $warnings['due_'.$channel] = ($channel === 'sms' ? 'SMS' : 'E-mail').': '.$count.' esedékes értesítés feldolgozásra vagy ellenőrzésre vár.';
+                $warnings['due_'.$channel] = ($channel === 'sms' ? 'SMS' : 'E-mail').': '.__('admin_messages.due_notifications_awaiting_processing_or_review_count', ['count' => $count]);
             }
         }
         if (! $this->mailReady()) {
-            $warnings['mail'] = 'A valódi e-mail-küldés nincs beállítva. A helyi levélpróba nem kézbesítés.';
-            $warnings['password_reset'] = 'A webes jelszó-visszaállítás valódi levélküldés nélkül nem jut el a felhasználóhoz. Az operátori salon:reset-password parancs használható.';
+            $warnings['mail'] = __('admin_messages.outgoing_email_is_not_configured_a_local_email');
+            $warnings['password_reset'] = __('admin_messages.online_password_resets_cannot_reach_users_until_outgoing');
         }
         if ($smsEnabled && ! app(SmsGateway::class)->configured()) {
-            $warnings['sms'] = 'Az SMS-modul aktív, de a szolgáltató nincs beállítva.';
+            $warnings['sms'] = __('admin_messages.the_sms_module_is_on_but_the_provider');
         }
         if (Schema::hasColumn('salons', 'billing_agent_key') && Salon::current()->featureEnabled('billing') && ! app(BillingService::class)->configured()) {
-            $warnings['billing_configuration'] = 'A bizonylatküldés még nincs beállítva vagy engedélyezve.';
+            $warnings['billing_configuration'] = __('admin_messages.document_issuance_is_not_yet_configured_or_enabled');
         }
 
         return $warnings;

@@ -32,7 +32,7 @@ class VoucherController extends Controller
         $data['expires_at'] = CarbonImmutable::parse($data['expires_at'], Salon::current()->timezone)->endOfDay()->utc()->toDateTimeString();
         $vouchers->issue($data, $request->user());
 
-        return back()->with('success', 'Az utalványt kiállítottuk. A pénz átvételét ez nem igazolja.');
+        return back()->with('success', __('admin_messages.voucher_issued_this_does_not_confirm_receipt_of'));
     }
 
     public function show(string $token): View
@@ -58,7 +58,7 @@ class VoucherController extends Controller
         $voucher = GiftVoucher::where('code', strtoupper(trim($data['code'])))->firstOrFail();
         $vouchers->redeem($voucher, $booking, (int) $data['amount'], $data['request_key'], $request->user());
 
-        return back()->with('success', 'Az utalványbeváltást rögzítettük.');
+        return back()->with('success', __('admin_messages.voucher_redemption_recorded'));
     }
 
     public function reverse(VoucherRedemption $redemption, Request $request, VoucherService $vouchers): RedirectResponse
@@ -67,7 +67,7 @@ class VoucherController extends Controller
         $data = $request->validate(['reason' => 'required|string|max:255', 'confirm' => 'accepted']);
         $vouchers->reverse($redemption, $data['reason'], $request->user());
 
-        return back()->with('success', 'A beváltást sztornóztuk, az egyenleg helyreállt.');
+        return back()->with('success', __('admin_messages.voucher_redemption_reversed_and_the_balance_restored'));
     }
 
     private function enabled(): void

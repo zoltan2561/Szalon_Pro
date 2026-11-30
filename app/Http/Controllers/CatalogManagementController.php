@@ -70,7 +70,7 @@ class CatalogManagementController extends Controller
             }
         }, 5);
 
-        return back()->with('success', 'A sorrendet elmentettük.');
+        return back()->with('success', __('admin_messages.order_saved'));
     }
 
     private function archive(Request $request, Model $item): RedirectResponse
@@ -81,7 +81,7 @@ class CatalogManagementController extends Controller
             $item->newQuery()->findOrFail($item->getKey())->update(['active' => (bool) $data['active']]);
         }, 5);
 
-        return back()->with('success', $data['active'] ? 'Újra aktív.' : 'Archiváltuk. A korábbi foglalások megmaradtak.');
+        return back()->with('success', $data['active'] ? __('admin_messages.active_again') : __('admin_messages.archived_previous_bookings_have_been_kept'));
     }
 
     /** @param list<string> $tables */
@@ -93,18 +93,18 @@ class CatalogManagementController extends Controller
             if ($item instanceof Service) {
                 foreach (Booking::whereNotNull('service_items')->select('service_items')->cursor() as $booking) {
                     if (in_array($item->id, array_column($booking->service_items ?? [], 'id'), true)) {
-                        throw ValidationException::withMessages(['catalog' => 'A szolgáltatás korábbi kombinált foglalásban szerepel. Archiváld, hogy az előzmény megmaradjon.']);
+                        throw ValidationException::withMessages(['catalog' => __('admin_messages.this_service_is_part_of_a_previous_multi')]);
                     }
                 }
             }
             foreach ($tables as $table) {
                 if (DB::table($table)->where($column, $item->getKey())->exists()) {
-                    throw ValidationException::withMessages(['catalog' => 'A törlés nem lehetséges, mert kapcsolódó adat van. Archiváld, hogy az előzmények megmaradjanak.']);
+                    throw ValidationException::withMessages(['catalog' => __('admin_messages.this_item_has_linked_records_and_cannot_be')]);
                 }
             }
             $item->newQuery()->findOrFail($item->getKey())->delete();
         }, 5);
 
-        return back()->with('success', 'A bejegyzést töröltük.');
+        return back()->with('success', __('admin_messages.item_deleted'));
     }
 }

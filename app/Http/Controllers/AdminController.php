@@ -192,12 +192,12 @@ class AdminController extends Controller
                     $token = Crypt::encryptString(json_encode(['actor' => $request->user()->id, 'service' => $service->id, 'time' => $quick['quick_time'], 'slot' => $slot], JSON_THROW_ON_ERROR));
                     $local = CarbonImmutable::parse($candidate['starts_at'])->setTimezone($salon->timezone);
 
-                    return response()->json(['token' => $token, 'label' => $local->locale('hu')->isoFormat('YYYY. MMMM D., dddd').' · '.$local->format('H:i').' · '.$candidate['staff_name']])->header('Cache-Control', 'no-store');
+                    return response()->json(['token' => $token, 'label' => $local->locale(app()->getLocale())->isoFormat(app()->getLocale() === 'hu' ? 'YYYY. MMMM D., dddd' : 'dddd, LL').' · '.$local->format('H:i').' · '.$candidate['staff_name']])->header('Cache-Control', 'no-store');
                 }
             }
         }
 
-        return response()->json(['message' => 'Nem található megfelelő szabad időpont. Válassz másik szolgáltatást vagy időt.'], 422)->header('Cache-Control', 'no-store');
+        return response()->json(['message' => __('admin_messages.no_suitable_appointment_time_was_found_try_another')], 422)->header('Cache-Control', 'no-store');
     }
 
     public function store(Request $request, PublicController $public, BookingService $bookings): RedirectResponse
@@ -208,16 +208,16 @@ class AdminController extends Controller
             try {
                 $preview = json_decode(Crypt::decryptString($quick['preview_token']), true, flags: JSON_THROW_ON_ERROR);
             } catch (\Throwable) {
-                throw ValidationException::withMessages(['preview_token' => 'Az előnézet lejárt vagy érvénytelen. Keresd meg újra az időpontot.']);
+                throw ValidationException::withMessages(['preview_token' => __('admin_messages.this_preview_has_expired_or_is_invalid_search')]);
             }
             if (! is_array($preview) || ($preview['actor'] ?? null) !== $request->user()->id || ($preview['service'] ?? null) !== (int) $quick['service_id'] || ($preview['time'] ?? null) !== $quick['quick_time'] || ($preview['date'] ?? null) !== ($quick['quick_date'] ?? null) || ! is_string($preview['slot'] ?? null)) {
-                throw ValidationException::withMessages(['preview_token' => 'Az előnézet megváltozott. Keresd meg újra az időpontot.']);
+                throw ValidationException::withMessages(['preview_token' => __('admin_messages.the_preview_has_changed_search_for_the_appointment')]);
             }
             $request->merge(['slot' => $preview['slot']]);
         }
         $booking = $bookings->create($public->bookingData($request, true), $request->user());
 
-        return redirect()->route('admin.booking', $booking)->with('success', 'A foglalást elmentettük.');
+        return redirect()->route('admin.booking', $booking)->with('success', __('admin_messages.booking_saved'));
     }
 
     public function booking(Booking $booking, Request $request, Availability $availability, BenefitsService $benefits): View
@@ -262,7 +262,7 @@ class AdminController extends Controller
             $bookings->change($booking, $data, $request->user());
         }
 
-        return back()->with('success', 'A foglalást frissítettük.');
+        return back()->with('success', __('admin_messages.booking_updated'));
     }
 
     public function guests(Request $request): View
@@ -327,7 +327,7 @@ class AdminController extends Controller
         $data = $request->validate(['notes' => 'nullable|string|max:3000']);
         $guest->update($data);
 
-        return back()->with('success', 'A megjegyzést elmentettük.');
+        return back()->with('success', __('admin_messages.note_saved'));
     }
 
     public function contact(Guest $guest, Request $request): RedirectResponse
@@ -335,11 +335,11 @@ class AdminController extends Controller
         abort_unless(($request->user()->role === 'owner' || $request->user()->can_manage_bookings) && $this->guestQuery($request)->whereKey($guest->id)->exists() && ! $guest->anonymized_at, 403);
         $data = $request->validate(['name' => 'required|string|max:120', 'email' => 'nullable|email:rfc|max:200', 'phone' => 'nullable|string|max:40']);
         if (empty($data['email']) && empty($data['phone'])) {
-            throw ValidationException::withMessages(['phone' => 'Telefonszám vagy e-mail-cím szükséges a vendég eléréséhez.']);
+            throw ValidationException::withMessages(['phone' => __('admin_messages.enter_a_phone_number_or_email_address_so')]);
         }
         $this->mutate(fn () => $guest->update($data));
 
-        return back()->with('success', 'A kapcsolati adatokat elmentettük. Más kartonnal nem történt összevonás.');
+        return back()->with('success', __('admin_messages.contact_details_saved_the_client_profile_was_not'));
     }
 
     public function export(Guest $guest): StreamedResponse
@@ -367,7 +367,7 @@ class AdminController extends Controller
         $request->validate(['password' => 'required|current_password', 'confirm' => 'accepted']);
         $this->mutate(function () use ($guest): void {
             if ($guest->bookings()->where('status', 'confirmed')->where('starts_at', '>', now())->exists()) {
-                throw ValidationException::withMessages(['confirm' => 'Előbb rendezd a vendég jövőbeli foglalásait.']);
+                throw ValidationException::withMessages(['confirm' => __('admin_messages.resolve_this_client_s_upcoming_bookings_first')]);
             }
             app(BookingWorkNotes::class)->eraseForGuest($guest);
             $guest->update(['name' => 'Törölt vendég #'.$guest->id, 'email' => 'deleted-'.$guest->id.'@example.invalid', 'phone' => null, 'notes' => null, 'anonymized_at' => now()]);
@@ -381,7 +381,7 @@ class AdminController extends Controller
             WaitlistOffer::whereIn('waitlist_entry_id', WaitlistEntry::where('guest_id', $guest->id)->select('id'))->whereIn('status', ['pending', 'retry', 'sent', 'sending', 'uncertain'])->update(['status' => 'obsolete', 'expires_at' => now()]);
         });
 
-        return back()->with('success', 'A személyes adatokat töröltük; a látogatási összesítés megmaradt.');
+        return back()->with('success', __('admin_messages.personal_details_deleted_the_visit_summary_has_been'));
     }
 
     public function services(): View
@@ -404,7 +404,7 @@ class AdminController extends Controller
             $item->staff()->sync($ids);
         });
 
-        return back()->with('success', 'A szolgáltatást elmentettük. A korábbi foglalások változatlanok.');
+        return back()->with('success', __('admin_messages.service_saved_existing_bookings_are_unchanged'));
     }
 
     public function staff(): View
@@ -426,7 +426,7 @@ class AdminController extends Controller
             if (! empty($data['email'])) {
                 $user = User::firstOrNew(['staff_id' => $item->id, 'role' => 'staff']);
                 if (! $user->exists && empty($data['password'])) {
-                    throw ValidationException::withMessages(['password' => 'Új belépéshez legalább 12 karakteres jelszó szükséges.']);
+                    throw ValidationException::withMessages(['password' => __('admin_messages.a_new_login_requires_a_password_of_at')]);
                 }
                 $user->fill(['name' => $data['name'], 'email' => $data['email'], 'can_manage_bookings' => $request->boolean('can_manage_bookings'), 'can_view_notes' => $request->boolean('can_view_notes')]);
                 if (! empty($data['password'])) {
@@ -436,7 +436,7 @@ class AdminController extends Controller
             }
         });
 
-        return back()->with('success', 'A munkatársat és a munkarendet elmentettük. A meglévő foglalások megmaradtak.');
+        return back()->with('success', __('admin_messages.staff_profile_and_working_hours_saved_existing_bookings'));
     }
 
     public function block(Request $request): RedirectResponse
@@ -447,12 +447,12 @@ class AdminController extends Controller
             $from = CarbonImmutable::parse($data['starts_at'], $zone);
             $until = CarbonImmutable::parse($data['ends_at'], $zone);
             if ($from->format('Y-m-d\TH:i') !== $data['starts_at'] || $until->format('Y-m-d\TH:i') !== $data['ends_at']) {
-                throw ValidationException::withMessages(['starts_at' => 'Az óraátállítás miatt ez az időpont nem létezik.']);
+                throw ValidationException::withMessages(['starts_at' => __('admin_messages.this_local_time_does_not_exist_because_the')]);
             }
             TimeBlock::create(['staff_id' => $data['staff_id'], 'starts_at' => $from->utc(), 'ends_at' => $until->utc(), 'reason' => $data['reason']]);
         });
 
-        return back()->with('success', 'A blokkolást felvettük. A korábban felvett foglalásokat ellenőrizd a naptárban.');
+        return back()->with('success', __('admin_messages.blocked_time_added_check_the_calendar_for_any'));
     }
 
     public function exception(Request $request): RedirectResponse
@@ -460,21 +460,21 @@ class AdminController extends Controller
         $data = $request->validate(['staff_id' => 'required|exists:staff,id', 'date' => 'required|date_format:Y-m-d', 'start' => 'required_unless:closed,1|nullable|date_format:H:i', 'end' => 'required_unless:closed,1|nullable|date_format:H:i|after:start']);
         $this->mutate(fn () => WorkException::updateOrCreate(['staff_id' => $data['staff_id'], 'date' => $data['date']], ['leave_request_id' => null, 'hours' => $request->boolean('closed') ? [] : $this->hours([1 => ['start' => $data['start'], 'end' => $data['end']]])[1]]));
 
-        return back()->with('success', 'Az adott napi munkarendet elmentettük.');
+        return back()->with('success', __('admin_messages.working_hours_saved_for_the_selected_day'));
     }
 
     public function removeBlock(TimeBlock $block): RedirectResponse
     {
         $this->mutate(fn () => $block->delete());
 
-        return back()->with('success', 'A blokkolást feloldottuk.');
+        return back()->with('success', __('admin_messages.time_block_removed'));
     }
 
     public function removeException(WorkException $exception): RedirectResponse
     {
         $this->mutate(fn () => $exception->delete());
 
-        return back()->with('success', 'Ismét a heti munkarend érvényes.');
+        return back()->with('success', __('admin_messages.the_regular_weekly_schedule_now_applies_again'));
     }
 
     public function settings(Availability $availability): View
@@ -488,7 +488,7 @@ class AdminController extends Controller
         $preset = $branding->preset($data['preset']);
         $this->mutate(fn () => Salon::current()->update(['theme' => $data['preset'], 'accent' => $preset['accent'], 'font' => $preset['font'], 'appearance' => $preset['appearance']]));
 
-        return back()->with('success', $preset['label'].' arculat alkalmazva. A saját szövegek, feltöltött képek és foglalási adatok megmaradtak.');
+        return back()->with('success', __('admin_messages.the_name_style_has_been_applied_your_text', ['name' => $preset['label']]));
     }
 
     public function saveSettings(Request $request, Availability $availability): RedirectResponse
@@ -504,17 +504,17 @@ class AdminController extends Controller
         }
         $request->merge(['_hours_context' => 'salon']);
         $contentRightsRequired = ! Salon::current()->content_rights_accepted_at || $request->hasFile('logo') || $request->hasFile('hero_image') || $request->hasFile('gallery');
-        $data = $request->validate(['name' => 'required|string|max:120', 'tagline' => 'required|string|max:150', 'about' => 'nullable|string|max:3000', 'email' => 'required|email|max:200', 'phone' => 'required|string|max:40', 'address' => 'required|string|max:200', 'theme' => ['required', Rule::in(['salon', 'barber', 'nails'])], 'accent' => 'required|regex:/^#[a-fA-F0-9]{6}$/', 'font' => ['required', Rule::in(['serif', 'sans'])], 'terms' => 'required|string|max:5000', 'privacy' => 'required|string|max:10000', 'min_notice_minutes' => 'required|integer|min:0|max:10080', 'horizon_days' => 'required|integer|min:1|max:365', 'cancel_notice_hours' => 'required|integer|min:0|max:168', 'reminder_hours' => 'required|integer|min:0|max:168', 'retention_days' => 'required|integer|min:30|max:3650', 'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048', 'hero_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096', 'appearance' => 'sometimes|array:paper,ink,muted,surface,line,layout,radius,eyebrow,cta_label,show_team,show_gallery,secondary', 'appearance.secondary' => 'sometimes|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.paper' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.ink' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.muted' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.surface' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.line' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.layout' => ['required_with:appearance', Rule::in(['immersive', 'split'])], 'appearance.radius' => ['required_with:appearance', Rule::in(['4', '8', '16', '24'])], 'appearance.eyebrow' => 'required_with:appearance|string|max:100', 'appearance.cta_label' => 'required_with:appearance|string|max:40', 'appearance.show_team' => 'sometimes|boolean', 'appearance.show_gallery' => 'sometimes|boolean', 'gallery' => 'nullable|array|max:8', 'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:4096', 'hours' => 'required|array', 'content_rights' => $contentRightsRequired ? 'accepted' : 'sometimes|accepted', 'current_password' => 'nullable|required_with:new_password|current_password', 'new_password' => 'nullable|string|min:12|max:200'] + app(PublicContent::class)->rules(), ['content_rights.accepted' => 'Fogadd el a felhasználási jogosultságot.']);
+        $data = $request->validate(['name' => 'required|string|max:120', 'tagline' => 'required|string|max:150', 'about' => 'nullable|string|max:3000', 'email' => 'required|email|max:200', 'phone' => 'required|string|max:40', 'address' => 'required|string|max:200', 'theme' => ['required', Rule::in(['salon', 'barber', 'nails'])], 'accent' => 'required|regex:/^#[a-fA-F0-9]{6}$/', 'font' => ['required', Rule::in(['serif', 'sans'])], 'terms' => 'required|string|max:5000', 'privacy' => 'required|string|max:10000', 'min_notice_minutes' => 'required|integer|min:0|max:10080', 'horizon_days' => 'required|integer|min:1|max:365', 'cancel_notice_hours' => 'required|integer|min:0|max:168', 'reminder_hours' => 'required|integer|min:0|max:168', 'retention_days' => 'required|integer|min:30|max:3650', 'logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048', 'hero_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096', 'appearance' => 'sometimes|array:paper,ink,muted,surface,line,layout,radius,eyebrow,cta_label,show_team,show_gallery,secondary', 'appearance.secondary' => 'sometimes|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.paper' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.ink' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.muted' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.surface' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.line' => 'required_with:appearance|regex:/^#[a-fA-F0-9]{6}$/', 'appearance.layout' => ['required_with:appearance', Rule::in(['immersive', 'split'])], 'appearance.radius' => ['required_with:appearance', Rule::in(['4', '8', '16', '24'])], 'appearance.eyebrow' => 'required_with:appearance|string|max:100', 'appearance.cta_label' => 'required_with:appearance|string|max:40', 'appearance.show_team' => 'sometimes|boolean', 'appearance.show_gallery' => 'sometimes|boolean', 'gallery' => 'nullable|array|max:8', 'gallery.*' => 'image|mimes:jpg,jpeg,png,webp|max:4096', 'hours' => 'required|array', 'content_rights' => $contentRightsRequired ? 'accepted' : 'sometimes|accepted', 'current_password' => 'nullable|required_with:new_password|current_password', 'new_password' => 'nullable|string|min:12|max:200'] + app(PublicContent::class)->rules(), ['content_rights.accepted' => __('admin_messages.confirm_that_you_have_the_right_to_use')]);
         $this->mutate(function () use ($request, $data, $availability): void {
             $salon = Salon::current();
             if ($request->boolean('published') && ! $salon->demo) {
                 $privacy = strtolower(Str::ascii($data['privacy']));
                 $errors = [];
                 if (str_contains($privacy, 'bemutato tajekoztato') || str_contains($privacy, 'eles hasznalatra nem alkalmas')) {
-                    $errors['privacy'] = 'Közzététel előtt cseréld a bemutató adatkezelési szöveget a saját szalonod tájékoztatójára.';
+                    $errors['privacy'] = __('admin_messages.before_publishing_replace_the_demo_privacy_notice_with');
                 }
                 if (app(SmsGateway::class)->isPlaceholderNumber($data['phone'])) {
-                    $errors['phone'] = 'Közzététel előtt adj meg valódi, országhívóval megadható szalontelefonszámot a helyőrző helyett.';
+                    $errors['phone'] = __('admin_messages.before_publishing_replace_the_sample_phone_number_with');
                 }
                 if ($errors) {
                     throw ValidationException::withMessages($errors);
@@ -523,9 +523,10 @@ class AdminController extends Controller
             unset($data['logo'],$data['hero_image'],$data['gallery'],$data['hours'],$data['content_rights'],$data['current_password'],$data['new_password']);
             if (isset($data['appearance'])) {
                 $branding = app(Branding::class);
+                $data['appearance'] = $branding->appearanceForStorage($salon, $data['appearance']);
                 foreach (['ink', 'muted'] as $color) {
                     if ($branding->contrast($data['appearance'][$color], $data['appearance']['paper']) < 4.5 || $branding->contrast($data['appearance'][$color], $data['appearance']['surface']) < 4.5 || $branding->contrast($data['appearance'][$color], $data['appearance']['secondary'] ?? $data['appearance']['surface']) < 4.5) {
-                        throw ValidationException::withMessages(['appearance.'.$color => 'A szövegszín és a háttér kontrasztja legalább 4,5:1 legyen az olvashatósághoz.']);
+                        throw ValidationException::withMessages(['appearance.'.$color => __('admin_messages.for_readability_text_and_background_colours_must_have')]);
                     }
                 }
                 $data['appearance']['show_team'] = $request->boolean('appearance.show_team');
@@ -560,14 +561,14 @@ class AdminController extends Controller
             $salon->save();
             if ($request->boolean('published')) {
                 if (! $availability->ready()) {
-                    throw ValidationException::withMessages(['published' => 'Legalább egy aktív szolgáltatás, alkalmas munkatárs és elegendő közös munkaidő szükséges.']);
+                    throw ValidationException::withMessages(['published' => __('admin_messages.add_at_least_one_active_service_and_an')]);
                 }
                 $salon->update(['published' => true]);
             }
             if ($request->filled('new_password')) {
                 $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
                 if (! Hash::check((string) $request->input('current_password'), $user->password)) {
-                    throw ValidationException::withMessages(['current_password' => 'A jelenlegi jelszó időközben megváltozott.']);
+                    throw ValidationException::withMessages(['current_password' => __('admin_messages.your_current_password_has_changed_since_you_opened')]);
                 }
                 $user->forceFill(['password' => $request->input('new_password'), 'remember_token' => Str::random(60)])->save();
                 if (config('session.driver') === 'database') {
@@ -581,10 +582,10 @@ class AdminController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('success', 'A beállításokat és a jelszavadat elmentettük. Jelentkezz be újra.');
+            return redirect()->route('login')->with('success', __('admin_messages.settings_and_password_saved_please_sign_in_again'));
         }
 
-        return back()->with('success', 'A beállításokat elmentettük.');
+        return back()->with('success', __('admin_messages.settings_saved'));
     }
 
     public function notifications(SmsGateway $smsGateway, OperationsHealth $health): View
@@ -607,7 +608,7 @@ class AdminController extends Controller
             $message->update(['status' => 'pending', 'attempts' => 0, 'scheduled_at' => now(), 'error_code' => null]);
         });
 
-        return back()->with('success', 'Az értesítést újra sorba állítottuk.');
+        return back()->with('success', __('admin_messages.the_notification_has_been_queued_again'));
     }
 
     public function retrySms(SmsOutboxMessage $message, SmsGateway $smsGateway): RedirectResponse
@@ -622,7 +623,7 @@ class AdminController extends Controller
             $message->update(['status' => 'pending', 'attempts' => 0, 'scheduled_at' => now(), 'error_code' => null]);
         });
 
-        return back()->with('success', 'Az SMS-emlékeztetőt újra sorba állítottuk.');
+        return back()->with('success', __('admin_messages.the_sms_reminder_has_been_queued_again'));
     }
 
     private function guestQuery(Request $request): Builder
@@ -662,15 +663,15 @@ class AdminController extends Controller
             }
             foreach (['start', 'end', 'break_start', 'break_end'] as $key) {
                 if (! empty($row[$key]) && ! preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $row[$key])) {
-                    throw ValidationException::withMessages(['hours' => 'Érvénytelen munkaidő.']);
+                    throw ValidationException::withMessages(['hours' => __('admin_messages.invalid_working_hours')]);
                 }
             }
             if (empty($row['start']) || empty($row['end']) || $row['start'] >= $row['end']) {
-                throw ValidationException::withMessages(['hours' => 'A zárás legyen a kezdés után.']);
+                throw ValidationException::withMessages(['hours' => __('admin_messages.closing_time_must_be_later_than_opening_time')]);
             }
             if (! empty($row['break_start']) || ! empty($row['break_end'])) {
                 if (empty($row['break_start']) || empty($row['break_end']) || $row['break_start'] <= $row['start'] || $row['break_end'] >= $row['end'] || $row['break_start'] >= $row['break_end']) {
-                    throw ValidationException::withMessages(['hours' => 'A szünet a munkaidőn belül legyen.']);
+                    throw ValidationException::withMessages(['hours' => __('admin_messages.the_break_must_fall_within_working_hours')]);
                 }
                 $hours[$day] = [[$row['start'], $row['break_start']], [$row['break_end'], $row['end']]];
             } else {

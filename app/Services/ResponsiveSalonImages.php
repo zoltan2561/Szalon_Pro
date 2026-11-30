@@ -17,19 +17,19 @@ class ResponsiveSalonImages
         if (! function_exists('imagewebp')) {
             $path = $file->store($directory, 'public');
             if (! $path) {
-                throw new RuntimeException('A kép mentése sikertelen.');
+                throw new RuntimeException(__('admin_messages.the_image_could_not_be_saved'));
             }
 
             return $path;
         }
         $size = getimagesize($file->getPathname());
         if (! $size || $size[0] * $size[1] > 16000000) {
-            throw ValidationException::withMessages([$field => 'Válassz legfeljebb 16 megapixeles képet.']);
+            throw ValidationException::withMessages([$field => __('admin_messages.choose_an_image_of_16_megapixels_or_less')]);
         }
 
         $image = imagecreatefromstring($file->getContent());
         if (! $image) {
-            throw ValidationException::withMessages([$field => 'A képet nem sikerült beolvasni. Válassz másik fájlt.']);
+            throw ValidationException::withMessages([$field => __('admin_messages.the_image_could_not_be_read_choose_a')]);
         }
         if ($size[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
             $orientation = (int) (@exif_read_data($file->getPathname())['Orientation'] ?? 1);
@@ -102,11 +102,11 @@ class ResponsiveSalonImages
         $stream = fopen('php://temp', 'w+b');
         try {
             if (! imagewebp($result, $stream, 80) || ftell($stream) === 0) {
-                throw new RuntimeException('A WebP kép készítése sikertelen.');
+                throw new RuntimeException(__('admin_messages.the_webp_image_could_not_be_created'));
             }
             rewind($stream);
             if (! Storage::disk('public')->put($path, $stream)) {
-                throw new RuntimeException('A kép mentése sikertelen.');
+                throw new RuntimeException(__('admin_messages.the_image_could_not_be_saved'));
             }
         } finally {
             fclose($stream);

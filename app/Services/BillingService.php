@@ -24,7 +24,7 @@ class BillingService
     {
         abort_unless($actor->role === 'owner' && Salon::current()->featureEnabled('billing'), 403);
         if (! $this->configured()) {
-            $this->error('A bizonylatküldés nincs engedélyezve vagy a beállítások hiányosak.');
+            $this->error(__('admin_messages.document_issuance_is_disabled_or_the_settings_are'));
         }
         [$document, $send] = DB::transaction(function () use ($booking, $data, $actor): array {
             $salon = Salon::whereKey(Salon::current()->id)->lockForUpdate()->firstOrFail();
@@ -33,23 +33,23 @@ class BillingService
             }
             $booking = Booking::findOrFail($booking->id);
             if ($booking->status !== 'completed') {
-                $this->error('Csak elvégzett foglalásból állítható ki bizonylat.');
+                $this->error(__('admin_messages.documents_can_only_be_issued_for_completed_appointments'));
             }
             if ($booking->isAutomaticallyCompleted()) {
-                $this->error('Bizonylat kiállítása előtt pontosítsd az automatikusan lezárt látogatást.');
+                $this->error(__('admin_messages.review_the_automatically_completed_visit_before_issuing_a'));
             }
             $document = FiscalDocument::where('booking_id', $booking->id)->lockForUpdate()->first();
             if ($document && $document->kind !== $data['kind']) {
-                $this->error('Ehhez a foglaláshoz már más típusú bizonylatkérés tartozik.');
+                $this->error(__('admin_messages.a_different_type_of_document_has_already_been'));
             }
             if ($document?->status === 'issued') {
                 return [$document, false];
             }
             if ($document && in_array($document->status, ['sending', 'uncertain'], true)) {
-                $this->error('A korábbi kiállítás eredménye bizonytalan vagy folyamatban van. Előbb egyeztess a szolgáltatónál; új kiállítás nem indult.');
+                $this->error(__('admin_messages.the_previous_request_is_still_in_progress_or'));
             }
             if ($data['kind'] === 'receipt' && ! filled($salon->billing_receipt_prefix)) {
-                $this->error('A nyugtaelőtag nincs beállítva.');
+                $this->error(__('admin_messages.the_receipt_prefix_has_not_been_set'));
             }
             $gross = $booking->actual_amount ?? $booking->price;
             $rate = is_numeric($salon->billing_vat) ? (float) $salon->billing_vat : 0;
@@ -75,7 +75,7 @@ class BillingService
         abort_unless($actor->role === 'owner' && $this->configured(), 403);
         $document->refresh();
         if ($document->status === 'sending' && $document->last_attempt_at?->gt(now()->subMinutes(5))) {
-            $this->error('A korábbi kiállítás még folyamatban lehet. Kérjük, várj öt percet az egyeztetés előtt.');
+            $this->error(__('admin_messages.the_previous_request_may_still_be_in_progress'));
         }
         $result = app(SzamlazzHuClient::class)->query($document);
         if ($result['status'] === 'issued' && (! $document->document_number || $document->document_number === $result['number'])) {

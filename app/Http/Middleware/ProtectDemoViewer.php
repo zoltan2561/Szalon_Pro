@@ -36,12 +36,12 @@ class ProtectDemoViewer
         if (! $request->isMethodSafe() || ! $access->allowsRoute((string) $request->route()?->getName())) {
             $guestFlow = $request->routeIs('booking.*', 'waitlist.*', 'vouchers.*');
             $description = match (true) {
-                $guestFlow => 'Az olvasó demófiókkal a vendégoldali foglalás és kezelés nem használható, hogy a mintaadatok védettek maradjanak.',
-                $request->routeIs('admin.google.*') => 'Itt kötöd össze a munkatársak Google Naptárát.',
-                $request->routeIs('admin.notifications') => 'Itt állítod be és ellenőrzöd az értesítéseket.',
-                $request->routeIs('admin.settings', 'admin.settings.*') => 'Itt állítod be a saját szalonod arculatát, adatait és nyitvatartását.',
-                $request->routeIs('admin.account', 'admin.account.*') => 'Itt kezeled a saját fiókodat és jelszavadat.',
-                default => 'A bemutatóban a mintaadatok védettek, ez a művelet nem használható.',
+                $guestFlow => __('admin_messages.readonly_client'),
+                $request->routeIs('admin.google.*') => __('admin_messages.readonly_calendar'),
+                $request->routeIs('admin.notifications') => __('admin_messages.readonly_notifications'),
+                $request->routeIs('admin.settings', 'admin.settings.*') => __('admin_messages.readonly_settings'),
+                $request->routeIs('admin.account', 'admin.account.*') => __('admin_messages.readonly_account'),
+                default => __('admin_messages.readonly_action'),
             };
 
             return response()->view('admin.demo-restricted', ['description' => $description, 'guestFlow' => $guestFlow], 403)->header('Cache-Control', 'no-store, private');

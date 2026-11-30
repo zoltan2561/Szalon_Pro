@@ -19,20 +19,20 @@ trait BelongsToTenant
             $tenantId = app(TenantContext::class)->id();
             if (($model->exists && (int) $model->getOriginal('tenant_id') !== $tenantId)
                 || ($model->tenant_id !== null && (int) $model->tenant_id !== $tenantId)) {
-                throw ValidationException::withMessages(['tenant_id' => 'Ez az adat másik szalonhoz tartozik.']);
+                throw ValidationException::withMessages(['tenant_id' => __('admin_messages.this_record_belongs_to_another_salon')]);
             }
             $model->setAttribute('tenant_id', $tenantId);
             foreach (self::tenantReferences() as $column => $table) {
                 $value = $model->getAttribute($column);
                 if ($value !== null && (! $model->exists || $model->isDirty($column))
                     && ! DB::table($table)->where('id', $value)->where('tenant_id', $tenantId)->exists()) {
-                    throw ValidationException::withMessages([$column => 'A kiválasztott adat nem ehhez a szalonhoz tartozik.']);
+                    throw ValidationException::withMessages([$column => __('admin_messages.the_selected_record_does_not_belong_to_this')]);
                 }
             }
         });
         static::deleting(function (Model $model): void {
             if ((int) $model->tenant_id !== app(TenantContext::class)->id()) {
-                throw ValidationException::withMessages(['tenant_id' => 'Ez az adat másik szalonhoz tartozik.']);
+                throw ValidationException::withMessages(['tenant_id' => __('admin_messages.this_record_belongs_to_another_salon')]);
             }
         });
     }

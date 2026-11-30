@@ -43,17 +43,17 @@ class LeaveRequestController extends Controller
         abort_unless(Staff::whereKey($staffId)->where('active', true)->exists(), 422);
         $start = CarbonImmutable::parse($data['starts_on']);
         if ($start->diffInDays(CarbonImmutable::parse($data['ends_on'])) > 30 || $start->gt(now()->addYears(2))) {
-            throw ValidationException::withMessages(['ends_on' => 'Egy kérés legfeljebb 31 napra, legfeljebb 2 évre előre szólhat.']);
+            throw ValidationException::withMessages(['ends_on' => __('admin_messages.a_request_can_cover_up_to_31_days')]);
         }
         DB::transaction(function () use ($staffId, $data, $request): void {
             Salon::whereKey(Salon::current()->id)->increment('lock_version');
             if (LeaveRequest::where('staff_id', $staffId)->whereIn('status', ['pending', 'approved'])->whereDate('starts_on', '<=', $data['ends_on'])->whereDate('ends_on', '>=', $data['starts_on'])->exists()) {
-                throw ValidationException::withMessages(['starts_on' => 'Erre az időszakra már van függő vagy jóváhagyott kérés.']);
+                throw ValidationException::withMessages(['starts_on' => __('admin_messages.there_is_already_a_pending_or_approved_request')]);
             }
             LeaveRequest::create(['staff_id' => $staffId, 'requested_by_id' => $request->user()->id, 'starts_on' => $data['starts_on'], 'ends_on' => $data['ends_on'], 'note' => $data['note'] ?? null, 'status' => 'pending']);
         }, 5);
 
-        return back()->with('success', 'A kérés elkészült. A napok a tulajdonos jóváhagyása után válnak szabaddá.');
+        return back()->with('success', __('admin_messages.request_submitted_these_days_become_days_off_after'));
     }
 
     public function review(LeaveRequest $leave, Request $request): RedirectResponse
@@ -72,16 +72,16 @@ class LeaveRequestController extends Controller
                 return;
             }
             if ($current->status !== 'pending') {
-                throw ValidationException::withMessages(['action' => 'Ezt a kérést már elbírálták. Frissítsd az oldalt.']);
+                throw ValidationException::withMessages(['action' => __('admin_messages.this_request_has_already_been_reviewed_refresh_the')]);
             }
             if ($data['action'] === 'approve') {
                 if ($this->conflictingBookings($current)->exists()) {
-                    throw ValidationException::withMessages(['action' => 'Még vannak foglalások a kért napokon. Előbb helyezd át vagy rendezd őket, majd hagyd jóvá a kérést.']);
+                    throw ValidationException::withMessages(['action' => __('admin_messages.there_are_still_appointments_on_the_requested_days')]);
                 }
                 for ($day = $current->starts_on; $day->lte($current->ends_on); $day = $day->addDay()) {
                     $exception = WorkException::where('staff_id', $current->staff_id)->where('date', $day->toDateString())->first();
                     if ($exception && $exception->hours) {
-                        throw ValidationException::withMessages(['action' => 'A kért napra már eltérő munkaidőt rögzítettél. Előbb rendezd a Munkatársak oldalon.']);
+                        throw ValidationException::withMessages(['action' => __('admin_messages.custom_working_hours_already_exist_for_this_day')]);
                     }
                     if (! $exception) {
                         WorkException::create(['staff_id' => $current->staff_id, 'date' => $day->toDateString(), 'hours' => [], 'leave_request_id' => $current->id]);
@@ -91,7 +91,7 @@ class LeaveRequestController extends Controller
             $current->update(['status' => $data['action'] === 'approve' ? 'approved' : 'rejected', 'review_note' => $data['review_note'] ?? null, 'reviewed_by_id' => $request->user()->id, 'reviewed_at' => now()]);
         }, 5);
 
-        return back()->with('success', ['approve' => 'A szabadnapokat jóváhagytad. Ezekre a napokra új foglalás már nem vehető fel.', 'reject' => 'A kérést elutasítottad.', 'withdraw' => 'A kérést visszavontuk.'][$data['action']]);
+        return back()->with('success', ['approve' => __('admin_messages.days_off_approved_new_appointments_cannot_be_booked'), 'reject' => __('admin_messages.request_declined'), 'withdraw' => __('admin_messages.request_withdrawn')][$data['action']]);
     }
 
     private function conflictingBookings(LeaveRequest $leave): Builder

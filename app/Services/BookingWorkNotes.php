@@ -32,13 +32,13 @@ class BookingWorkNotes
                 $current = Booking::lockForUpdate()->findOrFail($booking->id);
                 $this->authorize($current, $user);
                 if ($current->notes_revision !== (int) $data['notes_revision']) {
-                    throw ValidationException::withMessages(['work_notes' => 'A munkalap közben megváltozott. Nyisd meg újra, hogy a másik munkatárs jegyzete is megmaradjon.']);
+                    throw ValidationException::withMessages(['work_notes' => __('admin_messages.another_staff_member_has_updated_these_notes_reopen')]);
                 }
                 $photos = $current->work_photos ?? [];
                 $removed = array_values(array_filter($photos, fn (string $path, int $index): bool => in_array($index, array_map('intval', $data['remove_photos'] ?? []), true), ARRAY_FILTER_USE_BOTH));
                 $kept = array_values(array_diff($photos, $removed));
                 if (count($kept) + count($files) > 4) {
-                    throw ValidationException::withMessages(['photos' => 'Egy alkalomhoz legfeljebb 4 fotót őrizhetsz meg. Előbb jelöld a törlendő képeket.']);
+                    throw ValidationException::withMessages(['photos' => __('admin_messages.you_can_keep_up_to_four_photos_per')]);
                 }
                 foreach ($files as $file) {
                     if (count($created) === count($files)) {
@@ -46,7 +46,7 @@ class BookingWorkNotes
                     }
                     $path = $file->store('visit-photos/'.$booking->id, 'local');
                     if (! $path) {
-                        throw ValidationException::withMessages(['photos' => 'A fotót nem sikerült elmenteni. Próbáld újra.']);
+                        throw ValidationException::withMessages(['photos' => __('admin_messages.the_photo_could_not_be_saved_try_again')]);
                     }
                     $created[] = $path;
                 }

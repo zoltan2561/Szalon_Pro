@@ -25,7 +25,7 @@ class BookingWorkNotesController extends Controller
         ]);
         $notes->save($booking, $request->user(), $data, $request->file('photos', []));
 
-        return back()->with('success', 'A látogatás munkalapját elmentettük.');
+        return back()->with('success', __('admin_messages.service_notes_saved_for_this_visit'));
     }
 
     public function photo(Booking $booking, int $photo, Request $request, BookingWorkNotes $notes): StreamedResponse

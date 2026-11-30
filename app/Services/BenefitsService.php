@@ -24,11 +24,11 @@ class BenefitsService
             Salon::whereKey(Salon::current()->id)->increment('lock_version');
             $booking = Booking::with('service', 'guest')->findOrFail($booking->id);
             if ($booking->status !== 'completed') {
-                $this->error('Csak elvégzett foglaláshoz számolható el bérlet vagy hűségpont.');
+                $this->error(__('admin_messages.pass_visits_and_loyalty_points_can_only_be'));
             }
             if ($booking->guest->anonymized_at) {
                 if ($guestPassId !== null) {
-                    $this->error('Törölt vendégkartonon bérlet nem használható.');
+                    $this->error(__('admin_messages.a_pass_cannot_be_used_on_a_deleted'));
                 }
 
                 return;
@@ -36,23 +36,23 @@ class BenefitsService
 
             $existingUse = PassUse::where('booking_id', $booking->id)->first();
             if ($existingUse?->reversed_at) {
-                $this->error('A foglalás korábbi bérletelszámolását már visszavontuk.');
+                $this->error(__('admin_messages.the_pass_entry_for_this_booking_has_already'));
             }
             if ($existingUse && $guestPassId !== null && $existingUse->guest_pass_id !== $guestPassId) {
-                $this->error('Ehhez a foglaláshoz már másik bérletet használtak.');
+                $this->error(__('admin_messages.a_different_pass_has_already_been_used_for'));
             }
 
             $salon = Salon::current();
             if ($guestPassId !== null && ! $existingUse) {
                 if (! $salon->featureEnabled('passes')) {
-                    $this->error('A bérletmodul ki van kapcsolva.');
+                    $this->error(__('admin_messages.the_visit_pass_module_is_turned_off'));
                 }
                 $guestPass = GuestPass::findOrFail($guestPassId);
                 if ($guestPass->guest_id !== $booking->guest_id || $guestPass->service_id !== $booking->service_id || ! $guestPass->isUsable()) {
-                    $this->error('A kiválasztott bérlet nem használható ehhez a foglaláshoz.');
+                    $this->error(__('admin_messages.the_selected_pass_cannot_be_used_for_this'));
                 }
                 if (GuestPass::whereKey($guestPass->id)->where('visits_remaining', '>', 0)->whereNull('voided_at')->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))->decrement('visits_remaining') !== 1) {
-                    $this->error('A bérleten már nincs felhasználható alkalom.');
+                    $this->error(__('admin_messages.there_are_no_visits_left_on_this_pass'));
                 }
                 PassUse::create(['guest_pass_id' => $guestPass->id, 'booking_id' => $booking->id]);
             }
@@ -70,7 +70,7 @@ class BenefitsService
             Salon::whereKey(Salon::current()->id)->increment('lock_version');
             $booking = Booking::findOrFail($booking->id);
             if ($booking->status === 'completed') {
-                $this->error('Előbb vond vissza a foglalás elvégzett állapotát.');
+                $this->error(__('admin_messages.first_undo_the_completed_status_of_the_appointment'));
             }
 
             $use = PassUse::where('booking_id', $booking->id)->whereNull('reversed_at')->first();
@@ -94,13 +94,13 @@ class BenefitsService
             $existing = GuestPass::where('issue_key', $requestKey)->first();
             if ($existing) {
                 if ($existing->guest_id !== $guest->id || $existing->pass_plan_id !== $plan->id) {
-                    $this->error('Ez a kiadási azonosító már másik bérlethez tartozik.');
+                    $this->error(__('admin_messages.this_issue_reference_already_belongs_to_a_different'));
                 }
 
                 return $existing;
             }
             if (! Salon::current()->featureEnabled('passes') || ! $plan->active || ! $plan->service->active || $guest->anonymized_at) {
-                $this->error('Ehhez a vendéghez ez a bérlet most nem adható ki.');
+                $this->error(__('admin_messages.this_pass_cannot_currently_be_issued_to_this'));
             }
 
             return GuestPass::create(['guest_id' => $guest->id, 'pass_plan_id' => $plan->id, 'service_id' => $plan->service_id, 'issued_by_user_id' => $actor->id, 'name' => $plan->name, 'visits_total' => $plan->visits_total, 'visits_remaining' => $plan->visits_total, 'expires_at' => $plan->validity_days ? CarbonImmutable::now(Salon::current()->timezone)->addDays($plan->validity_days)->utc() : null, 'issue_key' => $requestKey]);
@@ -126,17 +126,17 @@ class BenefitsService
             $existing = LoyaltyEntry::where('request_key', $key)->first();
             if ($existing) {
                 if ($existing->guest_id !== $guest->id) {
-                    $this->error('Ez a jutalomazonosító már másik vendéghez tartozik.');
+                    $this->error(__('admin_messages.this_reward_reference_already_belongs_to_another_client'));
                 }
 
                 return $existing;
             }
             if (! Salon::current()->featureEnabled('loyalty') || $guest->anonymized_at) {
-                $this->error('A hűségpontok most nem válthatók be.');
+                $this->error(__('admin_messages.loyalty_points_cannot_currently_be_redeemed'));
             }
             $settings = BenefitSettings::current();
             if ($this->loyaltyBalance($guest) < $settings->loyalty_reward_threshold) {
-                $this->error('Nincs elég pont a jutalom beváltásához.');
+                $this->error(__('admin_messages.there_are_not_enough_points_for_this_reward'));
             }
 
             return LoyaltyEntry::create(['guest_id' => $guest->id, 'kind' => 'reward', 'points_delta' => -$settings->loyalty_reward_threshold, 'description' => $settings->loyalty_reward_label, 'request_key' => $key]);
