@@ -16,6 +16,7 @@ return [
     'short_date_time_format' => 'm. d. H:i',
     'compact_date_time_format' => 'Y.m.d. H:i',
     'operational_count' => ':count működési teendő',
+    'weekdays_short' => [1 => 'H', 2 => 'K', 3 => 'Sze', 4 => 'Cs', 5 => 'P', 6 => 'Szo', 7 => 'V'],
     'payment' => [
         'készpénz' => 'készpénz',
         'bankkártya' => 'bankkártya',

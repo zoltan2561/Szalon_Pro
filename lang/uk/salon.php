@@ -16,6 +16,7 @@ return [
     'short_date_time_format' => 'd.m H:i',
     'compact_date_time_format' => 'd.m.Y H:i',
     'operational_count' => 'Потребують уваги: :count',
+    'weekdays_short' => [1 => 'Пн', 2 => 'Вт', 3 => 'Ср', 4 => 'Чт', 5 => 'Пт', 6 => 'Сб', 7 => 'Нд'],
     'payment' => [
         'készpénz' => 'Готівка',
         'bankkártya' => 'Картка',
