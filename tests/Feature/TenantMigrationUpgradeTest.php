@@ -12,7 +12,7 @@ class TenantMigrationUpgradeTest extends TestCase
     {
         config(['database.connections.tenancy_upgrade' => ['driver' => 'sqlite', 'database' => ':memory:', 'foreign_key_constraints' => true]]);
         $migration = 'database/migrations/2026_11_02_082417_add_shared_database_tenancy.php';
-        $paths = array_values(array_filter(array_map(fn (string $path): string => 'database/migrations/'.basename($path), glob(database_path('migrations/*.php'))), fn (string $path): bool => $path !== $migration));
+        $paths = array_values(array_filter(array_map(fn (string $path): string => 'database/migrations/'.basename($path), glob(database_path('migrations/*.php'))), fn (string $path): bool => strcmp($path, $migration) < 0));
         try {
             Artisan::call('migrate', ['--database' => 'tenancy_upgrade', '--path' => $paths, '--force' => true, '--no-interaction' => true]);
             $db = DB::connection('tenancy_upgrade');
@@ -26,7 +26,7 @@ class TenantMigrationUpgradeTest extends TestCase
             foreach (config('tenancy.scoped_tables') as $table) {
                 $before[$table] = $db->table($table)->get()->map(fn (object $row): array => (array) $row)->all();
             }
-            Artisan::call('migrate', ['--database' => 'tenancy_upgrade', '--path' => [$migration], '--force' => true, '--no-interaction' => true]);
+            Artisan::call('migrate', ['--database' => 'tenancy_upgrade', '--force' => true, '--no-interaction' => true]);
             $this->assertSame('demo', $db->table('tenants')->where('id', 1)->value('slug'));
             foreach ($before as $table => $rows) {
                 $after = $db->table($table)->get()->map(fn (object $row): array => (array) $row)->all();
