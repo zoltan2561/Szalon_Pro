@@ -132,6 +132,15 @@ class TenantAdministrationTest extends TestCase
         $this->assertStringNotContainsString('unsafe-eval', $this->get('/')->headers->get('Content-Security-Policy'));
     }
 
+    public function test_customer_host_cannot_open_the_super_admin_login(): void
+    {
+        Salon::factory()->create();
+        $tenant = app(TenantProvisioner::class)->create('private-salon', 'Saját szalon', 'owner@example.test');
+
+        $this->get($tenant->url().'/foadmin/login')->assertNotFound();
+        $this->get('/foadmin/login')->assertOk();
+    }
+
     public function test_existing_demo_cannot_be_edited_from_the_super_admin(): void
     {
         $salon = Salon::factory()->create(['name' => 'Original demo']);

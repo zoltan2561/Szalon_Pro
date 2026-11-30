@@ -15,7 +15,7 @@ class SendSmsNotifications extends Command
 {
     public function handle(SmsNotificationSender $sender, OperationsHealth $health, TenantContext $tenants): int
     {
-        $tenants->each(function () use ($sender, $health): void {
+        $failures = $tenants->eachSafely('salon:sms-notify', function () use ($sender, $health): void {
             try {
                 $this->info('SMS-emlékeztetők feldolgozva: '.$sender->sendDue().'.');
             } finally {
@@ -23,6 +23,6 @@ class SendSmsNotifications extends Command
             }
         });
 
-        return self::SUCCESS;
+        return $failures ? self::FAILURE : self::SUCCESS;
     }
 }

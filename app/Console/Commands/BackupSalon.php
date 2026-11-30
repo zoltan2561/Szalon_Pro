@@ -35,9 +35,9 @@ class BackupSalon extends Command
     public function handle(): int
     {
         if (Tenant::count() > 1) {
-            $this->error('A régi szalonmentés közös ügyféladatbázison nem használható. Készíts teljes, titkosított adatbázis- és fájlmentést az üzemeltetői eljárással.');
+            $this->info('A többtenantos telepítés mentését a tárhely végzi; a régi szalonmentés kihagyva.');
 
-            return self::FAILURE;
+            return self::SUCCESS;
         }
         $path = $this->option('path') ?: config('salon.backup_directory').'/'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(4)).'.backup';
         if (file_exists($path)) {

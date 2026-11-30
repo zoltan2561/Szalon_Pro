@@ -49,6 +49,29 @@ class TenantIsolationTest extends TestCase
         $this->get(Tenant::findOrFail(1)->url().'/')->assertOk()->assertSee('Teszt Szalon');
     }
 
+    public function test_unknown_paths_keep_the_customer_contact_and_suspended_status(): void
+    {
+        Salon::factory()->create(['name' => 'Demo Private', 'phone' => '+36111111111', 'email' => 'demo@example.test']);
+        $tenant = app(TenantProvisioner::class)->create('vanessa', 'Vanessa Szalon', 'vanessa@example.test');
+
+        $this->get($tenant->url().'/nem-letezik')->assertNotFound()
+            ->assertSee('Vanessa Szalon')
+            ->assertDontSee('Demo Private')
+            ->assertDontSee('+36111111111')
+            ->assertDontSee('demo@example.test');
+
+        $tenant->update(['status' => 'suspended']);
+        $this->get($tenant->url().'/nem-letezik')->assertStatus(503)
+            ->assertDontSee('Demo Private')
+            ->assertDontSee('+36111111111')
+            ->assertDontSee('demo@example.test');
+
+        $this->get('http://unknown.localhost/nem-letezik')->assertNotFound()
+            ->assertDontSee('Demo Private')
+            ->assertDontSee('+36111111111')
+            ->assertDontSee('demo@example.test');
+    }
+
     public function test_foreign_ids_validation_and_pivots_are_rejected(): void
     {
         Salon::factory()->create();

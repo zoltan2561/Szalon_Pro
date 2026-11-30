@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Tenant;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
+use Throwable;
 
 class TenantContext
 {
@@ -53,5 +55,20 @@ class TenantContext
     public function each(callable $callback): void
     {
         Tenant::where('status', 'active')->orderBy('id')->each(fn (Tenant $tenant) => $this->run($tenant, $callback));
+    }
+
+    public function eachSafely(string $operation, callable $callback): int
+    {
+        $failures = 0;
+        Tenant::where('status', 'active')->orderBy('id')->each(function (Tenant $tenant) use ($operation, $callback, &$failures): void {
+            try {
+                $this->run($tenant, $callback);
+            } catch (Throwable $exception) {
+                $failures++;
+                Log::error('Tenant scheduled work failed.', ['operation' => $operation, 'tenant_id' => $tenant->id, 'exception' => $exception]);
+            }
+        });
+
+        return $failures;
     }
 }

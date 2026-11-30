@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\SuperAdmin\Resources\TenantResource;
+use App\Http\Middleware\EnsureCentralHost;
 use App\Http\Middleware\SuperAdminAccess;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -23,7 +24,7 @@ class SuperAdminPanelProvider extends PanelProvider
             ->homeUrl(fn (): string => TenantResource::getUrl('index'))
             ->colors(['primary' => Color::Rose])
             ->resources([TenantResource::class])
-            ->middleware(['web', DisableBladeIconComponents::class, DispatchServingFilamentEvent::class])
+            ->middleware(['web', EnsureCentralHost::class, DisableBladeIconComponents::class, DispatchServingFilamentEvent::class])
             ->authMiddleware([Authenticate::class, SuperAdminAccess::class], isPersistent: true);
     }
 }

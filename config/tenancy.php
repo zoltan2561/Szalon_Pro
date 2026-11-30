@@ -14,7 +14,7 @@ return [
     'domain_model' => Domain::class,
     'central_domains' => array_map('strtolower', $configuredCentralDomains),
     'base_domain' => env('TENANCY_BASE_DOMAIN', filter_var(parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST), FILTER_VALIDATE_IP) ? 'localhost' : (parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST) ?: 'localhost')),
-    'demo_domains' => array_filter(explode(',', env('TENANCY_DEMO_DOMAINS', ''))),
+    'demo_domains' => array_map('strtolower', array_filter(array_map('trim', explode(',', env('TENANCY_DEMO_DOMAINS', ''))))),
     'bootstrappers' => [],
     'features' => [],
     'database' => ['central_connection' => env('DB_CONNECTION', 'sqlite')],

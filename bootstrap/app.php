@@ -20,7 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias(['admin' => AdminAccess::class]);
         $middleware->redirectGuestsTo('/belepes');
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(prepend: [ResolveTenant::class], append: [AuthenticateSession::class, EnsureTenantUser::class, ProtectDemoViewer::class], replace: [StartSession::class => KeepPageNavigation::class]);
+        $middleware->append(ResolveTenant::class);
+        $middleware->web(append: [AuthenticateSession::class, EnsureTenantUser::class, ProtectDemoViewer::class], replace: [StartSession::class => KeepPageNavigation::class]);
         $middleware->prependToPriorityList(EncryptCookies::class, ResolveTenant::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, EnsureTenantUser::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, ProtectDemoViewer::class);

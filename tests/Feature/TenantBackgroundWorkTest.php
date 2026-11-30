@@ -7,14 +7,20 @@ use App\Models\Salon;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\PasswordResetLink;
+use App\Services\AutomaticBookingCompletion;
 use App\Services\NotificationSender;
 use App\Services\OperationsHealth;
 use App\Services\SendPasswordResetLink;
+use App\Services\SmsNotificationSender;
 use App\Services\TenantContext;
+use App\Services\WaitlistOffers;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class TenantBackgroundWorkTest extends TestCase
@@ -121,15 +127,62 @@ class TenantBackgroundWorkTest extends TestCase
         $this->assertArrayHasKey('password_reset_queue', $health->warnings());
     }
 
-    public function test_legacy_backup_and_restore_fail_closed_on_shared_installations(): void
+    public function test_legacy_backup_skips_shared_installations_and_restore_stays_closed(): void
     {
         Salon::factory()->create();
         $this->newTenant('vanessa');
         $path = storage_path('framework/tenant-backup-must-not-exist.backup');
 
-        $this->artisan('salon:backup', ['--path' => $path])->assertFailed();
+        $this->artisan('salon:backup', ['--path' => $path])->assertSuccessful();
         $this->assertFileDoesNotExist($path);
         $this->artisan('salon:restore', ['path' => $path])->assertFailed();
+
+        $backupEvent = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains($event->command ?? '', 'salon:backup'));
+        $this->assertNotNull($backupEvent);
+        $this->assertFalse($backupEvent->filtersPass(app()));
+    }
+
+    #[DataProvider('scheduledCommands')]
+    public function test_scheduled_commands_continue_after_one_tenant_fails(string $command, string $service, string $method): void
+    {
+        Salon::factory()->create();
+        $tenant = $this->newTenant('vanessa');
+        $visited = [];
+        Log::spy();
+
+        $this->mock($service, function ($mock) use ($method, $service, &$visited): void {
+            $mock->shouldReceive($method)->twice()->andReturnUsing(function () use (&$visited): int {
+                $tenantId = app(TenantContext::class)->id();
+                $visited[] = $tenantId;
+                if ($tenantId === 1) {
+                    throw new \RuntimeException('Tenant work failed');
+                }
+
+                return 0;
+            });
+            if ($method === 'prepare') {
+                $mock->shouldReceive('sendDue')->once()->andReturn(0);
+            }
+            if ($service === NotificationSender::class) {
+                $mock->shouldReceive('failedCount')->once()->andReturn(0);
+            }
+        });
+
+        $this->artisan($command)->assertFailed();
+
+        $this->assertSame([1, $tenant->id], $visited);
+        $this->assertSame(1, app(TenantContext::class)->id());
+        Log::shouldHaveReceived('error')->withArgs(fn (string $message, array $context): bool => $context['tenant_id'] === 1 && $context['operation'] === $command)->once();
+    }
+
+    public static function scheduledCommands(): array
+    {
+        return [
+            'email' => ['salon:notify', NotificationSender::class, 'sendDue'],
+            'completion' => ['salon:complete-expired', AutomaticBookingCompletion::class, 'completeDue'],
+            'waitlist' => ['salon:waitlist-offers', WaitlistOffers::class, 'prepare'],
+            'sms' => ['salon:sms-notify', SmsNotificationSender::class, 'sendDue'],
+        ];
     }
 
     private function newTenant(string $slug, string $status = 'active'): Tenant
