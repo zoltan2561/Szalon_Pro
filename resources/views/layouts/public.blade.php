@@ -16,7 +16,8 @@
       style="--accent:{{ $brand['accent'] }};--on-accent:{{ $brand['on_accent'] }};--paper:{{ $brand['paper'] }};--ink:{{ $brand['ink'] }};--muted:{{ $brand['muted'] }};--soft:{{ $brand['secondary'] }};--secondary:{{ $brand['secondary'] }};--line:{{ $brand['line'] }};--radius:{{ $brand['radius'] }}px">
 <a class="skip" href="#main">{{ __('site.ugras_a_tartalomra') }}</a>
 @if($salon->demo && !$isDemoHub && !request()->routeIs('login'))
-    <details class="public-demo-navigation" data-mobile-disclosure open><summary><span>{{ __('site.szalonpro_bemutato') }} {{ $demoStyleLabel }}<small>{{ __('site.szakag_valtasa_admin_bemutato') }}</small></span><x-icon name="arrow-right" /></summary>@include('components.demo-navigation')</details>
+    <details class="public-demo-navigation"><summary aria-controls="demo-navigation"><span>{{ __('site.szalonpro_bemutato') }} {{ $demoStyleLabel }}<small>{{ __('site.szakag_valtasa_admin_bemutato') }}</small></span><x-icon name="arrow-right" /></summary></details>
+    @include('components.demo-navigation')
     <div class="demo-guest-shell">
 @endif
 @unless(request()->routeIs('login', 'owner-invite.*', 'password.*'))
@@ -52,7 +53,14 @@
 </main>
 @unless(request()->routeIs('login', 'owner-invite.*', 'password.*'))
 <footer class="public-footer wrap">
-    <div><a class="brand footer-brand" href="{{ $isDemoHub ? route('home') : $demoGuestHomeUrl }}">@include('components.salon-mark')<span>{{ $isDemoHub ? 'SzalonPRO' : $salon->name }}</span></a><p>{{ $isDemoHub ? __('site.vendegfoglalas_es_napi_szalonkezeles_a_sajat_arculatoddal') : $brand['content']['footer_tagline'] }}</p></div>
+    <div>
+        <a class="brand footer-brand" href="{{ $isDemoHub ? route('home') : $demoGuestHomeUrl }}">@include('components.salon-mark')<span>{{ $isDemoHub ? 'SzalonPRO' : $salon->name }}</span></a>
+        @if($isDemoHub)
+            <p>{{ __('site.vendegfoglalas_es_napi_szalonkezeles_a_sajat_arculatoddal') }}</p>
+        @elseif(app()->getLocale() === $salon->default_locale && filled($brand['content']['footer_tagline']))
+            <p>{{ $brand['content']['footer_tagline'] }}</p>
+        @endif
+    </div>
     <div><a href="{{ route('privacy') }}">{{ $salon->demo ? __('site.demo_adatkezelesi_minta') : $brand['content']['footer_privacy'] }}</a><a href="{{ route('login') }}">{{ $brand['content']['footer_login'] }}</a>@unless($salon->demo)<span class="muted">{{ $brand['content']['footer_credit'] }}</span>@endunless</div>
 @if($salon->demo)@include('components.demo-footer')@endif
 </footer>

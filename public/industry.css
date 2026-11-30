@@ -243,3 +243,4 @@ body.public.premium.public-home .hero.hero-without-image .hero-content{padding-i
 @media(max-width:640px){.public .mobile-menu nav{max-width:calc(100vw - 32px);box-sizing:border-box}.public .mobile-booking-bar{box-sizing:border-box;max-width:100%}.premium form[data-availability-submit]>.button{position:static}.public .brand>span:last-child{min-width:0;overflow-wrap:anywhere}}
 
 .salon-language-menu{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem}.salon-language-menu a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.4rem}.salon-language-menu [aria-current]{font-weight:700;text-decoration:underline}
+.public .mobile-menu:not([open])>nav{display:none}

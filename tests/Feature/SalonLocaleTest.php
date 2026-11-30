@@ -31,6 +31,14 @@ class SalonLocaleTest extends TestCase
         $this->get('/?lang=uk', $browser)->assertSee('<html lang="hu"', false)->assertDontSee('salon-language-menu');
     }
 
+    public function test_footer_displays_the_custom_tagline_only_in_the_salon_language(): void
+    {
+        Salon::factory()->create(['enabled_locales' => ['hu', 'uk'], 'default_locale' => 'hu', 'content' => ['footer_tagline' => 'Kézzel írt lábléc.']]);
+
+        $this->get('/adatkezeles?lang=hu')->assertOk()->assertSee('Kézzel írt lábléc.');
+        $this->get('/adatkezeles?lang=uk')->assertOk()->assertSee('<html lang="uk"', false)->assertDontSee('Kézzel írt lábléc.');
+    }
+
     public function test_team_member_can_save_their_own_language_and_cannot_choose_a_disabled_language(): void
     {
         Salon::factory()->create(['enabled_locales' => ['hu', 'uk']]);

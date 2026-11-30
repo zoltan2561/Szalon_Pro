@@ -1,4 +1,4 @@
-<aside class="demo-navigation" data-demo-navigation aria-label="{{ __('site.szalonpro_bemutato_68496') }}">
+<aside id="demo-navigation" class="demo-navigation" data-demo-navigation aria-label="{{ __('site.szalonpro_bemutato_68496') }}">
     <div class="demo-navigation-inner">
         <a class="demo-navigation-home" href="{{ $demoMarketingUrl }}"><strong>{{ __('site.szalonpro') }}</strong>@if($demoViewer)<span>{{ __('site.vissza_a_szalonpro_fooldalra') }}</span>@endif</a>
         <div class="demo-navigation-industries">

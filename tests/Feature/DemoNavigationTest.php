@@ -48,7 +48,8 @@ class DemoNavigationTest extends TestCase
 
         foreach (['/?view=guest', '/foglalas'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
-            $this->assertMatchesRegularExpression('/<details class="public-demo-navigation" data-mobile-disclosure open><summary><span>SzalonPRO bemutató · '.preg_quote($label, '/').'<small>/u', $html);
+            $this->assertMatchesRegularExpression('/<details class="public-demo-navigation"><summary aria-controls="demo-navigation"><span>SzalonPRO bemutató · '.preg_quote($label, '/').'<small>/u', $html);
+            $this->assertStringContainsString('id="demo-navigation"', $html);
             $this->assertStringContainsString('Most ezt nézed: '.$label.' bemutató', $html);
             $this->assertSame(1, substr_count($html, 'data-demo-navigation'));
         }
