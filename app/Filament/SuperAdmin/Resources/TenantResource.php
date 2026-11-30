@@ -5,7 +5,6 @@ namespace App\Filament\SuperAdmin\Resources;
 use App\Filament\SuperAdmin\Resources\TenantResource\Pages;
 use App\Http\Controllers\TenantImpersonationController;
 use App\Models\Tenant;
-use App\Models\User;
 use App\Services\Money;
 use App\Services\OwnerInvitations;
 use App\Services\SalonRegionalSettings;
@@ -61,7 +60,7 @@ class TenantResource extends Resource
             TextInput::make('name')->label('Szalon neve')->required()->maxLength(120),
             TextInput::make('owner_name')->label('Tulajdonos neve')->maxLength(120)->visibleOn('create'),
             TextInput::make('admin_email')->label('Tulajdonos e-mail-címe')->email()->required()->maxLength(200)
-                ->helperText('Az elérhetőség ellenőrzése után erre a címre küldheted a meghívót.')
+                ->helperText('Ez lesz a tulajdonos belépési címe. A meghívót később másik e-mail-címre is elküldheted.')
                 ->visibleOn('create'),
             TextInput::make('domain')->label('Webcím')->disabled()->dehydrated(false)->visibleOn('edit'),
             CheckboxList::make('enabled_locales')->label('Engedélyezett nyelvek')->options(['hu' => 'Magyar', 'en' => 'Angol', 'uk' => 'Ukrán'])->required()->default(['hu']),
@@ -101,6 +100,7 @@ class TenantResource extends Resource
                     ->formatStateUsing(fn (string $state): string => $state === 'active' ? 'Aktív' : 'Felfüggesztve'),
                 TextColumn::make('reachability_status')->state(fn (Tenant $record): string => TenantReachability::label($record->reachability_status)),
                 TextColumn::make('invitation')->state(fn (Tenant $record): string => OwnerInvitations::label($record)),
+                TextColumn::make('last_delivery')->state(fn (Tenant $record): ?string => OwnerInvitations::lastDelivery($record))->prefix('Utolsó küldés: ')->wrap(),
                 TextColumn::make('overview')->state(fn (Tenant $record): string => self::overview($record))->wrap(),
             ])])
             ->filters([SelectFilter::make('status')->label('Elérhetőség')->options(['active' => 'Aktív', 'suspended' => 'Felfüggesztve'])])
@@ -152,6 +152,7 @@ class TenantResource extends Resource
                 }),
             TenantOnboardingActions::check(),
             TenantOnboardingActions::invite(),
+            TenantOnboardingActions::showLink(),
         ];
     }
 
@@ -177,10 +178,11 @@ class TenantResource extends Resource
         return $schema->components([
             TextEntry::make('name')->label('Szalon'),
             TextEntry::make('domain')->label('Webcím')->url(fn (Tenant $record): string => $record->url())->openUrlInNewTab(),
-            TextEntry::make('owner_email')->label('Tulajdonos')->state(fn (Tenant $record): ?string => User::withoutGlobalScopes()->where('tenant_id', $record->id)->where('role', 'owner')->where('is_demo_viewer', false)->value('email')),
+            TextEntry::make('owner_email')->label('Tulajdonos')->state(fn (Tenant $record): ?string => OwnerInvitations::ownerQuery($record)->value('email')),
             TextEntry::make('overview')->label('Áttekintés')->state(fn (Tenant $record): string => self::overview($record)),
             TextEntry::make('reachability_status')->label('Elérhetőség')->state(fn (Tenant $record): string => TenantReachability::label($record->reachability_status)),
             TextEntry::make('invitation')->label('Meghívó')->state(fn (Tenant $record): string => OwnerInvitations::label($record)),
+            TextEntry::make('last_delivery')->label('Utolsó meghívó küldése')->state(fn (Tenant $record): ?string => OwnerInvitations::lastDelivery($record))->placeholder('Még nem küldtünk meghívót.'),
         ]);
     }
 

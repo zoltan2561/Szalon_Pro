@@ -19,7 +19,7 @@ class Tenant extends BaseTenant
 
     public static function getCustomColumns(): array
     {
-        return ['id', 'slug', 'name', 'domain', 'status', 'created_at', 'updated_at', 'reachability_status', 'reachability_checked_at', 'invite_sent_at', 'invite_accepted_at', 'invite_user_id', 'invite_token_hash'];
+        return ['id', 'slug', 'name', 'domain', 'status', 'created_at', 'updated_at', 'reachability_status', 'reachability_checked_at', 'invite_sent_at', 'invite_issued_at', 'invite_recipient_masked', 'invite_accepted_at', 'invite_user_id', 'invite_token_hash'];
     }
 
     public function url(): string
