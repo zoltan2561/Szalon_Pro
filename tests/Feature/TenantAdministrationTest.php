@@ -95,11 +95,15 @@ class TenantAdministrationTest extends TestCase
         $this->assertStringStartsWith($tenant->url().'/foadmin/atvetel/', $target);
         $this->assertDatabaseCount('tenant_impersonations', 1);
 
+        $replacement = $this->post(route('tenancy.impersonate.start', $tenant))->headers->get('Location');
         auth()->forgetGuards();
         $this->get(str_replace($tenant->domain, $other->domain, $target))->assertNotFound();
         $this->get($target)->assertRedirect($tenant->url().'/szalon-admin');
         $this->assertNotNull(DB::table('tenant_impersonations')->value('used_at'));
         $this->get($target)->assertNotFound();
+        $this->get($replacement)->assertRedirect($tenant->url().'/szalon-admin');
+        $this->assertNotNull(DB::table('tenant_impersonations')->oldest('id')->value('ended_at'));
+        $this->assertNull(DB::table('tenant_impersonations')->latest('id')->value('ended_at'));
     }
 
     public function test_tenant_owner_and_expired_ticket_cannot_impersonate(): void

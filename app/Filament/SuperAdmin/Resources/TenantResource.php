@@ -129,7 +129,8 @@ class TenantResource extends Resource
                 ->successNotificationTitle('Az ügyfélpéldány újra aktív.'),
             Action::make('impersonate')->label('Belépés a szalonba')->requiresConfirmation()
                 ->modalDescription('A szalon tulajdonosaként lépsz be. A belépés naplózva lesz, és egyszer használható hivatkozással történik.')
-                ->visible(fn (Tenant $record): bool => (int) $record->id !== 1 && $record->status === 'active')
+                ->visible(fn (Tenant $record): bool => (int) $record->id !== 1 && $record->status === 'active'
+                    && DB::table('salons')->where('tenant_id', $record->id)->where('demo', false)->exists())
                 ->authorize(fn (): bool => self::canViewAny())
                 ->action(function (Tenant $record, Component $livewire): void {
                     $response = app(TenantImpersonationController::class)->start(request(), $record);
@@ -155,7 +156,7 @@ class TenantResource extends Resource
 
     public static function overview(Tenant $record): string
     {
-        $salon = DB::table('salons')->where('tenant_id', $record->id)->first();
+        $salon = DB::table('salons')->where('tenant_id', $record->id)->first(['published', 'enabled_locales', 'currency']);
         $bookings = DB::table('bookings')->where('tenant_id', $record->id)
             ->selectRaw('count(*) as total, max(created_at) as latest')->first();
         $services = DB::table('services')->where('tenant_id', $record->id)->count();
