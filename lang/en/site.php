@@ -135,7 +135,6 @@ return [
     'vissza_a_jelszokero_urlapra' => 'Back to password reset',
     'vissza_a_foglalasi_urlapra' => 'Back to the booking form',
     'probald_ujra' => 'Try again in',
-    'mulva' => 'from now.',
     'atmeneti_hiba_tortent' => 'Something went wrong',
     'a_kerest_most_nem_tudtuk_befejezni_ha_foglalast_kuldtel_be_ellenorizd_a' => 'We couldn’t complete your request. If you submitted a booking, check your confirmation or contact the salon before trying again.',
     'telefon' => 'Phone:',

@@ -135,7 +135,6 @@ return [
     'vissza_a_jelszokero_urlapra' => 'Vissza a jelszókérő űrlapra',
     'vissza_a_foglalasi_urlapra' => 'Vissza a foglalási űrlapra',
     'probald_ujra' => 'Próbáld újra',
-    'mulva' => 'múlva.',
     'atmeneti_hiba_tortent' => 'Átmeneti hiba történt',
     'a_kerest_most_nem_tudtuk_befejezni_ha_foglalast_kuldtel_be_ellenorizd_a' => 'A kérést most nem tudtuk befejezni. Ha foglalást küldtél be, ellenőrizd a visszaigazolást vagy keresd a szalont, mielőtt újra próbálkozol.',
     'telefon' => 'Telefon:',

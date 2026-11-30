@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class SalonLocaleTest extends TestCase
@@ -38,6 +39,15 @@ class SalonLocaleTest extends TestCase
         $this->post(route('admin.account.locale'), ['locale' => 'uk'])->assertRedirect(route('admin.today'));
         $this->assertSame('uk', $user->fresh()->locale);
         $this->get('/admin')->assertOk()->assertSee('<html lang="uk"', false);
+    }
+
+    public function test_translation_files_contain_valid_utf8_without_encoding_artifacts(): void
+    {
+        foreach (File::allFiles(lang_path()) as $file) {
+            $contents = $file->getContents();
+            $this->assertTrue(mb_check_encoding($contents, 'UTF-8'), $file->getRelativePathname());
+            $this->assertDoesNotMatchRegularExpression('/[ÂĂÃ]/u', $contents, $file->getRelativePathname());
+        }
     }
 
     public function test_all_hungarian_translation_keys_are_available_in_english_and_ukrainian(): void

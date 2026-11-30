@@ -3,7 +3,7 @@
 return [
     'free' => 'Free',
     'from' => 'from :price',
-    'indicative' => ':price Â· estimated',
+    'indicative' => ':price · estimated',
     'settings' => 'Languages and currency',
     'locales' => 'Enabled languages',
     'default' => 'Default language',
@@ -16,7 +16,7 @@ return [
     'invalid_currency' => 'Select Hungarian forints, euros or Ukrainian hryvnias.',
     'confirmation' => 'This salon already has prices. Confirm the currency change.',
     'pending_invoice' => 'Reconcile pending or uncertain invoices before changing currency.',
-    'billing' => 'SzĂˇmlĂˇzz.hu is available only for salons using Hungarian forints (HUF).',
+    'billing' => 'Számlázz.hu is available only for salons using Hungarian forints (HUF).',
     'hu' => 'Hungarian',
     'en' => 'English',
     'uk' => 'Ukrainian',

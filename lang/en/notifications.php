@@ -26,7 +26,7 @@ return [
     'guest' => 'Client',
     'when' => 'Appointment',
     'service' => 'Service',
-    'staff' => 'Team member',
+    'staff' => 'Specialist',
     'duration' => 'Duration',
     'open_booking' => 'Open booking',
     'details_login' => 'Sign in to the workspace to view the details.',

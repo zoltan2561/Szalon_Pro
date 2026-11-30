@@ -1,7 +1,7 @@
 <?php
 
 return [
-    '01_choose' => '01 · CHOOSE',
+    '01_choose' => '01 · SERVICE',
     '02_time' => '02 · TIME',
     '03_your_details' => '03 · YOUR DETAILS',
     'a_financial_transaction_is_linked_to_this_visit_check' => 'A financial transaction is linked to this visit. Check the receipt or voucher redemption first.',
