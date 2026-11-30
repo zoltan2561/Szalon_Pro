@@ -130,6 +130,21 @@ class BrandingTest extends TestCase
             ->assertSee(config('branding.presets.barber.appearance.eyebrow'));
     }
 
+    public function test_saving_settings_in_ukrainian_keeps_default_labels_localizable_and_custom_labels_verbatim(): void
+    {
+        $salon = Salon::factory()->create(['theme' => 'salon', 'enabled_locales' => ['hu', 'en', 'uk']]);
+        $owner = User::factory()->create(['role' => 'owner']);
+        $appearance = config('branding.presets.salon.appearance');
+        $this->actingAs($owner)->get(route('admin.settings', ['lang' => 'uk']))
+            ->assertOk()->assertSee('Записатися')->assertSee('Студія манікюру');
+
+        $appearance['cta_label'] = __('salon.book', [], 'uk');
+        $appearance['eyebrow'] = 'Авторський підпис';
+        $this->post(route('admin.settings.save'), $this->settingsData($salon, $appearance))->assertSessionHasNoErrors();
+        $this->assertSame(config('branding.presets.salon.appearance.cta_label'), $salon->fresh()->appearance['cta_label']);
+        $this->get(route('admin.settings', ['lang' => 'en']))->assertOk()->assertSee(__('salon.book', [], 'en'))->assertSee('Авторський підпис');
+    }
+
     public function test_booking_opens_on_an_available_day_after_closed_weekend(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-17 16:00', 'Europe/Budapest'));

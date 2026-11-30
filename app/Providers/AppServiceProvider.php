@@ -86,7 +86,7 @@ class AppServiceProvider extends ServiceProvider
             }
             $view->with('salon', $salon)->with('brand', $branding->forSalon($salon))->with('demoUrls', $branding->demoUrls())->with('demoSalesContactUrl', $branding->demoSalesContactUrl())
                 ->with('demoGuestUrls', $branding->demoGuestUrls())->with('demoMarketingUrl', $branding->demoMarketingUrl())
-                ->with('demoStyleLabel', ['salon' => 'Fodrászat', 'barber' => 'Barber', 'nails' => 'Körmös'][$salon->theme] ?? 'Szalon')
+                ->with('demoStyleLabel', __('site.'.(['salon' => 'fodraszat', 'barber' => 'barber', 'nails' => 'kormos'][$salon->theme] ?? 'fodraszat')))
                 ->with('demoViewer', auth()->user()?->isDemoViewer() ?? false)
                 ->with('demoAccessAvailable', request()->attributes->get('demo_access_available'))
                 ->with('isDemoHub', $demoHubEnabled && request()->routeIs('home') && request()->query('view') !== 'guest')

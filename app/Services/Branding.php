@@ -8,13 +8,35 @@ class Branding
 {
     public function preset(string $key): array
     {
-        return config('branding.presets.'.$key, config('branding.presets.salon'));
+        $presets = config('branding.presets');
+        $key = isset($presets[$key]) ? $key : 'salon';
+
+        return (__('presets')[$key] ?? []) + $presets[$key];
+    }
+
+    public function appearanceForStorage(Salon $salon, array $appearance): array
+    {
+        $stored = array_replace($this->preset($salon->theme)['appearance'], $salon->appearance ?? []);
+        $displayed = $this->forSalon($salon);
+        foreach (['eyebrow', 'cta_label'] as $key) {
+            if ($appearance[$key] === $displayed[$key]) {
+                $appearance[$key] = $stored[$key];
+            }
+        }
+
+        return $appearance;
     }
 
     public function forSalon(Salon $salon): array
     {
         $preset = $this->preset($salon->theme);
         $appearance = array_replace($preset['appearance'], $salon->appearance ?? []);
+        if (($appearance['cta_label'] ?? '') === $preset['appearance']['cta_label']) {
+            $appearance['cta_label'] = __('salon.book');
+        }
+        if (app()->getLocale() !== 'hu' && in_array($appearance['eyebrow'] ?? '', ['Személyes figyelem', $preset['appearance']['eyebrow']], true)) {
+            $appearance['eyebrow'] = __('salon.attention');
+        }
         $accent = $salon->accent ?: $preset['accent'];
         $showHero = (bool) $salon->hero_image || $salon->demo;
 
