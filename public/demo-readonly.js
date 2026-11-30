@@ -1,4 +1,5 @@
 (() => {
+    const copy = JSON.parse(document.body.dataset.workspaceText);
     const body = document.body;
     if (!body.hasAttribute('data-demo-readonly')) return;
     const lockForms = () => {
@@ -12,7 +13,7 @@
             form.querySelectorAll('input:not([type="hidden"]), select, textarea, button').forEach(control => {
                 if (!control.disabled) control.disabled = true;
                 control.setAttribute('aria-disabled', 'true');
-                control.title = 'A nyilvános bemutatóban ez a művelet csak megtekinthető.';
+                control.title = copy.read_only;
             });
         });
     };

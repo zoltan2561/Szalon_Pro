@@ -1,4 +1,5 @@
 (() => {
+    const copy = JSON.parse(document.body.dataset.workspaceText);
     const inboxes = [...document.querySelectorAll('[data-booking-inbox]')];
     if (!inboxes.length || document.body.hasAttribute('data-demo-readonly')) return;
     let pending;
@@ -17,7 +18,7 @@
                 const badge = inbox.querySelector('[data-inbox-count]');
                 badge.textContent = result.count > 99 ? '99+' : String(result.count);
                 badge.hidden = !result.count;
-                inbox.querySelector('summary').setAttribute('aria-label', `Új foglalások: ${result.count} olvasatlan`);
+                inbox.querySelector('summary').setAttribute('aria-label', copy.unread.replace(':count', result.count));
                 inbox.querySelector('[data-inbox-panel]').innerHTML = result.html;
             });
         } catch (_) {

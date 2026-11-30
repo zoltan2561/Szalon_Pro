@@ -1,7 +1,7 @@
 @extends('errors.layout')
 @section('code', '422')
-@section('title', 'Ezt a kérést nem tudtuk értelmezni')
-@section('message', 'A hivatkozásban szereplő adat, például a dátum hibás vagy elavult. Nyisd meg újra az oldalt a menüből, és válaszd ki a kívánt napot.')
+@section('title', __('site.ezt_a_kerest_nem_tudtuk_ertelmezni'))
+@section('message', __('site.a_hivatkozasban_szereplo_adat_peldaul_a_datum_hibas_vagy_elavult_nyisd_m'))
 @section('action')
-@if(request()->is('admin*') && auth()->check())<p><a class="button" href="{{ route('admin.calendar') }}">A mai napi naptár megnyitása</a></p>@endif
+@if(request()->is('admin*') && auth()->check())<p><a class="button" href="{{ route('admin.calendar') }}">{{ __('site.a_mai_napi_naptar_megnyitasa') }}</a></p>@endif
 @endsection

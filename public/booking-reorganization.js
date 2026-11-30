@@ -4,6 +4,7 @@ document.querySelectorAll('a[href="#booking-reorganize"]').forEach(link => {
 if (location.hash === '#booking-reorganize' && document.getElementById('booking-reorganize')) document.getElementById('booking-reorganize').open = true;
 
 document.querySelectorAll('[data-reorganization]').forEach(form => {
+    const copy = JSON.parse(document.body.dataset.workspaceText);
     const shift = form.querySelector('[data-reorganization-shift]');
     const swap = form.querySelector('[data-reorganization-swap]');
     const date = form.querySelector('[data-swap-date]');
@@ -26,14 +27,14 @@ document.querySelectorAll('[data-reorganization]').forEach(form => {
         controller?.abort();
         list.replaceChildren();
         if (!date.value || !date.checkValidity()) {
-            status.textContent = 'Válassz érvényes napot a foglalásokhoz.';
+            status.textContent = copy.valid_date;
             loading = false;
             update();
             return;
         }
         controller = new AbortController();
         loading = true;
-        status.textContent = 'Foglalások keresése…';
+        status.textContent = copy.find;
         update();
         try {
             const url = new URL(form.dataset.optionsUrl);
@@ -58,9 +59,9 @@ document.querySelectorAll('[data-reorganization]').forEach(form => {
                 label.append(input, copy);
                 list.append(label);
             });
-            status.textContent = result.options.length ? 'Válassz egy másik vendéget a cseréhez.' : 'Ezen a napon nincs másik cserélhető foglalás.';
+            status.textContent = result.options.length ? copy.choose_guest : copy.no_swaps;
         } catch (error) {
-            if (error.name !== 'AbortError' && current === sequence) status.textContent = 'Nem sikerült betölteni a foglalásokat. Próbáld újra a Nap foglalásainak betöltése gombbal.';
+            if (error.name !== 'AbortError' && current === sequence) status.textContent = copy.bookings_failed;
         } finally {
             if (current === sequence) { loading = false; update(); }
         }

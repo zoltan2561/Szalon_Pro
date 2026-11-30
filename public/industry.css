@@ -241,3 +241,5 @@ body.public.premium.public-home .hero.hero-without-image .hero-content{padding-i
 .opening-card a{color:inherit;display:block;padding:8px 0}.opening-card footer{border-top:1px solid #ddd;margin-top:24px;padding-top:8px;font-size:.875rem}
 .public .hero-secondary,.public .service-row h3 a{min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:640px){.public .mobile-menu nav{max-width:calc(100vw - 32px);box-sizing:border-box}.public .mobile-booking-bar{box-sizing:border-box;max-width:100%}.premium form[data-availability-submit]>.button{position:static}.public .brand>span:last-child{min-width:0;overflow-wrap:anywhere}}
+
+.salon-language-menu{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem}.salon-language-menu a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.4rem}.salon-language-menu [aria-current]{font-weight:700;text-decoration:underline}

@@ -1,8 +1,8 @@
 @php
-    $days = [1=>'Hétfő',2=>'Kedd',3=>'Szerda',4=>'Csütörtök',5=>'Péntek',6=>'Szombat',7=>'Vasárnap'];
+    $days = [1=>__('workspace.hetfo'),2=>__('workspace.kedd'),3=>__('workspace.szerda'),4=>__('workspace.csutortok'),5=>__('workspace.pentek'),6=>__('workspace.szombat'),7=>__('workspace.vasarnap')];
     $restoreHours = old('_hours_context') === ($hoursContext ?? 'salon') && session()->hasOldInput('hours');
 @endphp
-<div class="hours-table"><div class="hours-head"><span>Nap</span><span>Kezdés</span><span>Zárás</span><span>Szünet eleje</span><span>Szünet vége</span><span>Zárva</span></div>
+<div class="hours-table"><div class="hours-head"><span>{{ __('workspace.nap') }}</span><span>{{ __('workspace.kezdes_05d21') }}</span><span>{{ __('workspace.zaras') }}</span><span>{{ __('workspace.szunet_eleje') }}</span><span>{{ __('workspace.szunet_vege') }}</span><span>{{ __('workspace.zarva') }}</span></div>
 @foreach($days as $day=>$label)
     @php
         $ranges = $hours[$day] ?? [];
@@ -14,6 +14,6 @@
             'closed' => !$ranges,
         ];
     @endphp
-    <div class="hours-row"><strong>{{ $label }}</strong><label class="hours-time"><span>Kezdés</span><input aria-label="{{ $label }} kezdés" type="time" name="hours[{{ $day }}][start]" value="{{ $row['start'] ?? '' }}"></label><label class="hours-time"><span>Zárás</span><input aria-label="{{ $label }} zárás" type="time" name="hours[{{ $day }}][end]" value="{{ $row['end'] ?? '' }}"></label><label class="hours-time"><span>Szünet eleje</span><input aria-label="{{ $label }} szünet eleje" type="time" name="hours[{{ $day }}][break_start]" value="{{ $row['break_start'] ?? '' }}"></label><label class="hours-time"><span>Szünet vége</span><input aria-label="{{ $label }} szünet vége" type="time" name="hours[{{ $day }}][break_end]" value="{{ $row['break_end'] ?? '' }}"></label><label class="check hours-closed"><input aria-label="{{ $label }} zárva" type="checkbox" name="hours[{{ $day }}][closed]" value="1" @checked(!empty($row['closed']))><span>Szabadnap</span></label></div>
+    <div class="hours-row" data-break-label="{{ __('salon.break') }}"><strong>{{ $label }}</strong><label class="hours-time"><span>{{ __('workspace.kezdes_05d21') }}</span><input aria-label="{{ $label }} {{ __('workspace.kezdes_a7b99') }}" type="time" name="hours[{{ $day }}][start]" value="{{ $row['start'] ?? '' }}"></label><label class="hours-time"><span>{{ __('workspace.zaras') }}</span><input aria-label="{{ $label }} {{ __('workspace.zaras_485cf') }}" type="time" name="hours[{{ $day }}][end]" value="{{ $row['end'] ?? '' }}"></label><label class="hours-time"><span>{{ __('workspace.szunet_eleje') }}</span><input aria-label="{{ $label }} {{ __('workspace.szunet_eleje_27d7a') }}" type="time" name="hours[{{ $day }}][break_start]" value="{{ $row['break_start'] ?? '' }}"></label><label class="hours-time"><span>{{ __('workspace.szunet_vege') }}</span><input aria-label="{{ $label }} {{ __('workspace.szunet_vege_1cf53') }}" type="time" name="hours[{{ $day }}][break_end]" value="{{ $row['break_end'] ?? '' }}"></label><label class="check hours-closed"><input aria-label="{{ $label }} {{ __('workspace.zarva_0f6ce') }}" type="checkbox" name="hours[{{ $day }}][closed]" value="1" @checked(!empty($row['closed']))><span>{{ __('workspace.szabadnap') }}</span></label></div>
 @endforeach
 </div>

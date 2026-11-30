@@ -1,4 +1,5 @@
 (() => {
+    const copy = JSON.parse(document.body.dataset.workspaceText);
     const tablist = document.querySelector('[data-settings-tabs]');
     const form = document.querySelector('.admin-settings');
     if (!tablist || !form) return;
@@ -21,7 +22,7 @@
     }
 
     tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', 'Beállítások szakaszai');
+    tablist.setAttribute('aria-label', copy.sections);
     tabs.forEach((tab, index) => {
         tab.id = `settings-tab-${index}`;
         tab.setAttribute('role', 'tab');
@@ -111,7 +112,7 @@
         const field = focusableField(event.target);
         field.setAttribute('aria-invalid', 'true');
         if (validationMessage) {
-            validationMessage.textContent = 'Ellenőrizd a kijelölt mezőt, majd próbáld újra.';
+            validationMessage.textContent = copy.check;
             validationMessage.hidden = false;
         }
         field.focus();
@@ -141,7 +142,7 @@
     });
     document.querySelectorAll('.preset-card').forEach(preset => {
         preset.addEventListener('submit', event => {
-            if (dirty && !window.confirm('A módosításaid még nincsenek mentve. Alkalmazod az arculatot, és elveted a módosításokat?')) {
+            if (dirty && !window.confirm(copy.discard)) {
                 event.preventDefault();
                 return;
             }

@@ -650,3 +650,5 @@
     .admin.premium-admin .booking-mobile-actions{display:flex;flex-wrap:wrap}.admin.premium-admin .booking-mobile-actions>*{min-width:0;flex:1 1 80px}
     .admin.premium-admin .booking-mobile-actions .button{width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
 }
+
+.admin-language-picker{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;padding:.4rem 1rem;flex-wrap:wrap}.admin-language-picker select,.admin-language-picker button{min-height:44px}.admin-language-picker label{display:inline-flex;gap:.5rem;align-items:center}

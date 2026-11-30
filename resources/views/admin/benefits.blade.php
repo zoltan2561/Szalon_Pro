@@ -1,80 +1,80 @@
 @extends('layouts.admin')
-@section('title', 'Bérletek és hűségpontok')
+@section('title', __('workspace.berletek_es_husegpontok'))
 @section('content')
 <div class="page-heading">
     <div>
-        <p class="eyebrow">VISSZATÉRŐ VENDÉGEK</p>
-        <h1>Bérletek és hűségpontok</h1>
-        <p class="muted">A szabályokat itt alakíthatod. A modulokat a Modulok oldalon külön kapcsolhatod be.</p>
+        <p class="eyebrow">{{ __('workspace.visszatero_vendegek') }}</p>
+        <h1>{{ __('workspace.berletek_es_husegpontok') }}</h1>
+        <p class="muted">{{ __('workspace.a_szabalyokat_itt_alakithatod_a_modulokat_a_modulok_oldalon_kulon_kapcso') }}</p>
     </div>
-    <a class="button secondary" href="{{ route('admin.modules.index') }}">Modulok beállítása</a>
+    <a class="button secondary" href="{{ route('admin.modules.index') }}">{{ __('workspace.modulok_beallitasa') }}</a>
 </div>
 
 <div class="form-grid">
     <section class="panel">
-        <p class="eyebrow">BÉRLETEK</p>
-        <h2>{{ $salon->featureEnabled('passes') ? 'Bekapcsolva' : 'Kikapcsolva' }}</h2>
-        <p class="muted">Egy bérlet egy kiválasztott szolgáltatáshoz tartozik. A kiadás és a felhasználás látogatási alkalmakat követ; fizetést nem kezel.</p>
+        <p class="eyebrow">{{ __('workspace.berletek') }}</p>
+        <h2>{{ $salon->featureEnabled('passes') ? __('labels.bekapcsolva') : __('labels.kikapcsolva') }}</h2>
+        <p class="muted">{{ __('workspace.egy_berlet_egy_kivalasztott_szolgaltatashoz_tartozik_a_kiadas_es_a_felha') }}</p>
     </section>
     <section class="panel">
-        <p class="eyebrow">HŰSÉGPONTOK</p>
-        <h2>{{ $salon->featureEnabled('loyalty') ? 'Bekapcsolva' : 'Kikapcsolva' }}</h2>
-        <p class="muted">Pontot csak az elvégzett látogatás ír jóvá. A kikapcsolás a már megszerzett pontokat megőrzi.</p>
+        <p class="eyebrow">{{ __('workspace.husegpontok') }}</p>
+        <h2>{{ $salon->featureEnabled('loyalty') ? __('labels.bekapcsolva') : __('labels.kikapcsolva') }}</h2>
+        <p class="muted">{{ __('workspace.pontot_csak_az_elvegzett_latogatas_ir_jova_a_kikapcsolas_a_mar_megszerze') }}</p>
     </section>
 </div>
 
 <section class="panel">
-    <p class="eyebrow">HŰSÉGPROGRAM</p>
-    <h2>Egyszerű, érthető szabályok</h2>
+    <p class="eyebrow">{{ __('workspace.husegprogram') }}</p>
+    <h2>{{ __('workspace.egyszeru_ertheto_szabalyok') }}</h2>
     <form method="post" action="{{ route('admin.benefits.settings') }}">
         @csrf
         <div class="form-grid three">
-            <label>Alap pont / elvégzett látogatás<input type="number" name="loyalty_points_per_visit" min="0" max="100" required value="{{ old('loyalty_points_per_visit', $settings->loyalty_points_per_visit) }}"></label>
-            <label>Jutalomhoz szükséges pont<input type="number" name="loyalty_reward_threshold" min="1" max="1000" required value="{{ old('loyalty_reward_threshold', $settings->loyalty_reward_threshold) }}"></label>
-            <label>Jutalom neve<input name="loyalty_reward_label" maxlength="120" required value="{{ old('loyalty_reward_label', $settings->loyalty_reward_label) }}"></label>
+            <label>{{ __('workspace.alap_pont_elvegzett_latogatas') }}<input type="number" name="loyalty_points_per_visit" min="0" max="100" required value="{{ old('loyalty_points_per_visit', $settings->loyalty_points_per_visit) }}"></label>
+            <label>{{ __('workspace.jutalomhoz_szukseges_pont') }}<input type="number" name="loyalty_reward_threshold" min="1" max="1000" required value="{{ old('loyalty_reward_threshold', $settings->loyalty_reward_threshold) }}"></label>
+            <label>{{ __('workspace.jutalom_neve') }}<input name="loyalty_reward_label" maxlength="120" required value="{{ old('loyalty_reward_label', $settings->loyalty_reward_label) }}"></label>
         </div>
-        <p class="muted">A jutalom beváltását a vendégkartonon rögzítheted. A rendszer nem módosít árat és nem indít fizetést.</p>
-        <button class="button">Hűségszabály mentése</button>
+        <p class="muted">{{ __('workspace.a_jutalom_bevaltasat_a_vendegkartonon_rogzitheted_a_rendszer_nem_modosit') }}</p>
+        <button class="button">{{ __('workspace.husegszabaly_mentese') }}</button>
     </form>
 </section>
 
 <section class="panel">
-    <p class="eyebrow">SZOLGÁLTATÁSONKÉNT</p>
-    <h2>Eltérő pontszámok</h2>
-    <p class="muted">Az üres mező az alap pontszámot használja. A 0 ponttal kizárhatod a szolgáltatást a jóváírásból.</p>
+    <p class="eyebrow">{{ __('workspace.szolgaltatasonkent') }}</p>
+    <h2>{{ __('workspace.eltero_pontszamok') }}</h2>
+    <p class="muted">{{ __('workspace.az_ures_mezo_az_alap_pontszamot_hasznalja_a_0_ponttal_kizarhatod_a_szolg') }}</p>
     @foreach($services as $service)
         <form method="post" action="{{ route('admin.benefits.points', $service) }}" class="inline-form">
             @csrf
-            <label>{{ $service->name }}<input name="loyalty_points" type="number" min="0" max="100" placeholder="Alap" value="{{ $service->loyalty_points }}"></label>
-            <button class="button secondary small">Pontszám mentése</button>
+            <label>{{ $service->name }}<input name="loyalty_points" type="number" min="0" max="100" placeholder="{{ __('workspace.alap') }}" value="{{ $service->loyalty_points }}"></label>
+            <button class="button secondary small">{{ __('workspace.pontszam_mentese') }}</button>
         </form>
         @unless($loop->last)<hr>@endunless
     @endforeach
 </section>
 
 <section class="panel">
-    <p class="eyebrow">BÉRLETTÍPUSOK</p>
-    <h2>Ajánlatok alkalmakban</h2>
-    <p class="muted">A már kiadott bérletek szolgáltatása, alkalomszáma és lejárata a későbbi módosításoktól független.</p>
+    <p class="eyebrow">{{ __('workspace.berlettipusok') }}</p>
+    <h2>{{ __('workspace.ajanlatok_alkalmakban') }}</h2>
+    <p class="muted">{{ __('workspace.a_mar_kiadott_berletek_szolgaltatasa_alkalomszama_es_lejarata_a_kesobbi') }}</p>
     @foreach($plans->concat([new \App\Models\PassPlan]) as $plan)
         <details class="panel" @unless($plan->exists) open @endunless>
-            <summary>{{ $plan->exists ? $plan->name.' · '.($plan->active ? 'Aktív' : 'Archivált') : '+ Új bérlettípus' }}</summary>
+            <summary>{{ $plan->exists ? $plan->name.' · '.($plan->active ? __('workspace.aktiv') : __('workspace.archivalt')) : __('workspace.uj_berlettipus') }}</summary>
             <form method="post" action="{{ route('admin.benefits.plan', $plan->exists ? $plan : null) }}">
                 @csrf
                 <div class="form-grid">
-                    <label>Név<input name="name" maxlength="120" required value="{{ $plan->name }}"></label>
-                    <label>Szolgáltatás<select name="service_id" required>
+                    <label>{{ __('workspace.nev') }}<input name="name" maxlength="120" required value="{{ $plan->name }}"></label>
+                    <label>{{ __('workspace.szolgaltatas') }}<select name="service_id" required>
                         @foreach($services as $service)
                             <option value="{{ $service->id }}" @selected($plan->service_id === $service->id)>{{ $service->name }}</option>
                         @endforeach
                     </select></label>
                 </div>
                 <div class="form-grid">
-                    <label>Alkalmak száma<input name="visits_total" type="number" min="2" max="100" required value="{{ $plan->visits_total ?? 5 }}"></label>
-                    <label>Érvényesség a kiadástól, napokban (üres = nincs lejárat)<input name="validity_days" type="number" min="1" max="3650" value="{{ $plan->validity_days }}"></label>
+                    <label>{{ __('workspace.alkalmak_szama') }}<input name="visits_total" type="number" min="2" max="100" required value="{{ $plan->visits_total ?? 5 }}"></label>
+                    <label>{{ __('workspace.ervenyesseg_a_kiadastol_napokban_ures_nincs_lejarat') }}<input name="validity_days" type="number" min="1" max="3650" value="{{ $plan->validity_days }}"></label>
                 </div>
-                <label class="check"><input name="active" type="checkbox" value="1" @checked(!$plan->exists || $plan->active)><span>Kiadható bérlettípus</span></label>
-                <button class="button secondary">Bérlettípus mentése</button>
+                <label class="check"><input name="active" type="checkbox" value="1" @checked(!$plan->exists || $plan->active)><span>{{ __('workspace.kiadhato_berlettipus') }}</span></label>
+                <button class="button secondary">{{ __('workspace.berlettipus_mentese') }}</button>
             </form>
         </details>
     @endforeach

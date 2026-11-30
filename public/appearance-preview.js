@@ -1,4 +1,5 @@
 (() => {
+    const copy = JSON.parse(document.body.dataset.workspaceText);
     const form = document.querySelector('.admin-settings');
     const preview = document.querySelector('[data-appearance-preview]');
     if (!form || !preview) return;
@@ -23,7 +24,7 @@
     const title = preview.querySelector('[data-preview-title]');
     const cta = preview.querySelector('[data-preview-cta]');
     const warning = preview.querySelector('[data-preview-warning]');
-    const labels = {ink: 'A fő szövegszín', muted: 'A másodlagos szöveg'};
+    const labels = {ink: copy.primary, muted: copy.secondary};
 
     const render = () => {
         const colors = {
@@ -41,14 +42,14 @@
         preview.style.setProperty('--preview-radius', `${Number(value('appearance[radius]')) || 8}px`);
         preview.style.setProperty('--preview-font', value('font') === 'sans' ? "'DM Sans', Arial, sans-serif" : "'Playfair Display', Georgia, serif");
         if (eyebrow) eyebrow.textContent = value('appearance[eyebrow]');
-        if (cta) cta.textContent = value('appearance[cta_label]') || 'Időpontot foglalok';
+        if (cta) cta.textContent = value('appearance[cta_label]') || copy.book;
         if (title && form.elements.tagline) title.textContent = form.elements.tagline.value.split('\n')[0].trim();
 
         const problems = ['ink', 'muted'].filter(key => [colors.paper, colors.surface].some(background => contrast(colors[key], background) < 4.5));
         if (warning) {
             warning.hidden = problems.length === 0;
             warning.textContent = problems.length
-                ? `${problems.map(key => labels[key]).join(' és ')} kontrasztja a háttérhez még nem éri el a 4,5:1 arányt, ezért a mentés elutasítja. Válassz sötétebb szöveget vagy világosabb hátteret.`
+                ? copy.contrast.replace(':labels', problems.map(key => labels[key]).join(copy.join))
                 : '';
         }
     };

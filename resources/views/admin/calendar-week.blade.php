@@ -44,20 +44,20 @@
     }
     $weekStartHour = max(0, $weekStartHour);
     $weekEndHour = min(24, max($weekStartHour + 1, $weekEndHour));
-    $weekDayNames = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
+    $weekDayNames = [__('workspace.hetfo'), __('workspace.kedd'), __('workspace.szerda'), __('workspace.csutortok'), __('workspace.pentek'), __('workspace.szombat'), __('workspace.vasarnap')];
 @endphp
 @include('admin.calendar-week-mobile')
 <div class="calendar-week-grid calendar-week-grid-timed">
-    <p class="calendar-week-help">A hosszabb események minden érintett órában láthatók. Az üres mező önmagában nem jelent foglalható időpontot.</p>
-    <div class="calendar-week-scroll" tabindex="0" aria-label="Heti időrács, vízszintesen görgethető">
+    <p class="calendar-week-help">{{ __('workspace.a_hosszabb_esemenyek_minden_erintett_oraban_lathatok_az_ures_mezo_onmaga') }}</p>
+    <div class="calendar-week-scroll" tabindex="0" aria-label="{{ __('workspace.heti_idoracs_vizszintesen_gorgetheto') }}">
         <table class="calendar-week-table">
-            <thead><tr><th scope="col">Idő</th>
+            <thead><tr><th scope="col">{{ __('workspace.ido') }}</th>
             @foreach($weekDays as $index => $weekData)
                 <th scope="col" class="{{ $weekData['weekDay']->toDateString() === now($salon->timezone)->toDateString() ? 'is-today' : '' }}">
-                    <a href="{{ route('admin.calendar', ['date' => $weekData['weekDay']->toDateString()] + $calendarFilter) }}">{{ $weekDayNames[$index] }}<br>{{ $weekData['weekDay']->format('Y. m. d.') }}</a>
-                    <small>{{ $weekData['dayBookings']->where('status', '!=', 'cancelled')->count() }} időpont</small>
-                    @if($weekData['end']->timestamp - $weekData['start']->timestamp !== 86400)<small>Óraátállítás napja</small>@endif
-                    @foreach($weekData['dayExceptions'] as $exception)<small>{{ $exception->staff->name }} · {{ empty($exception->hours) ? 'Zárva' : 'Eltérő munkarend' }}</small>@endforeach
+                    <a href="{{ route('admin.calendar', ['date' => $weekData['weekDay']->toDateString()] + $calendarFilter) }}">{{ $weekDayNames[$index] }}<br>{{ $weekData['weekDay']->format(__('salon.date_format')) }}</a>
+                    <small>{{ $weekData['dayBookings']->where('status', '!=', 'cancelled')->count() }} {{ __('workspace.idopont_8d272') }}</small>
+                    @if($weekData['end']->timestamp - $weekData['start']->timestamp !== 86400)<small>{{ __('workspace.oraatallitas_napja') }}</small>@endif
+                    @foreach($weekData['dayExceptions'] as $exception)<small>{{ $exception->staff->name }} · {{ empty($exception->hours) ? __('workspace.zarva') : __('workspace.eltero_munkarend') }}</small>@endforeach
                 </th>
             @endforeach
             </tr></thead>
@@ -79,9 +79,9 @@
                     @endphp
                     <td>
                         @if(! $segments)
-                            <span class="calendar-week-missing">Óraátállítás miatt nincs ilyen óra.</span>
+                            <span class="calendar-week-missing">{{ __('workspace.oraatallitas_miatt_nincs_ilyen_ora') }}</span>
                         @elseif($cellEntries->isEmpty())
-                            <span aria-label="Nincs bejegyzés">–</span>
+                            <span aria-label="{{ __('workspace.nincs_bejegyzes') }}">–</span>
                         @else
                             @foreach($cellEntries as $entry)
                                 @php
@@ -98,9 +98,9 @@
                                     }
                                 @endphp
                                 @if($entry['type'] === 'booking')
-                                    <a class="calendar-week-booking {{ $item->status }}" href="{{ route('admin.booking', $item) }}"><span class="calendar-week-booking-time">{{ $startText }}–{{ $endText }}</span><strong>{{ $item->guest->name }}</strong>@if($salon->featureEnabled('no_show_protection') && $item->guest->no_show_count)<small>Nem jelent meg: {{ $item->guest->no_show_count }}</small>@endif<span>{{ $item->service_name }}</span><small>{{ $item->staff->name }} · {{ $item->visitLabel() }}</small></a>
+                                    <a class="calendar-week-booking {{ $item->status }}" href="{{ route('admin.booking', $item) }}"><span class="calendar-week-booking-time">{{ $startText }}–{{ $endText }}</span><strong>{{ $item->guest->name }}</strong>@if($salon->featureEnabled('no_show_protection') && $item->guest->no_show_count)<small>{{ __('workspace.nem_jelent_meg_b400d') }} {{ $item->guest->no_show_count }}</small>@endif<span>{{ $item->service_name }}</span><small>{{ $item->staff->name }} · {{ $item->visitLabel() }}</small></a>
                                 @else
-                                    <div class="calendar-week-unavailable {{ $entry['type'] === 'google' ? 'google' : '' }}"><strong>{{ $startText }} · {{ $entry['type'] === 'google' ? 'Google-foglaltság' : ($demoViewer ? 'Bemutató blokkolás' : $item->reason) }}</strong><small>Vége: {{ $endText }} · {{ $entry['type'] === 'google' ? $item->connection->staff->name : $item->staff->name }}</small></div>
+                                    <div class="calendar-week-unavailable {{ $entry['type'] === 'google' ? 'google' : '' }}"><strong>{{ $startText }} · {{ $entry['type'] === 'google' ? __('workspace.google_foglaltsag') : ($demoViewer ? __('workspace.bemutato_blokkolas') : $item->reason) }}</strong><small>{{ __('workspace.vege') }} {{ $endText }} · {{ $entry['type'] === 'google' ? $item->connection->staff->name : $item->staff->name }}</small></div>
                                 @endif
                             @endforeach
                         @endif

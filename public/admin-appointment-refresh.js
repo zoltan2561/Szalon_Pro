@@ -1,4 +1,5 @@
 document.querySelectorAll('[data-admin-reschedule]').forEach(section => {
+    const copy = JSON.parse(document.body.dataset.workspaceText);
     const filters = section.querySelector('[data-reschedule-filter]');
     const date = filters?.querySelector('input[name="date"]');
     const postForm = section.querySelector('input[name="action"][value="move"]')?.form;
@@ -14,16 +15,16 @@ document.querySelectorAll('[data-admin-reschedule]').forEach(section => {
     };
     date.addEventListener('input', () => {
         latestSearch++;
-        clearSlots('Válassz érvényes napot a szabad időpontokhoz.');
+        clearSlots(copy.valid_day);
     });
     const refresh = async () => {
         const origin = document.activeElement;
         const search = ++latestSearch;
         if (!date.value || !date.checkValidity()) {
-            clearSlots('Válassz érvényes napot a szabad időpontokhoz.');
+            clearSlots(copy.valid_day);
             return;
         }
-        clearSlots('Szabad időpontok keresése…');
+        clearSlots(copy.search);
         try {
             const url = new URL(filters.action || window.location.href, window.location.href);
             url.search = new URLSearchParams(new FormData(filters)).toString();
@@ -37,16 +38,16 @@ document.querySelectorAll('[data-admin-reschedule]').forEach(section => {
             const currentSlots = postForm.querySelector('.slots-field');
             if (!newSlots || !currentSlots) throw new Error('Availability response incomplete');
             if (newForm.querySelector('input[name="revision"]')?.value !== postForm.querySelector('input[name="revision"]')?.value) {
-                status.textContent = 'A foglalás időközben változott. Töltsd újra az oldalt.';
+                status.textContent = copy.changed;
                 return;
             }
             currentSlots.replaceWith(newSlots);
             const hasSlots = Boolean(newSlots.querySelector('input[name="slot"]'));
             submit.disabled = !hasSlots;
-            status.textContent = hasSlots ? 'A szabad időpontok frissültek.' : 'Erre a napra nincs szabad időpont.';
+            status.textContent = hasSlots ? copy.slots_updated : copy.no_slots;
             postForm.dispatchEvent(new CustomEvent('booking:updated', {detail:{step:'date',origin}}));
         } catch (error) {
-            if (search === latestSearch) status.textContent = 'Nem sikerült frissíteni az időpontokat. Próbáld újra a Szabad időpontok gombbal.';
+            if (search === latestSearch) status.textContent = copy.slots_failed;
         }
     };
     date.addEventListener('change', refresh);

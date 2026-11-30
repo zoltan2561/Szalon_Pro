@@ -24,13 +24,7 @@ class DemoJourney
     /** @return array<string, string> */
     public function faq(): array
     {
-        return [
-            'Mennyibe kerül, és mit jelent az ÁFA-mentes ár?' => '4 900 Ft / hó, bevezetési díj nélkül. ÁFA-mentes ár (alanyi adómentes).',
-            'Van hűségidő?' => 'Nincs hűségidő, 30 napos felmondással bármikor lemondható. A szerződés annak a hónapnak a végén szűnik meg, amelyben a 30 napos felmondási idő lejár; a részletes feltételeket az ÁSZF tartalmazza.',
-            'Hogyan működik a Google Naptár kapcsolata?' => 'A rendszer a foglalásokat a kapcsolt Google Naptárba küldi, az onnan beolvasott foglaltságot pedig figyelembe veszi az időpontválasztásnál. A használathoz Google Naptár-kapcsolat beállítása szükséges.',
-            'Hol lesz a saját foglalóoldalam?' => 'Saját aldomaint kapsz, például a szalonod.szalon.pro címet. A szolgáltatás bevezetési díj nélkül indul.',
-            'Ki tölti fel a szolgáltatásokat és a munkarendet?' => 'A saját szolgáltatásaidat, áraikat, munkatársaidat és nyitvatartásodat te töltöd fel a saját felületeden.',
-        ];
+        return array_column(__('demo_faq'), 'answer', 'question');
     }
 
     public function indexable(): bool

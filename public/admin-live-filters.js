@@ -1,4 +1,5 @@
 document.querySelectorAll('form[data-auto-filter]').forEach(form => {
+    const copy = JSON.parse(document.body.dataset.workspaceText);
     const kind = form.dataset.autoFilter;
     const status = document.createElement('span');
     status.setAttribute('role', 'status');
@@ -39,7 +40,7 @@ document.querySelectorAll('form[data-auto-filter]').forEach(form => {
         target.search = new URLSearchParams(new FormData(form)).toString();
         activeRequest?.abort();
         activeRequest = new AbortController();
-        status.textContent = 'Frissítés…';
+        status.textContent = copy.refresh;
         try {
             const response = await fetch(target, {headers: {'X-Requested-With': 'XMLHttpRequest'}, signal: activeRequest.signal});
             if (!response.ok) throw new Error('Filter request failed');
@@ -83,9 +84,9 @@ document.querySelectorAll('form[data-auto-filter]').forEach(form => {
             }
             history.replaceState(null, '', target);
             document.title = page.title || document.title;
-            status.textContent = 'A lista frissült.';
+            status.textContent = copy.updated;
         } catch (error) {
-            if (current === sequence && error.name !== 'AbortError') status.textContent = 'Nem sikerült frissíteni. A korábbi adatok láthatók; próbáld újra a gombbal.';
+            if (current === sequence && error.name !== 'AbortError') status.textContent = copy.failed;
         }
     };
 
@@ -103,7 +104,7 @@ document.querySelectorAll('form[data-auto-filter]').forEach(form => {
         ++sequence;
         clearTimeout(timer);
         activeRequest?.abort();
-        status.textContent = 'A korábbi adatok láthatók, amíg kiválasztod a dátumot.';
+        status.textContent = copy.previous;
     });
     form.querySelector('input[name="q"]')?.addEventListener('input', () => queue(400));
 });

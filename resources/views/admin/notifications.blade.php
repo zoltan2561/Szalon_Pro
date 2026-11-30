@@ -1,62 +1,62 @@
 @extends('layouts.admin')
-@section('title', 'Értesítések')
+@section('title', __('workspace.ertesitesek'))
 @section('content')
 <div class="page-heading">
     <div>
-        <p class="eyebrow">VISSZAIGAZOLÁSOK ÉS EMLÉKEZTETŐK</p>
-        <h1>Értesítések</h1>
-        <p class="muted">A foglalások akkor is érvényesek maradnak, ha egy értesítés nem jut el a vendéghez.</p>
+        <p class="eyebrow">{{ __('workspace.visszaigazolasok_es_emlekeztetok') }}</p>
+        <h1>{{ __('workspace.ertesitesek') }}</h1>
+        <p class="muted">{{ __('workspace.a_foglalasok_akkor_is_ervenyesek_maradnak_ha_egy_ertesites_nem_jut_el_a') }}</p>
     </div>
 </div>
 
 @if(config('mail.default') === 'array')
-<div class="notice">Helyi levélpróba aktív. A rendszer nem küld valódi e-mailt.</div>
+<div class="notice">{{ __('workspace.helyi_levelproba_aktiv_a_rendszer_nem_kuld_valodi_e_mailt') }}</div>
 @endif
 
-<section class="panel"><h2>Küldés állapota</h2>@foreach(['email' => 'E-mail', 'sms' => 'SMS'] as $channel => $label)<p><strong>{{ $label }}</strong> · {{ $dueCounts[$channel] }} értesítés vár feldolgozásra vagy ellenőrzésre.</p>@endforeach<details><summary>Feldolgozási részletek</summary><h3>Időzített feldolgozás</h3>@foreach(['email' => 'E-mail', 'sms' => 'SMS'] as $channel => $label)<p>{{ $label }} · Utolsó futás: {{ $lastRuns[$channel]?->setTimezone('Europe/Budapest')->format('Y.m.d. H:i') ?? 'még nem ismert' }} (Budapest)</p>@endforeach<p class="muted">Az utolsó futás nem kézbesítési igazolás; hibánál ellenőrizd a küldési naplót.</p></details></section>
+<section class="panel"><h2>{{ __('workspace.kuldes_allapota') }}</h2>@foreach(['email' => 'E-mail', 'sms' => 'SMS'] as $channel => $label)<p><strong>{{ $label }}</strong> · {{ $dueCounts[$channel] }} {{ __('workspace.ertesites_var_feldolgozasra_vagy_ellenorzesre') }}</p>@endforeach<details><summary>{{ __('workspace.feldolgozasi_reszletek') }}</summary><h3>{{ __('workspace.idozitett_feldolgozas') }}</h3>@foreach(['email' => 'E-mail', 'sms' => 'SMS'] as $channel => $label)<p>{{ $label }} {{ __('workspace.utolso_futas') }} {{ $lastRuns[$channel]?->setTimezone('Europe/Budapest')->format(__('salon.compact_date_time_format')) ?? __('workspace.meg_nem_ismert') }} {{ __('workspace.budapest') }}</p>@endforeach<p class="muted">{{ __('workspace.az_utolso_futas_nem_kezbesitesi_igazolas_hibanal_ellenorizd_a_kuldesi_na') }}</p></details></section>
 @if($salon->featureEnabled('sms') && !$smsConfigured)
-<div class="notice">Az SMS-modul be van kapcsolva, de nincs beállított szolgáltató. SMS nem kerül kiküldésre.</div>
+<div class="notice">{{ __('workspace.az_sms_modul_be_van_kapcsolva_de_nincs_beallitott_szolgaltato_sms_nem_ke') }}</div>
 @endif
 
 <section class="panel">
-    <h2>E-mailek</h2>
+    <h2>{{ __('workspace.e_mailek') }}</h2>
     @forelse($messages as $message)
     <div class="history-row">
         <div>
-            <a href="{{ route('admin.booking', $message->booking_id) }}">{{ $message->booking?->guest?->name ?? 'Foglalás #'.$message->booking_id }}</a>
-            @if($message->booking)<p>{{ $message->booking->starts_at->setTimezone($salon->timezone)->format('Y. m. d. H:i') }} · {{ $message->booking->service_name }}</p>@endif
-            <p>{{ ['confirmation' => 'Visszaigazolás', 'changed' => 'Módosítás', 'cancelled' => 'Lemondás', 'reminder' => 'Emlékeztető', 'new_booking' => 'Új foglalás a szalonnak és a szakembernek'][$message->kind] ?? $message->kind }} · {{ $message->scheduled_at->setTimezone($salon->timezone)->format('Y. m. d. H:i') }}</p>
-            <small>{{ $message->attempts }} próbálkozás @if($message->error_code)· {{ $message->error_code }}@endif</small>
+            <a href="{{ route('admin.booking', $message->booking_id) }}">{{ $message->booking?->guest?->name ?? __('workspace.foglalas').$message->booking_id }}</a>
+            @if($message->booking)<p>{{ $message->booking->starts_at->setTimezone($salon->timezone)->format(__('salon.date_time_format')) }} · {{ $message->booking->service_name }}</p>@endif
+            <p>{{ ['confirmation' => __('workspace.visszaigazolas'), 'changed' => __('workspace.modositas'), 'cancelled' => __('workspace.lemondas'), 'reminder' => __('workspace.emlekezteto'), 'new_booking' => __('workspace.uj_foglalas_a_szalonnak_es_a_szakembernek')][$message->kind] ?? $message->kind }} · {{ $message->scheduled_at->setTimezone($salon->timezone)->format(__('salon.date_time_format')) }}</p>
+            <small>{{ $message->attempts }} {{ __('workspace.probalkozas') }} @if($message->error_code)· {{ $message->error_code }}@endif</small>
         </div>
-        <span class="badge">{{ ['pending' => 'Sorban áll', 'sending' => 'Küldés folyamatban', 'retry' => 'Újrapróbálkozásra vár', 'sent' => config('mail.default') === 'array' ? 'Helyi próba feldolgozva' : 'Küldő átvette', 'failed' => 'Sikertelen', 'obsolete' => 'Elavult, nem küldhető'][$message->status] ?? $message->status }}</span>
+        <span class="badge">{{ ['pending' => __('workspace.sorban_all'), 'sending' => __('workspace.kuldes_folyamatban'), 'retry' => __('workspace.ujraprobalkozasra_var'), 'sent' => config('mail.default') === 'array' ? __('workspace.helyi_proba_feldolgozva') : __('workspace.kuldo_atvette'), 'failed' => __('labels.sikertelen'), 'obsolete' => __('workspace.elavult_nem_kuldheto')][$message->status] ?? $message->status }}</span>
         @if(in_array($message->status, ['retry', 'failed'], true))
-        <form method="post" action="{{ route('admin.retry', $message) }}">@csrf<button class="button secondary small">Újrapróbálkozás</button></form>
+        <form method="post" action="{{ route('admin.retry', $message) }}">@csrf<button class="button secondary small">{{ __('workspace.ujraprobalkozas') }}</button></form>
         @endif
     </div>
     @empty
-    <div class="empty">Még nincs e-mail értesítés.</div>
+    <div class="empty">{{ __('workspace.meg_nincs_e_mail_ertesites') }}</div>
     @endforelse
 </section>
 {{ $messages->links() }}
 
 <section class="panel">
-    <h2>SMS-emlékeztetők</h2>
-    <p class="muted">Az SMS csak bekapcsolt modul és beállított szolgáltató esetén kerül sorba. A „szolgáltató átvette” állapot nem kézbesítési igazolás.</p>
+    <h2>{{ __('workspace.sms_emlekeztetok') }}</h2>
+    <p class="muted">{{ __('workspace.az_sms_csak_bekapcsolt_modul_es_beallitott_szolgaltato_eseten_kerul_sorb') }}</p>
     @forelse($smsMessages as $message)
     <div class="history-row">
         <div>
-            <a href="{{ route('admin.booking', $message->booking_id) }}">{{ $message->booking?->guest?->name ?? 'Foglalás #'.$message->booking_id }}</a>
-            @if($message->booking)<p>{{ $message->booking->starts_at->setTimezone($salon->timezone)->format('Y. m. d. H:i') }} · {{ $message->booking->service_name }}</p>@endif
-            <p>{{ ['confirmation'=>'Visszaigazolás','changed'=>'Módosítás','cancelled'=>'Lemondás','reminder'=>'Emlékeztető','review'=>'Értékeléskérés'][$message->kind] ?? $message->kind }} · {{ $message->scheduled_at->setTimezone($salon->timezone)->format('Y. m. d. H:i') }}</p>
-            <small>{{ $message->attempts }} próbálkozás @if($message->error_code)· {{ $message->error_code }}@endif</small>
+            <a href="{{ route('admin.booking', $message->booking_id) }}">{{ $message->booking?->guest?->name ?? __('workspace.foglalas').$message->booking_id }}</a>
+            @if($message->booking)<p>{{ $message->booking->starts_at->setTimezone($salon->timezone)->format(__('salon.date_time_format')) }} · {{ $message->booking->service_name }}</p>@endif
+            <p>{{ ['confirmation'=>__('workspace.visszaigazolas'),'changed'=>__('workspace.modositas'),'cancelled'=>__('workspace.lemondas'),'reminder'=>__('workspace.emlekezteto'),'review'=>__('workspace.ertekeleskeres')][$message->kind] ?? $message->kind }} · {{ $message->scheduled_at->setTimezone($salon->timezone)->format(__('salon.date_time_format')) }}</p>
+            <small>{{ $message->attempts }} {{ __('workspace.probalkozas') }} @if($message->error_code)· {{ $message->error_code }}@endif</small>
         </div>
-        <span class="badge">{{ ['pending' => 'Sorban áll', 'sending' => 'Küldés folyamatban', 'retry' => 'Újrapróbálkozásra vár', 'sent' => 'Szolgáltató átvette', 'failed' => 'Sikertelen', 'uncertain' => 'Bizonytalan — ellenőrzés szükséges', 'obsolete' => 'Elavult, nem küldhető'][$message->status] ?? $message->status }}</span>
+        <span class="badge">{{ ['pending' => __('workspace.sorban_all'), 'sending' => __('workspace.kuldes_folyamatban'), 'retry' => __('workspace.ujraprobalkozasra_var'), 'sent' => __('workspace.szolgaltato_atvette'), 'failed' => __('labels.sikertelen'), 'uncertain' => __('workspace.bizonytalan_ellenorzes_szukseges'), 'obsolete' => __('workspace.elavult_nem_kuldheto')][$message->status] ?? $message->status }}</span>
         @if(in_array($message->status, ['retry', 'failed'], true) && $salon->featureEnabled('sms') && $smsConfigured)
-        <form method="post" action="{{ route('admin.sms.retry', $message) }}">@csrf<button class="button secondary small">Újrapróbálkozás</button></form>
+        <form method="post" action="{{ route('admin.sms.retry', $message) }}">@csrf<button class="button secondary small">{{ __('workspace.ujraprobalkozas') }}</button></form>
         @endif
     </div>
     @empty
-    <div class="empty">Még nincs SMS-emlékeztető.</div>
+    <div class="empty">{{ __('workspace.meg_nincs_sms_emlekezteto') }}</div>
     @endforelse
 </section>
 {{ $smsMessages->links() }}

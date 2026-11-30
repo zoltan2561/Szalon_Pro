@@ -6,6 +6,7 @@ use App\Http\Middleware\KeepPageNavigation;
 use App\Http\Middleware\ProtectDemoViewer;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetSalonLocale;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/belepes');
         $middleware->append(SecurityHeaders::class);
         $middleware->append(ResolveTenant::class);
-        $middleware->web(append: [AuthenticateSession::class, EnsureTenantUser::class, ProtectDemoViewer::class], replace: [StartSession::class => KeepPageNavigation::class]);
+        $middleware->web(append: [AuthenticateSession::class, EnsureTenantUser::class, SetSalonLocale::class, ProtectDemoViewer::class], replace: [StartSession::class => KeepPageNavigation::class]);
         $middleware->prependToPriorityList(EncryptCookies::class, ResolveTenant::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, EnsureTenantUser::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, ProtectDemoViewer::class);

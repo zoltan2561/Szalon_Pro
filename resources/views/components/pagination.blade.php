@@ -1,17 +1,17 @@
 @if($paginator->hasPages())
-<nav class="admin-pagination" aria-label="Lapozás">
-    <p>{{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} / {{ $paginator->total() }} találat</p>
+<nav class="admin-pagination" aria-label="{{ __('workspace.lapozas') }}">
+    <p>{{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} / {{ $paginator->total() }} {{ __('workspace.talalat') }}</p>
     <div class="pagination-controls">
         @if($paginator->onFirstPage())
-            <span class="pagination-disabled">Előző oldal</span>
+            <span class="pagination-disabled">{{ __('workspace.elozo_oldal') }}</span>
         @else
-            <a href="{{ $paginator->previousPageUrl() }}" rel="prev">Előző oldal</a>
+            <a href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ __('workspace.elozo_oldal') }}</a>
         @endif
-        <span class="pagination-position">{{ $paginator->currentPage() }}. / {{ $paginator->lastPage() }} oldal</span>
+        <span class="pagination-position">{{ $paginator->currentPage() }}. / {{ $paginator->lastPage() }} {{ __('workspace.oldal') }}</span>
         @if($paginator->hasMorePages())
-            <a href="{{ $paginator->nextPageUrl() }}" rel="next">Következő oldal</a>
+            <a href="{{ $paginator->nextPageUrl() }}" rel="next">{{ __('workspace.kovetkezo_oldal') }}</a>
         @else
-            <span class="pagination-disabled">Következő oldal</span>
+            <span class="pagination-disabled">{{ __('workspace.kovetkezo_oldal') }}</span>
         @endif
     </div>
 </nav>
