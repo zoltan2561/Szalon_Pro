@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Booking;
 use App\Models\Salon;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,6 +53,24 @@ class DemoNavigationTest extends TestCase
             $this->assertStringContainsString('id="demo-navigation"', $html);
             $this->assertStringContainsString('Most ezt nézed: '.$label.' bemutató', $html);
             $this->assertSame(1, substr_count($html, 'data-demo-navigation'));
+        }
+    }
+
+    public function test_demo_forms_and_private_booking_pages_load_the_showroom_fonts_and_controls(): void
+    {
+        $this->prepareDemo('nails');
+        $booking = Booking::factory()->create();
+        $this->withSession(['last_booking' => $booking->id]);
+
+        foreach (['booking.form', 'booking.success', 'booking.manage', 'login', 'privacy'] as $name) {
+            $this->get(route($name, $name === 'booking.manage' ? [$booking->manage_token] : []))
+                ->assertOk()
+                ->assertSee('data-showroom-form', false)
+                ->assertSee('showroom-system.css')
+                ->assertSee('showroom-booking.css')
+                ->assertDontSee('fonts.css')
+                ->assertDontSee('premium.css')
+                ->assertDontSee('showroom-hub.css');
         }
     }
 
