@@ -198,6 +198,8 @@ return [
     */
 
     'attributes' => [
+        'days' => 'opening days',
+        'days.*' => 'opening day',
         'mode' => 'change method',
         'shift_minutes' => 'time shift in minutes',
         'swap_booking_id' => 'booking to swap with',

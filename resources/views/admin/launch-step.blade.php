@@ -49,7 +49,7 @@
         @case('policy')
             <p>{{ __('launch.review_policy') }}</p>
             <label>{{ __('workspace.foglalasi_feltetelek') }}<textarea rows="5" name="terms" required maxlength="5000">{{ old('terms', $salon->terms ?: __('launch.terms_draft')) }}</textarea></label>
-            <label>{{ __('workspace.adatkezelesi_tajekoztato') }}<textarea rows="7" name="privacy" required maxlength="10000">{{ old('privacy', $salon->privacy ?: __('launch.privacy_draft', ['name'=>$salon->name,'address'=>$salon->address,'email'=>$salon->email])) }}</textarea></label>
+            <label>{{ __('workspace.adatkezelesi_tajekoztato') }}<textarea rows="7" name="privacy" required maxlength="10000">{{ old('privacy', $setup->usablePrivacy($salon->privacy) ? $salon->privacy : __('launch.privacy_draft', ['name'=>$salon->name,'address'=>$salon->address,'email'=>$salon->email])) }}</textarea></label>
         @break
         @endswitch
         <button class="button">{{ __('launch.save') }}</button>

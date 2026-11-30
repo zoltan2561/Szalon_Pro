@@ -162,6 +162,8 @@ return [
         ],
     ],
     'attributes' => [
+        'days' => 'nyitvatartási napok',
+        'days.*' => 'nyitvatartási nap',
         'mode' => 'módosítás módja',
         'shift_minutes' => 'eltolás percben',
         'swap_booking_id' => 'csere másik foglalással',

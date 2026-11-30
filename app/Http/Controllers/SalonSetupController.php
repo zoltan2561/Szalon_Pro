@@ -8,6 +8,7 @@ use App\Models\Staff;
 use App\Services\BookingLinks;
 use App\Services\ResponsiveSalonImages;
 use App\Services\SalonSetup;
+use App\Services\SmsGateway;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,10 +35,18 @@ class SalonSetupController extends Controller
         return view('admin.launch', compact('screen', 'steps', 'ready'));
     }
 
-    public function edit(string $step, SalonSetup $setup): View
+    public function edit(string $step, SalonSetup $setup): View|RedirectResponse
     {
         $salon = $this->salon();
         $steps = $setup->steps($salon);
+
+        if ($salon->published && $setup->ready($steps)) {
+            return redirect()->route('admin.launch');
+        }
+
+        if ($step === 'hours' && $setup->needsDetailedHours($salon)) {
+            return redirect()->to(route('admin.settings').'#settings-hours');
+        }
 
         return view('admin.launch-step', compact('step', 'steps', 'setup'));
     }
@@ -47,11 +56,21 @@ class SalonSetupController extends Controller
         $this->salon();
         DB::transaction(function () use ($request, $step, $setup): void {
             $salon = Salon::query()->lockForUpdate()->firstOrFail();
+            if ($salon->published && $setup->ready($setup->steps($salon))) {
+                abort(409);
+            }
             switch ($step) {
                 case 'business':
-                    $salon->update($request->validate(['name' => 'required|string|max:120', 'address' => 'required|string|max:200', 'email' => 'required|email|max:200', 'phone' => 'required|string|max:40']));
+                    $data = $request->validate(['name' => 'required|string|max:120', 'address' => 'required|string|max:200', 'email' => 'required|email|max:200', 'phone' => 'required|string|max:40']);
+                    if (app(SmsGateway::class)->isPlaceholderNumber($data['phone'])) {
+                        throw ValidationException::withMessages(['phone' => __('admin_messages.before_publishing_replace_the_sample_phone_number_with')]);
+                    }
+                    $salon->update($data);
                     break;
                 case 'hours':
+                    if ($setup->needsDetailedHours($salon)) {
+                        throw ValidationException::withMessages(['days' => __('launch.advanced_hours')]);
+                    }
                     $data = $request->validate(['days' => 'required|array|min:1|max:7', 'days.*' => 'required|integer|between:1,7|distinct', 'start' => 'required|date_format:H:i', 'end' => 'required|date_format:H:i|after:start']);
                     $salon->update(['opening_hours' => array_fill_keys($data['days'], [[$data['start'], $data['end']]])]);
                     break;
@@ -67,7 +86,7 @@ class SalonSetupController extends Controller
                     $data = $request->validate(['name' => 'required|string|max:120']);
                     if (! Staff::where('active', true)->exists()) {
                         $services = Service::where('active', true)->pluck('id');
-                        if (! collect($salon->opening_hours)->filter()->count() || $services->isEmpty()) {
+                        if (collect($salon->opening_hours)->filter()->isEmpty() || $services->isEmpty()) {
                             throw ValidationException::withMessages(['staff' => __('launch.staff_requires')]);
                         }
                         $staff = Staff::create($data + ['weekly_hours' => $salon->opening_hours, 'active' => true]);
@@ -94,7 +113,11 @@ class SalonSetupController extends Controller
                     $salon->save();
                     break;
                 case 'policy':
-                    $salon->update($request->validate(['terms' => 'required|string|max:5000', 'privacy' => 'required|string|max:10000']));
+                    $data = $request->validate(['terms' => 'required|string|max:5000', 'privacy' => 'required|string|max:10000']);
+                    if (! $setup->usablePrivacy($data['privacy'])) {
+                        throw ValidationException::withMessages(['privacy' => __('admin_messages.before_publishing_replace_the_demo_privacy_notice_with')]);
+                    }
+                    $salon->update($data);
                     break;
             }
         }, 5);

@@ -15,8 +15,6 @@ class SalonSetup
     public function steps(Salon $salon): array
     {
         $contact = collect([$salon->address, $salon->email, $salon->phone])->filter()->count();
-        $privacy = Str::lower(Str::ascii((string) $salon->privacy));
-        $validPrivacy = filled($privacy) && ! Str::contains($privacy, ['bemutato tajekoztato', 'eles hasznalatra nem alkalmas']);
 
         return [
             'business' => $contact === 3 && filled($salon->name) && ! app(SmsGateway::class)->isPlaceholderNumber($salon->phone) ? 'done' : ($contact ? 'partial' : 'empty'),
@@ -24,7 +22,7 @@ class SalonSetup
             'services' => Service::where('active', true)->exists() ? 'done' : 'empty',
             'staff' => app(Availability::class)->ready() ? 'done' : (Staff::where('active', true)->exists() ? 'partial' : 'empty'),
             'brand' => $salon->logo || $salon->hero_image || $salon->branding_reviewed_at ? 'done' : 'empty',
-            'policy' => $validPrivacy && filled($salon->terms) ? 'done' : ($salon->terms || $salon->privacy ? 'partial' : 'empty'),
+            'policy' => $this->usablePrivacy($salon->privacy) && filled($salon->terms) ? 'done' : ($salon->terms || $salon->privacy ? 'partial' : 'empty'),
         ];
     }
 
@@ -34,6 +32,18 @@ class SalonSetup
         unset($steps['brand']);
 
         return count(array_filter($steps, fn (string $state): bool => $state !== 'done')) === 0;
+    }
+
+    public function usablePrivacy(?string $privacy): bool
+    {
+        return filled($privacy) && ! Str::contains(Str::lower(Str::ascii($privacy)), ['bemutato tajekoztato', 'eles hasznalatra nem alkalmas']);
+    }
+
+    public function needsDetailedHours(Salon $salon): bool
+    {
+        $openDays = collect($salon->opening_hours)->filter();
+
+        return $openDays->contains(fn (array $ranges): bool => count($ranges) !== 1 || $ranges !== $openDays->first());
     }
 
     /** @return list<array{name: string, duration_minutes: int, price: int}> */
