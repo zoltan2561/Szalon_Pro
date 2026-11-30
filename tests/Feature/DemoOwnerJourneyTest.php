@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Salon;
 use App\Models\Service;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,6 +45,26 @@ class DemoOwnerJourneyTest extends TestCase
         $this->get(route('home'))->assertOk()
             ->assertSee('href="https://barber.example.test:8443/belepes#demo-access"', false)
             ->assertSee('href="https://nails.example.test/belepes#demo-access"', false);
+    }
+
+    public function test_hub_uses_the_showroom_type_system_and_four_daily_steps(): void
+    {
+        Salon::factory()->create(['demo' => true]);
+        config(['salon.demo_hub' => true]);
+
+        $html = $this->get(route('home'))->assertOk()
+            ->assertSee('showroom-system.css')
+            ->assertSee('showroom-hub.css')
+            ->assertDontSee('fonts.css')
+            ->assertDontSee('premium.css')
+            ->assertSee('day-calendar.webp')
+            ->assertDontSee('guest-waitlist.webp')
+            ->getContent();
+
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+        $this->assertCount(4, $document->querySelectorAll('.showroom-timeline li'));
+        $this->assertCount(3, $document->querySelectorAll('.showroom-screens img'));
+        $this->assertCount(1, $document->querySelectorAll('h1'));
     }
 
     public function test_customer_sites_keep_their_brand_even_if_the_hub_setting_is_enabled(): void
