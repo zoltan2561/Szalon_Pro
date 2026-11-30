@@ -49,9 +49,8 @@ document.querySelectorAll('[data-repeat-booking]').forEach(section => {
                 item.className = date.available ? '' : 'repeat-conflict';
                 dates.append(item);
             });
-            const format = value => new Intl.NumberFormat('hu-HU').format(value) + (result.price_kind === 'from' ? ' Ft-tól' : result.price_kind === 'indicative' ? ' Ft (tájékoztató ár)' : ' Ft');
-            total.textContent = 'Alkalmanként: ' + format(result.price_per_visit) + ' · Összesen: ' + format(result.total);
-            if (summary) summary.textContent = count.value + ' alkalom · ' + (weeks.value === '1' ? 'hetente' : weeks.value + ' hetente') + ' · Összesen: ' + format(result.total);
+            total.textContent = 'Alkalmanként: ' + result.display_price + ' · Összesen: ' + result.display_total;
+            if (summary) summary.textContent = count.value + ' alkalom · ' + (weeks.value === '1' ? 'hetente' : weeks.value + ' hetente') + ' · Összesen: ' + result.display_total;
             status.textContent = result.available ? 'Mindegyik felsorolt alkalom szabad. A mentéssel mindet lefoglalod.' : 'Nem minden alkalom szabad. Válassz másik kezdést, ritmust vagy kevesebb alkalmat.';
             form.dataset.repeatReady = result.available ? 'true' : 'false';
             done.disabled = !result.available;

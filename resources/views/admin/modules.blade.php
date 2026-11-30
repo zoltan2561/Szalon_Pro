@@ -10,7 +10,7 @@
 <h2 id="module-group-{{ $loop->index }}">{{ $group }}</h2>
 @foreach($keys as $key)
 @php($module = $modules[$key])
-<label class="check"><input type="checkbox" name="features[{{ $key }}]" value="1" @checked($salon->featureEnabled($key))><span><strong>{{ $module['title'] }}</strong><br>{{ $module['description'] }}</span></label>
+<label class="check"><input type="checkbox" name="features[{{ $key }}]" value="1" @checked($salon->featureEnabled($key)) @disabled($key === 'billing' && $salon->currency !== 'HUF')><span><strong>{{ $module['title'] }}</strong><br>{{ $key === 'billing' && $salon->currency !== 'HUF' ? __('regional.billing') : $module['description'] }}</span></label>
 @if($key === 'sms' && !$smsConfigured)<p class="notice">Az SMS-küldés még nincs szolgáltatóhoz kapcsolva; a kapcsoló önmagában nem indít küldést.</p>@endif
 @endforeach
 </section>

@@ -16,6 +16,8 @@ class SzamlazzHuClient
     /** @return array{status: string, number: ?string, pdf: ?string, error: ?string} */
     public function issue(FiscalDocument $document): array
     {
+        abort_unless(Salon::current()->currency === 'HUF', 403);
+
         return $this->send($document->kind === 'invoice' ? 'action-xmlagentxmlfile' : 'action-szamla_agent_nyugta_create', $this->issueXml($document));
     }
 

@@ -1,1 +1,1 @@
-{{ (int) $amount === 0 ? 'Ingyenes' : number_format($amount, 0, ',', ' ').' Ft'.(($kind ?? 'fixed') === 'from' ? '-tól' : '') }}
+{{ \App\Services\Money::price((int) $amount, ($kind ?? null) === 'from' ? 'from' : null, $salon ?? null) }}

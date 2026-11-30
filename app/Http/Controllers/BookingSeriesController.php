@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\Staff;
 use App\Services\Availability;
 use App\Services\BookingSeries;
+use App\Services\Money;
 use App\Services\ServiceSelection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,11 @@ class BookingSeriesController extends Controller
         $service = $selection->combine(Service::findOrFail($data['service_id']), $data['extra_service_ids'] ?? []);
         $dates = $series->preview($service, Staff::findOrFail($parts[0]), $availability->parse($parts[1]), (int) $data['repeat_weeks'], (int) $data['repeat_count']);
 
-        return response()->json(['dates' => $dates, 'available' => collect($dates)->every('available'), 'price_per_visit' => $service->price, 'price_kind' => $service->price_kind, 'total' => $service->price * (int) $data['repeat_count']])->header('Cache-Control', 'private, no-store');
+        $total = $service->price * (int) $data['repeat_count'];
+
+        return response()->json(['dates' => $dates, 'available' => collect($dates)->every('available'), 'price_per_visit' => $service->price, 'price_kind' => $service->price_kind, 'total' => $total,
+            'display_price' => Money::price($service->price, $service->price_kind, free: false),
+            'display_total' => Money::price($total, $service->price_kind, free: false),
+        ])->header('Cache-Control', 'private, no-store');
     }
 }

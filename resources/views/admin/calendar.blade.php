@@ -104,7 +104,7 @@
     <article><span>{{ $week ? 'Heti foglalások' : 'Napi foglalások' }}</span><strong>{{ $summaryBookings->whereIn('status', ['confirmed', 'completed', 'no_show'])->count() }}</strong><small>Lemondások nélkül · {{ $summaryBookings->where('status', 'cancelled')->count() }} lemondás</small></article>
     <article><span>Visszaigazolt</span><strong>{{ $confirmedBookings->count() }}</strong><small>{{ $isActualToday && ! $week ? $confirmedBookings->filter(fn ($booking) => $booking->starts_at->isAfter(now()))->count().' még hátravan' : 'tervezett időpont' }}</small></article>
     <article><span>Elvégezve</span><strong>{{ $completedBookings->count() }}</strong><small>{{ $summaryBookings->where('status', 'no_show')->count() }} meg nem jelenés</small></article>
-    @if($salon->featureEnabled('financials'))<article><span>Elvégzett szolgáltatások összege</span><strong>{{ number_format($completedBookings->sum('actual_amount'), 0, ',', ' ') }} <small>Ft</small></strong><small>Rögzített összeg, nem pénzforgalmi adat</small></article>@endif
+    @if($salon->featureEnabled('financials'))<article><span>Elvégzett szolgáltatások összege</span><strong>{{ \App\Services\Money::format($completedBookings->sum('actual_amount'), $salon) }}</strong><small>Rögzített összeg, nem pénzforgalmi adat</small></article>@endif
 </section>
 
 <section class="panel calendar-workspace" aria-labelledby="calendar-heading">

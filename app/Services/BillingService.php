@@ -16,7 +16,7 @@ class BillingService
     {
         $salon = Salon::current();
 
-        return $salon->featureEnabled('billing') && $salon->billing_sending_enabled && filled($salon->billing_agent_key) && filled($salon->billing_vat) && $salon->billing_approved_at !== null;
+        return $salon->currency === 'HUF' && $salon->featureEnabled('billing') && $salon->billing_sending_enabled && filled($salon->billing_agent_key) && filled($salon->billing_vat) && $salon->billing_approved_at !== null;
     }
 
     /** @param array<string, mixed> $data */
@@ -27,7 +27,10 @@ class BillingService
             $this->error('A bizonylatküldés nincs engedélyezve vagy a beállítások hiányosak.');
         }
         [$document, $send] = DB::transaction(function () use ($booking, $data, $actor): array {
-            Salon::whereKey(Salon::current()->id)->increment('lock_version');
+            $salon = Salon::whereKey(Salon::current()->id)->lockForUpdate()->firstOrFail();
+            if ($salon->currency !== 'HUF') {
+                $this->error(__('regional.billing'));
+            }
             $booking = Booking::findOrFail($booking->id);
             if ($booking->status !== 'completed') {
                 $this->error('Csak elvégzett foglalásból állítható ki bizonylat.');
@@ -45,7 +48,6 @@ class BillingService
             if ($document && in_array($document->status, ['sending', 'uncertain'], true)) {
                 $this->error('A korábbi kiállítás eredménye bizonytalan vagy folyamatban van. Előbb egyeztess a szolgáltatónál; új kiállítás nem indult.');
             }
-            $salon = Salon::current();
             if ($data['kind'] === 'receipt' && ! filled($salon->billing_receipt_prefix)) {
                 $this->error('A nyugtaelőtag nincs beállítva.');
             }

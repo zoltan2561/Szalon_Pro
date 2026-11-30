@@ -50,6 +50,9 @@ class ModuleSettingsController extends Controller
         }
         DB::transaction(function () use ($request): void {
             $salon = Salon::whereKey(Salon::current()->id)->lockForUpdate()->firstOrFail();
+            if ($salon->currency !== 'HUF' && $request->boolean('features.billing')) {
+                throw ValidationException::withMessages(['features.billing' => __('regional.billing')]);
+            }
             $features = $salon->features ?? [];
             foreach (array_keys(self::Modules) as $key) {
                 $features[$key] = $request->boolean('features.'.$key);
