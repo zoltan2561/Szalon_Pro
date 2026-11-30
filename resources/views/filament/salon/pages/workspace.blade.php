@@ -1,7 +1,12 @@
 <x-filament-panels::page>
-    @unless(\App\Models\Salon::current()->demo)
-        @include('components.salon-setup', ['filament' => true])
-    @endunless
+    @if(!\App\Models\Salon::current()->demo && auth()->user()?->role === 'owner')
+        @php
+            $steps = app(\App\Services\SalonSetup::class)->steps(\App\Models\Salon::current());
+        @endphp
+        @unless(\App\Models\Salon::current()->published && app(\App\Services\SalonSetup::class)->ready($steps))
+            @include('components.salon-setup', ['launchCount' => count(array_filter($steps, fn ($state) => $state === 'done'))])
+        @endunless
+    @endif
     <x-filament::section heading="A szalon napi munkája">
         <p>A foglalásokat és a vendégeket a megszokott felületen kezeled. A beállítások csak a saját szalonodra érvényesek.</p>
         <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem">

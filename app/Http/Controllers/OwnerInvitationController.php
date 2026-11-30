@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Salon;
 use App\Models\Tenant;
 use App\Services\OwnerInvitations;
+use App\Services\SalonSetup;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +34,11 @@ class OwnerInvitationController extends Controller
         $request->session()->regenerate();
         $request->session()->put('password_hash_web', Auth::guard()->hashPasswordForCookie($owner->getAuthPassword()));
 
-        return redirect()->route('admin.today')->with('success', __('authui.welcome_done'));
+        $salon = Salon::current();
+        $setup = app(SalonSetup::class);
+        $showWelcome = ! $salon->demo && ! ($salon->published && $setup->ready($setup->steps($salon)));
+
+        return redirect()->route($showWelcome ? 'admin.launch.welcome' : 'admin.today');
     }
 
     private function tenant(): Tenant

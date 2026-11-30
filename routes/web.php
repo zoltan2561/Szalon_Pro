@@ -21,6 +21,7 @@ use App\Http\Controllers\OwnerInvitationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReviewConsentController;
+use App\Http\Controllers\SalonSetupController;
 use App\Http\Controllers\SearchEngineController;
 use App\Http\Controllers\SharingController;
 use App\Http\Controllers\StatisticsController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\WaitlistController;
 use App\Http\Controllers\WaitlistOfferController;
 use App\Http\Middleware\SuperAdminAccess;
 use App\Models\Salon;
+use App\Services\SalonSetup;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/foadmin/peldanyok/{tenant}/belepes', [TenantImpersonationController::class, 'start'])->middleware(SuperAdminAccess::class)->name('tenancy.impersonate.start');
@@ -109,6 +111,15 @@ Route::prefix('admin')->middleware('admin')->name('admin.')->group(function (): 
     Route::post('/google-naptar/{connection}/szinkron', [GoogleCalendarController::class, 'syncNow'])->name('google.sync');
     Route::post('/google-naptar/{connection}/bontas', [GoogleCalendarController::class, 'disconnect'])->name('google.disconnect');
     Route::middleware('admin:owner')->group(function (): void {
+        Route::prefix('inditas')->controller(SalonSetupController::class)->group(function (): void {
+            Route::get('/', 'index')->name('launch');
+            Route::get('/udvozlet', 'index')->name('launch.welcome');
+            Route::get('/megosztas', 'index')->name('launch.share');
+            Route::get('/qr', 'qr')->name('launch.qr');
+            Route::post('/kozzetetel', 'publish')->name('launch.publish');
+            Route::get('/lepes/{step}', 'edit')->whereIn('step', SalonSetup::Steps)->name('launch.edit');
+            Route::post('/lepes/{step}', 'save')->whereIn('step', SalonSetup::Steps)->name('launch.save');
+        });
         Route::get('/bizonylatok', [BillingController::class, 'index'])->name('billing.index');
         Route::post('/bizonylatok/beallitasok', [BillingController::class, 'settings'])->name('billing.settings');
         Route::post('/foglalas/{booking}/bizonylat', [BillingController::class, 'issue'])->name('billing.issue');

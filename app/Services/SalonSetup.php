@@ -5,19 +5,55 @@ namespace App\Services;
 use App\Models\Salon;
 use App\Models\Service;
 use App\Models\Staff;
+use Illuminate\Support\Str;
 
 class SalonSetup
 {
-    /** @return list<array{label: string, url: string, complete: bool}> */
+    public const Steps = ['business', 'hours', 'services', 'staff', 'brand', 'policy'];
+
+    /** @return array<string, string> */
     public function steps(Salon $salon): array
     {
+        $contact = collect([$salon->address, $salon->email, $salon->phone])->filter()->count();
+        $privacy = Str::lower(Str::ascii((string) $salon->privacy));
+        $validPrivacy = filled($privacy) && ! Str::contains($privacy, ['bemutato tajekoztato', 'eles hasznalatra nem alkalmas']);
+
         return [
-            ['label' => __('admin_messages.services_and_prices'), 'url' => route('admin.services'), 'complete' => Service::where('active', true)->exists()],
-            ['label' => __('admin_messages.address_and_contact_details'), 'url' => route('admin.settings').'#settings-business', 'complete' => filled($salon->address) && filled($salon->email) && filled($salon->phone)],
-            ['label' => __('admin_messages.opening_hours'), 'url' => route('admin.settings').'#settings-hours', 'complete' => collect($salon->opening_hours ?? [])->contains(fn (array $ranges): bool => $ranges !== [])],
-            ['label' => __('admin_messages.staff_and_working_hours'), 'url' => route('admin.staff'), 'complete' => Staff::where('active', true)->get()->contains(fn (Staff $staff): bool => collect($staff->weekly_hours ?? [])->contains(fn (array $ranges): bool => $ranges !== []))],
-            ['label' => __('admin_messages.booking_terms_and_privacy_notice'), 'url' => route('admin.settings').'#settings-booking', 'complete' => filled($salon->terms) && filled($salon->privacy)],
-            ['label' => __('admin_messages.publish_online_booking'), 'url' => route('admin.settings').'#settings-publish', 'complete' => $salon->published && app(Availability::class)->ready()],
+            'business' => $contact === 3 && filled($salon->name) && ! app(SmsGateway::class)->isPlaceholderNumber($salon->phone) ? 'done' : ($contact ? 'partial' : 'empty'),
+            'hours' => collect($salon->opening_hours)->filter()->isNotEmpty() ? 'done' : 'empty',
+            'services' => Service::where('active', true)->exists() ? 'done' : 'empty',
+            'staff' => app(Availability::class)->ready() ? 'done' : (Staff::where('active', true)->exists() ? 'partial' : 'empty'),
+            'brand' => $salon->logo || $salon->hero_image || $salon->branding_reviewed_at ? 'done' : 'empty',
+            'policy' => $validPrivacy && filled($salon->terms) ? 'done' : ($salon->terms || $salon->privacy ? 'partial' : 'empty'),
         ];
+    }
+
+    /** @param array<string, string> $steps */
+    public function ready(array $steps): bool
+    {
+        unset($steps['brand']);
+
+        return count(array_filter($steps, fn (string $state): bool => $state !== 'done')) === 0;
+    }
+
+    /** @return list<array{name: string, duration_minutes: int, price: int}> */
+    public function template(string $theme, string $currency): array
+    {
+        $minutes = match ($theme) {
+            'barber' => [30, 45, 20, 60],
+            'nails' => [45, 60, 90, 60],
+            default => [45, 30, 90, 45],
+        };
+        $prices = match ($currency) {
+            'EUR' => [25, 20, 40, 30],
+            'UAH' => [700, 550, 1100, 850],
+            default => [8500, 6500, 14000, 9500],
+        };
+        $rows = [];
+        foreach (explode('|', __('launch.list_'.$theme)) as $index => $name) {
+            $rows[] = ['name' => $name, 'duration_minutes' => $minutes[$index], 'price' => $prices[$index]];
+        }
+
+        return $rows;
     }
 }

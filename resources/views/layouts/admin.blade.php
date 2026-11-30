@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">@if($salon->demo)<link rel="canonical" href="https://szalon.pro/">@endif<title>@yield('title',__('labels.mai_nap')) {{ __('workspace.szalonpro') }}</title><link rel="icon" href="{{ asset('assets/branding/favicon.png') }}"><link rel="stylesheet" href="{{ asset('salon.css').'?v='.substr(hash_file('sha256', public_path('salon.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('premium.css').'?v='.substr(hash_file('sha256', public_path('premium.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('localized-fields.css').'?v='.substr(hash_file('sha256', public_path('localized-fields.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('upload-controls.css').'?v='.substr(hash_file('sha256', public_path('upload-controls.css')), 0, 12) }}">@if(request()->routeIs('admin.settings'))<link rel="stylesheet" href="{{ asset('settings-tabs.css').'?v='.substr(hash_file('sha256', public_path('settings-tabs.css')), 0, 12) }}">@endif<link rel="stylesheet" href="{{ asset('booking-experience.css').'?v='.substr(hash_file('sha256', public_path('booking-experience.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('admin-workspace.css').'?v='.substr(hash_file('sha256', public_path('admin-workspace.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('mobile-experience.css').'?v='.substr(hash_file('sha256', public_path('mobile-experience.css')), 0, 12) }}">@if($demoViewer)<link rel="stylesheet" href="{{ asset('demo-navigation.css').'?v='.substr(hash_file('sha256', public_path('demo-navigation.css')), 0, 12) }}">@endif</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">@if($salon->demo)<link rel="canonical" href="https://szalon.pro/">@endif<title>@yield('title',__('labels.mai_nap')) {{ __('workspace.szalonpro') }}</title><link rel="icon" href="{{ asset('assets/branding/favicon.png') }}"><link rel="stylesheet" href="{{ asset('salon.css').'?v='.substr(hash_file('sha256', public_path('salon.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('premium.css').'?v='.substr(hash_file('sha256', public_path('premium.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('localized-fields.css').'?v='.substr(hash_file('sha256', public_path('localized-fields.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('upload-controls.css').'?v='.substr(hash_file('sha256', public_path('upload-controls.css')), 0, 12) }}">@if(request()->routeIs('admin.settings'))<link rel="stylesheet" href="{{ asset('settings-tabs.css').'?v='.substr(hash_file('sha256', public_path('settings-tabs.css')), 0, 12) }}">@endif<link rel="stylesheet" href="{{ asset('booking-experience.css').'?v='.substr(hash_file('sha256', public_path('booking-experience.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('admin-workspace.css').'?v='.substr(hash_file('sha256', public_path('admin-workspace.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('mobile-experience.css').'?v='.substr(hash_file('sha256', public_path('mobile-experience.css')), 0, 12) }}">@if($demoViewer)<link rel="stylesheet" href="{{ asset('demo-navigation.css').'?v='.substr(hash_file('sha256', public_path('demo-navigation.css')), 0, 12) }}">@endif@if(!$salon->demo && auth()->user()->role === 'owner')<link rel="stylesheet" href="{{ asset('owner-launch.css').'?v='.substr(hash_file('sha256', public_path('owner-launch.css')), 0, 12) }}">@endif</head>
 <body data-workspace-text="{{ json_encode(__('admin_js')) }}" class="admin premium-admin {{ request()->routeIs('admin.today') ? 'admin-today-page' : '' }}{{ $demoViewer ? ' demo-viewer' : '' }}" @if($demoViewer) data-demo-readonly="true" @endif>
 @if(count($salon->languages()) > 1 && !$demoViewer)
 <form method="post" action="{{ route('admin.account.locale') }}" class="admin-language-picker">@csrf
@@ -8,16 +8,22 @@
 <button type="submit">{{ __('salon.apply') }}</button></form>
 @endif
 <a class="skip" href="#main">{{ __('workspace.ugras_a_tartalomra') }}</a>
+@php
+    $launchSteps = !$salon->demo && auth()->user()->role === 'owner' ? app(\App\Services\SalonSetup::class)->steps($salon) : [];
+    $launchPending = $launchSteps && !($salon->published && app(\App\Services\SalonSetup::class)->ready($launchSteps));
+    $launchCount = count(array_filter($launchSteps, fn ($state) => $state === 'done'));
+@endphp
 <aside class="sidebar">
 <a class="brand" href="{{ route('admin.today') }}" aria-label="{{ __('workspace.mai_nap') }} {{ $salon->name }}"><span class="brand-mark"><img src="{{ asset('assets/branding/sp-mark.png') }}" alt="" width="31" height="31"></span><span>{{ __('workspace.szalon') }}<span class="muted">{{ __('workspace.pro') }}</span></span></a>
 <div class="mobile-admin-identity"><strong>@yield('title', __('labels.mai_nap'))</strong><small>{{ $salon->name }}@if($salon->demo) {{ __('workspace.demo') }}@endif</small></div>
-<div class="mobile-admin-actions">@include('components.booking-inbox')<button type="button" class="mobile-admin-account" data-open-more aria-label="{{ __('workspace.menu_es_fiok') }}" aria-controls="admin-more-menu" aria-expanded="false"><x-icon name="user" /></button></div>
+<div class="mobile-admin-actions">@if($launchPending)<a class="launch-badge" href="{{ route('admin.launch') }}">{{ __('launch.badge', ['count' => $launchCount]) }}</a>@endif@include('components.booking-inbox')<button type="button" class="mobile-admin-account" data-open-more aria-label="{{ __('workspace.menu_es_fiok') }}" aria-controls="admin-more-menu" aria-expanded="false"><x-icon name="user" /></button></div>
 <p class="workspace-label">{{ $salon->name }}</p>
 <nav aria-label="{{ __('workspace.munkafelulet') }}">
 @foreach(['today'=>['clock',__('labels.mai_nap')],'calendar'=>['calendar-blank',__('workspace.naptar')],'guests'=>['users',__('workspace.vendegeim')]] as $key=>$item)
 <a class="{{ request()->routeIs('admin.'.$key) ? 'active':'' }}" href="{{ route('admin.'.$key) }}" @if(request()->routeIs('admin.'.$key)) aria-current="page" @endif><x-icon :name="$item[0]" />{{ $item[1] }}</a>
 @endforeach
 @include('components.admin-links')
+@if($launchSteps)<a href="{{ route('admin.launch.welcome') }}">{{ __('launch.help') }}</a>@endif
 </nav>
 <div class="sidebar-bottom">
 <a href="{{ $demoGuestHomeUrl }}" target="_blank" rel="noopener">{{ __('workspace.weboldal_elonezete') }}</a>
@@ -39,7 +45,7 @@
 </aside>
 @endif
 @if($demoViewer)<details class="admin-demo-navigation" data-mobile-disclosure open><summary>{{ __('workspace.bemutatok_es_sajat_szalon') }} <x-icon name="arrow-right" /></summary>@include('components.demo-navigation')</details>@endif
-<header class="admin-top">
+<header class="admin-top">@if($launchPending)<a class="launch-badge" href="{{ route('admin.launch') }}">{{ __('launch.badge', ['count' => $launchCount]) }}</a>@endif
 <span class="eyebrow">{{ __('workspace.a_szalonod_atlathatoan') }}</span>
 <div><span class="live-dot" aria-hidden="true"></span>{{ $salon->demo ? __('workspace.bemutato_kornyezet'):__('workspace.munkafelulet') }}</div>
 @include('components.booking-inbox')
@@ -60,8 +66,11 @@
     ];
 @endphp
 @if($displayWarnings->isNotEmpty())<details class="notice compact-warning operation-status" aria-label="{{ __('workspace.mukodesi_figyelmeztetesek') }}"><summary>{{ __('salon.operational_count', ['count' => $displayWarnings->count()]) }}</summary><ul>@foreach($displayWarnings as $key => $warning)<li>{{ $warningLabels[$key] ?? $warning }}</li>@endforeach</ul><a href="{{ route('admin.notifications') }}">{{ __('workspace.allapot_es_teendok_megnyitasa') }}</a></details>@endif
-@if(!$salon->demo && auth()->user()->role === 'owner' && request()->routeIs('admin.today'))
+@if($launchPending && request()->routeIs('admin.today'))
     @include('components.salon-setup')
+@elseif($launchPending && request()->routeIs('admin.launch.edit', 'admin.settings', 'admin.services', 'admin.staff'))
+    <nav class="launch-return"><a href="{{ route('admin.launch') }}">{{ __('launch.back', ['count' => $launchCount]) }}</a>
+    @if(session('success'))<a href="{{ route('admin.launch') }}">{{ __('launch.next') }}</a>@endif</nav>
 @endif
 @yield('content')@yield('day-review')</main>
 <footer class="admin-footer">{{ __('workspace.szalonpro_badd9') }} {{ config('salon.version') }} <span>{{ __('workspace.kevesebb_szervezes_tobb_figyelem') }}</span>@if($salon->demo)@include('components.demo-footer')@endif</footer>
@@ -74,7 +83,7 @@
 <a href="{{ route('admin.guests') }}" @if(request()->routeIs('admin.guests','admin.guest')) aria-current="page" @endif><x-icon name="users" /><span>{{ __('workspace.vendegek_93b04') }}</span></a>
 <button type="button" data-open-more aria-controls="admin-more-menu" aria-expanded="false" @if(!request()->routeIs('admin.today','admin.calendar','admin.guests','admin.guest','admin.create','admin.booking','admin.booking.*')) aria-current="page" @endif><x-icon name="list" /><span>{{ __('workspace.tobb') }}</span></button>
 </nav>
-<dialog id="admin-more-menu" class="admin-more-sheet" aria-labelledby="admin-more-title"><div class="section-heading"><h2 id="admin-more-title">{{ __('workspace.tovabbi_lehetosegek') }}</h2><form method="dialog"><button class="button secondary" aria-label="{{ __('workspace.menu_bezarasa') }}">{{ __('workspace.bezaras') }}</button></form></div><div class="more-account-info"><x-icon name="user" /><span><strong>{{ auth()->user()->name }}</strong><small>{{ $salon->name }} · {{ $roleLabel }}</small></span></div><nav aria-label="{{ __('workspace.tovabbi_menupontok') }}">@include('components.admin-links', ['compactMenu' => true])<a href="{{ $demoGuestHomeUrl }}"><x-icon name="eye" />{{ __('workspace.vendegoldal_megnyitasa') }}</a></nav><form method="post" action="{{ route('logout') }}">@csrf<button class="button secondary full">{{ $demoViewer ? __('workspace.kilepes_a_bemutatobol') : __('workspace.kijelentkezes') }}</button></form><small class="more-build">{{ __('workspace.szalonpro_badd9') }} {{ config('salon.version') }}</small></dialog>
+<dialog id="admin-more-menu" class="admin-more-sheet" aria-labelledby="admin-more-title"><div class="section-heading"><h2 id="admin-more-title">{{ __('workspace.tovabbi_lehetosegek') }}</h2><form method="dialog"><button class="button secondary" aria-label="{{ __('workspace.menu_bezarasa') }}">{{ __('workspace.bezaras') }}</button></form></div><div class="more-account-info"><x-icon name="user" /><span><strong>{{ auth()->user()->name }}</strong><small>{{ $salon->name }} · {{ $roleLabel }}</small></span></div><nav aria-label="{{ __('workspace.tovabbi_menupontok') }}">@include('components.admin-links', ['compactMenu' => true])@if($launchSteps)<a href="{{ route('admin.launch.welcome') }}">{{ __('launch.help') }}</a>@endif<a href="{{ $demoGuestHomeUrl }}"><x-icon name="eye" />{{ __('workspace.vendegoldal_megnyitasa') }}</a></nav><form method="post" action="{{ route('logout') }}">@csrf<button class="button secondary full">{{ $demoViewer ? __('workspace.kilepes_a_bemutatobol') : __('workspace.kijelentkezes') }}</button></form><small class="more-build">{{ __('workspace.szalonpro_badd9') }} {{ config('salon.version') }}</small></dialog>
 <script src="{{ asset('localized-fields.js').'?v='.substr(hash_file('sha256', public_path('localized-fields.js')), 0, 12) }}" defer></script>
 <script src="{{ asset('upload-controls.js').'?v='.substr(hash_file('sha256', public_path('upload-controls.js')), 0, 12) }}" defer></script>
 @include('components.booking-translations')

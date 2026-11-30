@@ -106,7 +106,7 @@ class OwnerInvitationTest extends TestCase
         $this->assertTrue($mail->hasTo('forward@example.test'));
         $this->assertDatabaseHas('users', ['id' => $owner->id, 'email' => $expectedLogin]);
         Auth::logout();
-        $this->post($mail->inviteUrl, $this->signup())->assertRedirect('https://judit.example.test/admin');
+        $this->post($mail->inviteUrl, $this->signup())->assertRedirect('https://judit.example.test/admin/inditas/udvozlet');
         $this->assertAuthenticatedAs($owner);
     }
 
@@ -180,7 +180,7 @@ class OwnerInvitationTest extends TestCase
         $this->assertSame('Link létrehozva', OwnerInvitations::label($tenant->fresh()));
         Mail::assertNothingSent();
         Auth::logout();
-        $this->post($link, $this->signup())->assertRedirect('https://judit.example.test/admin');
+        $this->post($link, $this->signup())->assertRedirect('https://judit.example.test/admin/inditas/udvozlet');
         $this->post($link, $this->signup())->assertGone();
     }
 
@@ -223,8 +223,10 @@ class OwnerInvitationTest extends TestCase
         $mail->assertSeeInHtml($mail->inviteUrl)->assertSeeInText($mail->inviteUrl);
         $mail->assertSeeInHtml('magyar idő')->assertSeeInText('magyar idő');
         $this->get($mail->inviteUrl)->assertOk()->assertSee('Üdvözlünk a SzalonPRO-ban')->assertSee('Tulajdonos');
-        $this->post($mail->inviteUrl, $this->signup())->assertRedirect('https://judit.example.test/admin');
+        $this->post($mail->inviteUrl, $this->signup())->assertRedirect('https://judit.example.test/admin/inditas/udvozlet');
         $this->assertAuthenticatedAs($owner);
+        $this->get('https://judit.example.test/admin/inditas/udvozlet')->assertOk()->assertSee(__('launch.welcome', ['name' => 'Judit']));
+        $this->get('https://judit.example.test/admin')->assertOk()->assertDontSee(__('launch.welcome', ['name' => 'Judit']));
         $updated = $owner->withoutGlobalScopes()->findOrFail($owner->id);
         $this->assertSame('Judit', $updated->name);
         $this->assertTrue(Hash::check($this->signup()['password'], $updated->password));

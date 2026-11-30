@@ -36,7 +36,7 @@ class SalonPreparationTest extends TestCase
         $this->get($tenant->url().'/adatkezeles')->assertNotFound();
     }
 
-    public function test_owner_sees_setup_checklist_in_both_admin_entry_points(): void
+    public function test_owner_can_reach_setup_guide_in_both_admin_entry_points(): void
     {
         Salon::factory()->create(['demo' => true]);
         $tenant = app(TenantProvisioner::class)->create('judit', 'Judit Fodrászat', 'owner@example.test');
@@ -44,23 +44,19 @@ class SalonPreparationTest extends TestCase
 
         $this->actingAs($owner)->get($tenant->url().'/szalon-admin')->assertRedirect($tenant->url().'/admin');
         $this->get($tenant->url().'/admin')->assertOk()
-            ->assertSee('A szalonod indulási teendői')
-            ->assertSee('Szolgáltatások és árak')
-            ->assertSee('Cím és elérhetőség')
-            ->assertSee('Nyitvatartás')
-            ->assertSee('Munkatársak és munkarend')
-            ->assertSee('Google Naptár összekötése')
-            ->assertSee('opcionális');
+            ->assertSee(__('launch.resume'))->assertSee(__('launch.remaining', ['count' => 6]));
+        $this->get($tenant->url().'/admin/inditas')->assertOk()
+            ->assertSee(__('launch.services'))->assertSee(__('launch.hours'))->assertSee(__('launch.staff'));
         $this->get($tenant->url().'/')->assertOk()->assertSee('id="rolunk"', false)->assertDontSee('Hamarosan nyitunk');
         $this->get($tenant->url().'/admin/google-naptar')->assertOk()->assertSee('Előbb vegyél fel aktív szakembert');
     }
 
-    public function test_ready_customer_sees_collapsed_checklist_without_calendar_connection(): void
+    public function test_ready_customer_has_no_launch_prompt_without_calendar_connection(): void
     {
         Salon::factory()->create(['demo' => false, 'published' => true]);
         Service::factory()->create();
         $this->actingAs(User::factory()->create(['role' => 'owner']))->get('/admin')->assertOk()
-            ->assertSee('Minden készen áll')->assertDontSee('setup-guide" open', false);
+            ->assertDontSee(__('launch.resume'))->assertDontSee('class="launch-badge"', false);
     }
 
     public function test_existing_demo_keeps_its_opening_hours_and_has_no_new_setup_checklist(): void
