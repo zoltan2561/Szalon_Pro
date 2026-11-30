@@ -11,7 +11,9 @@ use App\Services\TenantContext;
 use App\Services\TenantPresenceVerifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
@@ -28,6 +30,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::defaultView('components.pagination');
+
+        Event::listen(MessageSending::class, function (MessageSending $event): ?bool {
+            $tenant = app(TenantContext::class)->tenant();
+            if ($tenant && (int) $tenant->id !== 1 && in_array($tenant->slug, ['barber', 'nails'], true)
+                && Salon::where('demo', true)->exists()) {
+                return false;
+            }
+
+            return null;
+        });
 
         Queue::createPayloadUsing(fn (): array => ['tenant_id' => app(TenantContext::class)->id()]);
         View::composer(['errors.*', 'errors::*'], function (\Illuminate\View\View $view): void {
