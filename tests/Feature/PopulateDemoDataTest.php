@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\Guest;
+use App\Models\OutboxMessage;
 use App\Models\Salon;
 use App\Models\Service;
 use App\Models\Staff;
+use App\Models\TimeBlock;
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -100,6 +102,30 @@ class PopulateDemoDataTest extends TestCase
         $this->assertDatabaseHas('guests', ['id' => $realGuest->id, 'name' => 'Valódi Vendég']);
         $this->assertSame(24, Guest::where('email', 'like', 'demo-minta-%@example.test')->count());
         $this->assertSame($before, $signature(), 'Refresh regenerates the same deterministic calendar.');
+    }
+
+    public function test_refresh_preserves_interactive_guests_history_and_reserved_time(): void
+    {
+        $salon = $this->demoSalon();
+        $staff = Service::firstOrFail()->staff()->firstOrFail();
+        $guest = Guest::factory()->create(['email' => 'demo-minta-1@example.test']);
+        $start = now($salon->timezone)->addDay()->startOfDay()->addHours(9)->utc()->toImmutable();
+        $booking = Booking::factory()->create(['staff_id' => $staff->id, 'guest_id' => $guest->id, 'starts_at' => $start, 'ends_at' => $start->addHours(3), 'busy_from' => $start, 'busy_until' => $start->addHours(4)]);
+        TimeBlock::factory()->create(['staff_id' => $staff->id, 'starts_at' => $start->addHours(4), 'ends_at' => $start->addHours(9)]);
+        $this->artisan('salon:demo-data --refresh')->assertSuccessful();
+        $this->assertSame(1, $guest->bookings()->count());
+        $this->assertSame(1, Booking::where('staff_id', $staff->id)->where('busy_from', '<', $start->addHours(9))->where('busy_until', '>', $start)->count());
+        $this->assertNull($guest->fresh()->demo_sample_number);
+        $sample = Booking::where('request_key', 'like', 'demo-seed:%')->oldest('starts_at')->firstOrFail();
+        $message = OutboxMessage::factory()->create(['booking_id' => $sample->id]);
+        $this->travel(3)->days();
+        $this->artisan('salon:demo-data --refresh')->assertSuccessful();
+        $this->assertNotNull($sample->fresh());
+        $this->assertSame($sample->id, $message->fresh()->booking_id);
+        $this->assertNotNull($booking->fresh());
+        $count = Booking::count();
+        $this->artisan('salon:demo-data --refresh')->assertSuccessful();
+        $this->assertSame($count, Booking::count());
     }
 
     private function demoSalon(): Salon
