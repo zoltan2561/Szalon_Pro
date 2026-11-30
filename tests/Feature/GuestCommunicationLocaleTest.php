@@ -34,7 +34,7 @@ class GuestCommunicationLocaleTest extends TestCase
         $service = Service::factory()->create();
         $this->post(route('booking.store', ['lang' => 'uk']), [
             'service_id' => $service->id, 'slot' => $service->staff->first()->id.'|2026-10-19T10:00:00+02:00',
-            'name' => 'Олена', 'email' => 'guest@example.test', 'phone' => '+36301234567', 'sms_opt_in' => true,
+            'name' => 'Олена & Co', 'email' => 'guest@example.test', 'phone' => '+36301234567', 'sms_opt_in' => true,
             'request_key' => (string) Str::uuid(), 'terms' => 1,
         ])->assertSessionHasNoErrors()->assertRedirect(route('booking.success'));
 
@@ -47,6 +47,8 @@ class GuestCommunicationLocaleTest extends TestCase
         $this->assertInstanceOf(ArrayTransport::class, $transport);
         $emails = $transport->messages()->map(fn ($sent) => $sent->getOriginalMessage());
         $this->assertStringContainsString('Підтвердження запису', $emails[0]->getSubject());
+        $this->assertStringContainsString('Олена & Co', $emails[0]->getTextBody());
+        $this->assertStringContainsString('Олена &amp; Co', $emails[0]->getHtmlBody());
         $this->assertStringContainsString('Ваш запис підтверджено', $emails[0]->getTextBody());
         $this->assertStringContainsString('Нагадування про ваш запис', $emails[1]->getSubject());
         $this->assertStringContainsString('lang="uk"', $emails[1]->getHtmlBody());

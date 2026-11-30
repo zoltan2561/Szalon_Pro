@@ -1,7 +1,7 @@
 {!! $salon->name !!}
 {{ __('authui.welcome') }}
 
-{{ __('notifications.invite_intro', ['salon' => $salon->name]) }}
+{!! __('notifications.invite_intro', ['salon' => $salon->name]) !!}
 {{ __('notifications.salon_address') }}: {!! $salonUrl !!}
 
 {{ __('notifications.invite_action') }}: {!! $inviteUrl !!}

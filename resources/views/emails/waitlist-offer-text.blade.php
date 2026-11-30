@@ -1,7 +1,7 @@
 {!! $salon->name !!}
 {{ __('notifications.waitlist') }}!
 
-{{ __('notifications.greeting', ['name' => $offer->entry->guest->name]) }}
+{!! __('notifications.greeting', ['name' => $offer->entry->guest->name]) !!}
 {!! $offer->entry->service->name !!}
 {{ \App\Services\MessageLocale::date($offer->starts_at, $salon) }} ({{ \App\Services\MessageLocale::zone($salon) }}) · {!! $offer->staff->name !!}
 {{ __('notifications.waitlist_until', ['time' => $offer->expires_at->setTimezone($salon->timezone)->format('H:i')]) }}

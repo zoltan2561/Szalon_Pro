@@ -1,7 +1,7 @@
 {!! $salon->name !!}
 {{ __('notifications.'.($kind === 'cancelled' && ($guestCancelled ?? false) ? 'guest_cancelled' : $kind)) }}
 
-{{ __('notifications.greeting', ['name' => $booking->guest->name]) }}
+{!! __('notifications.greeting', ['name' => $booking->guest->name]) !!}
 
 {!! $booking->service_name !!}
 {{ \App\Services\MessageLocale::date($booking->starts_at, $salon) }} ({{ \App\Services\MessageLocale::zone($salon) }})
