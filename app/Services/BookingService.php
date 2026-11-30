@@ -46,17 +46,17 @@ class BookingService
             }
             if ($old = Booking::where('request_key', $key)->first()) {
                 if (! hash_equals($old->request_hash, $fingerprint)) {
-                    $this->error('Ez a kérésazonosító már más foglaláshoz tartozik.');
+                    $this->error(__('booking.this_request_has_already_been_used_for_a_different'));
                 }
 
                 return $old;
             }
             $salon = Salon::current();
             if (! $actor && app(NoShowPolicy::class)->blocks($data, $rebookingGuest)) {
-                $this->error('Kérjük, a következő időpontodat telefonon egyeztesd a szalonnal: '.$salon->phone.'. Szívesen segítünk.');
+                $this->error(__('booking.please_call', ['phone' => $salon->phone]));
             }
             if (! $actor && (! $salon->published || ! $this->availability->ready())) {
-                $this->error('Az online foglalás jelenleg nem elérhető.');
+                $this->error(__('booking.online_booking_is_currently_unavailable'));
             }
             if ($actor && $actor->role !== 'owner') {
                 abort_unless($actor->can_manage_bookings && (int) $actor->staff_id === (int) $data['staff_id'], 403);
@@ -71,13 +71,13 @@ class BookingService
                 if ($waitlistEntry->status !== 'waiting' || (int) $waitlistEntry->guest_id !== (int) ($data['guest_id'] ?? 0)
                     || (int) $waitlistEntry->service_id !== (int) $service->id
                     || ($waitlistEntry->staff_id && (int) $waitlistEntry->staff_id !== (int) $staff->id)) {
-                    throw ValidationException::withMessages(['waitlist_entry_id' => 'A várólistás kérés már nem érvényes ehhez a foglaláshoz.']);
+                    throw ValidationException::withMessages(['waitlist_entry_id' => __('booking.this_waitlist_request_is_no_longer_valid_for_this')]);
                 }
                 abort_unless($actor->role === 'owner' || (int) $waitlistEntry->staff_id === (int) $actor->staff_id, 403);
             }
             $start = $this->availability->parse($data['starts_at']);
             if (! $this->availability->canBook($service, $staff, $start)) {
-                $this->error('Ez az időpont már nem szabad. Válassz másikat; az adataid megmaradtak.');
+                $this->error(__('booking.this_time_is_no_longer_available_choose_another_time'));
             }
             if ($rebookingGuest) {
                 $guest = Guest::findOrFail($rebookingGuest->id);
@@ -87,16 +87,21 @@ class BookingService
                 abort_unless($actor->role === 'owner' || $guest->bookings()->visibleTo($actor)->exists() || $waitlistEntry?->staff_id === $actor->staff_id, 403);
                 abort_if($guest->anonymized_at, 422);
             } else {
-                $guest = Guest::create(['name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null]);
+                $guest = Guest::create(['locale' => app()->getLocale(), 'name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null]);
             }
             if ($salon->featureEnabled('sms') && ($data['sms_opt_in'] ?? false) && ! $this->smsGateway->normalizeNumber($guest->phone)) {
-                throw ValidationException::withMessages(['phone' => 'SMS-emlékeztetőhöz érvényes, országkóddal megadható telefonszám szükséges.']);
+                throw ValidationException::withMessages(['phone' => __('booking.for_text_reminders_enter_a_valid_phone_number_including')]);
             }
             if ($salon->featureEnabled('reviews') && ($data['review_opt_in'] ?? false)) {
                 $guest->update(['review_opt_in_at' => now(), 'review_opt_out_at' => null]);
             }
+            $locale = MessageLocale::stored($data['_booking_locale'] ?? ($actor ? ($waitlistEntry?->locale ?? $guest->locale) : app()->getLocale()));
+            if (! $actor && $guest->locale !== $locale) {
+                $guest->update(['locale' => $locale]);
+            }
             $token = bin2hex(random_bytes(32));
             $booking = Booking::create([
+                'locale' => $locale,
                 'referral_source' => $salon->featureEnabled('sharing') && in_array($data['referral_source'] ?? null, BookingLinks::Sources, true) ? $data['referral_source'] : null,
                 'service_id' => $service->id, 'staff_id' => $staff->id, 'guest_id' => $guest->id, 'status' => 'confirmed', 'revision' => 1,
                 'service_name' => $service->name, 'duration_minutes' => $service->duration_minutes, 'price' => $service->price, 'price_kind' => $service->price_kind,
@@ -128,12 +133,12 @@ class BookingService
                 abort_unless($actor->role === 'owner' || ($actor->can_manage_bookings && $actor->staff_id === $booking->staff_id), 403);
             }
             if ($booking->revision !== (int) $data['revision']) {
-                $this->error('A foglalás időközben változott. Nyisd meg újra.');
+                $this->error(__('booking.the_booking_has_changed_open_it_again'));
             }
             if (in_array($data['action'], ['arrive', 'start'], true)) {
                 abort_unless($actor && $booking->status === 'confirmed', 403);
                 if ($booking->starts_at->setTimezone(Salon::current()->timezone)->toDateString() !== now(Salon::current()->timezone)->toDateString()) {
-                    $this->error('Az érkezést és a munkakezdést a látogatás napján jelölheted.');
+                    $this->error(__('booking.you_can_mark_arrival_and_the_start_of_service'));
                 }
                 if (($data['action'] === 'arrive' && $booking->arrived_at) || ($data['action'] === 'start' && $booking->started_at)) {
                     return $booking;
@@ -153,13 +158,13 @@ class BookingService
             }
             $automaticCorrection = $actor && in_array($data['action'], ['complete', 'no_show', 'cancel', 'move'], true) && $booking->isAutomaticallyCompleted();
             if ($booking->status !== 'confirmed' && ! $automaticCorrection) {
-                $this->error('Ez a foglalás már lezárt.');
+                $this->error(__('booking.this_booking_is_already_closed'));
             }
             if ($automaticCorrection && (FiscalDocument::where('booking_id', $booking->id)->exists() || VoucherRedemption::where('booking_id', $booking->id)->whereNull('reversed_at')->exists())) {
-                $this->error('A látogatáshoz pénzügyi művelet tartozik. Előbb egyeztesd a bizonylatot vagy az utalványbeváltást.');
+                $this->error(__('booking.a_financial_transaction_is_linked_to_this_visit_check'));
             }
             if (! $actor && CarbonImmutable::now()->gte($booking->starts_at->subHours(Salon::current()->cancel_notice_hours))) {
-                $this->error('Az online módosítási határidő lejárt. Kérjük, keresd a szalont.');
+                $this->error(__('booking.the_deadline_for_online_changes_has_passed_please_contact'));
             }
             $before = $booking->only(['starts_at', 'ends_at', 'staff_id', 'status', 'actual_amount']);
             if ($data['action'] === 'move') {
@@ -170,7 +175,7 @@ class BookingService
                     abort_unless($actor->staff_id === $staff->id, 403);
                 }
                 if (! $this->availability->canBook($service, $staff, $start, $booking, $ignoreBookingIds)) {
-                    $this->error('Az új időpont nem szabad. Az eredeti foglalás érvényben maradt.');
+                    $this->error(__('booking.the_new_time_is_unavailable_your_original_booking_is'));
                 }
                 $booking->fill(['staff_id' => $staff->id, 'starts_at' => $start, 'ends_at' => $start->addMinutes($booking->duration_minutes),
                     'arrived_at' => null, 'started_at' => null,
@@ -183,7 +188,7 @@ class BookingService
                 $status = ['cancel' => 'cancelled', 'complete' => 'completed', 'no_show' => 'no_show'][$data['action']] ?? null;
                 abort_unless($status && ($actor || $status === 'cancelled'), 403);
                 if (in_array($status, ['completed', 'no_show']) && $booking->starts_at->isFuture()) {
-                    $this->error('Jövőbeli látogatás még nem zárható le.');
+                    $this->error(__('booking.a_future_visit_cannot_be_completed_yet'));
                 }
                 $booking->status = $status;
                 if ($status === 'completed') {

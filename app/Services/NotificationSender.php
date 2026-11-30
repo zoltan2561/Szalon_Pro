@@ -8,9 +8,12 @@ use App\Models\Salon;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Traits\Localizable;
 
 class NotificationSender
 {
+    use Localizable;
+
     private int $failures = 0;
 
     public function failedCount(): int
@@ -50,9 +53,9 @@ class NotificationSender
                 };
                 $cancellation = $message->kind === 'cancelled' ? $booking->events()->where('action', 'cancel')->latest('id')->first() : null;
                 $guestCancelled = $cancellation && $cancellation->actor_id === null;
-                Mail::send(['html' => $view, 'text' => $view.'-text'], ['booking' => $booking, 'salon' => Salon::current(), 'kind' => $message->kind, 'unsubscribeUrl' => $unsubscribeUrl, 'guestCancelled' => $guestCancelled], function (Message $mail) use ($booking, $message, $unsubscribeUrl, $recipients): void {
-                    $titles = ['confirmation' => 'Foglalás visszaigazolása', 'changed' => 'Időpontod módosult', 'cancelled' => 'Foglalás lemondva', 'reminder' => 'Emlékeztető az időpontodra', 'review' => 'Hogyan érezted magad?', 'new_booking' => 'Új foglalás érkezett'];
-                    $mail->to($recipients)->subject($titles[$message->kind].' – '.Salon::current()->name);
+                $locale = MessageLocale::stored($message->kind === 'new_booking' ? Salon::current()->default_locale : $booking->locale);
+                $this->withLocale($locale, fn () => Mail::send(['html' => $view, 'text' => $view.'-text'], ['booking' => $booking, 'salon' => Salon::current(), 'kind' => $message->kind, 'unsubscribeUrl' => $unsubscribeUrl, 'guestCancelled' => $guestCancelled], function (Message $mail) use ($booking, $message, $unsubscribeUrl, $recipients): void {
+                    $mail->to($recipients)->subject(__('notifications.subject_'.$message->kind).' – '.Salon::current()->name);
                     $mail->from(config('mail.from.address'), Salon::current()->name);
                     if (filled(Salon::current()->email)) {
                         $mail->replyTo(Salon::current()->email, Salon::current()->name);
@@ -62,7 +65,7 @@ class NotificationSender
                         $mail->getSymfonyMessage()->getHeaders()->addTextHeader('List-Unsubscribe', '<'.$unsubscribeUrl.'>');
                         $mail->getSymfonyMessage()->getHeaders()->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
                     }
-                });
+                }));
                 $this->finish($message, ['status' => 'sent', 'sent_at' => now(), 'error_code' => null]);
                 $count++;
             } catch (\Throwable $e) {

@@ -6,10 +6,13 @@ use App\Models\Booking;
 use App\Models\Salon;
 use App\Models\SmsOutboxMessage;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Traits\Localizable;
 use Throwable;
 
 class SmsNotificationSender
 {
+    use Localizable;
+
     public function __construct(private SmsGateway $gateway) {}
 
     public function queue(Booking $booking, string $kind): void
@@ -54,7 +57,7 @@ class SmsNotificationSender
                 continue;
             }
             try {
-                $result = $this->gateway->send($recipient, $this->messageBody($message, $booking));
+                $result = $this->gateway->send($recipient, $this->withLocale(MessageLocale::stored($booking->locale), fn (): string => $this->messageBody($message, $booking)));
             } catch (Throwable) {
                 $result = ['outcome' => 'uncertain', 'provider_id' => null, 'error_code' => 'sms_request_uncertain'];
             }
@@ -110,17 +113,17 @@ class SmsNotificationSender
     {
         $salon = Salon::current();
         $name = preg_replace('/\s+/u', ' ', mb_substr($salon->name, 0, 24));
-        $time = $booking->starts_at->setTimezone($salon->timezone)->format('Y.m.d. H:i');
+        $time = app()->getLocale() === 'hu' ? $booking->starts_at->setTimezone($salon->timezone)->format('Y.m.d. H:i') : MessageLocale::date($booking->starts_at, $salon);
 
         if ($message->kind === 'reminder') {
-            return $name.': időpont-emlékeztető '.$time.'.';
+            return __('notifications.sms_reminder', compact('name', 'time'));
         }
         if ($message->kind === 'review') {
-            return $name.': Ha szeretnéd, oszd meg őszinte véleményed: '.$salon->review_url.' Leiratkozás: '.app(ReviewRequests::class)->unsubscribeUrl($booking->guest);
+            return __('notifications.sms_review', ['name' => $name, 'url' => $salon->review_url, 'unsubscribe' => app(ReviewRequests::class)->unsubscribeUrl($booking->guest)]);
         }
-        $label = ['confirmation' => 'Foglalás visszaigazolva', 'changed' => 'Időpont módosult', 'cancelled' => 'Foglalás lemondva'][$message->kind];
+        $label = __('notifications.sms_'.$message->kind);
 
-        return $name.': '.$label.' '.$time.'. Bizalmas kezelési link: '.route('booking.manage', $booking->manage_token);
+        return __('notifications.sms_manage', ['name' => $name, 'status' => $label, 'time' => $time, 'url' => MessageLocale::link('booking.manage', $booking->manage_token)]);
     }
 
     /** @param array<string, mixed> $values */

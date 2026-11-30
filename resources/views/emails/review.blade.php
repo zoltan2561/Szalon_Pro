@@ -1,1 +1,10 @@
-<!doctype html><html lang="hu" dir="ltr"><head><meta charset="utf-8"><title>Hogyan érezted magad?</title></head><body style="font:16px/1.6 Arial,sans-serif;color:#243b31;padding:24px"><main lang="hu" dir="ltr" style="max-width:560px;margin:auto"><h1 style="font-size:26px">Köszönjük a látogatásodat!</h1><p>Ha szeretnéd, megoszthatod a tapasztalatodat a {{ $salon->name }} szalonról. Minden őszinte visszajelzés egyformán értékes.</p><p><a style="display:inline-block;padding:14px 20px" href="{{ $salon->review_url }}">Véleményt írok a Google-on</a></p><p>Értékelést írni teljesen önkéntes. Nem kapcsolódik hozzá kedvezmény vagy jutalom.</p><p><a href="{{ $unsubscribeUrl }}">Nem kérek több értékeléskérő üzenetet</a></p><p>{{ $salon->name }} · {{ $salon->address }} · {{ $salon->email }}</p></main></body></html>
+@extends('emails.layout')
+@section('title'){{ __('notifications.subject_review') }}@endsection
+@section('content')
+@php($emailBrand = app(\App\Services\Branding::class)->forSalon($salon))
+<h1 style="font-size:26px;line-height:1.25">{{ __('notifications.review_thanks') }}</h1>
+<p>{{ __('notifications.review_intro', ['salon' => $salon->name]) }}</p>
+<p><a href="{{ $salon->review_url }}" style="display:inline-block;background:{{ $emailBrand['accent'] }};color:{{ $emailBrand['on_accent'] }};padding:12px 20px;text-decoration:none;border-radius:8px;font-weight:bold">{{ __('notifications.review_action') }}</a></p>
+<p>{{ __('notifications.review_voluntary') }}</p>
+<p><a href="{{ $unsubscribeUrl }}">{{ __('notifications.unsubscribe') }}</a></p>
+@endsection

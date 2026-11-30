@@ -48,10 +48,12 @@ class OwnerInvitations
                 $owner = User::where('role', 'owner')->where('is_demo_viewer', false)->where('is_super_admin', false)->orderBy('id')->lockForUpdate()->firstOrFail();
                 $token = bin2hex(random_bytes(32));
                 $origin = 'https://'.$record->domain;
+                $salon = Salon::current();
+                $locale = MessageLocale::stored($salon->default_locale);
                 $sentAt = now();
                 $record->update(['invite_user_id' => $owner->id, 'invite_token_hash' => $this->digest($owner, $token), 'invite_sent_at' => $sentAt]);
                 try {
-                    Mail::to($owner->email)->send(new OwnerInvitation(Salon::current(), $origin, $origin.route('owner-invite.show', ['token' => $token], false), $sentAt->copy()->addDays(7)));
+                    Mail::to($owner->email)->locale($locale)->send(new OwnerInvitation($salon, $origin, $origin.route('owner-invite.show', ['token' => $token] + MessageLocale::query($locale), false), $sentAt->copy()->addDays(7)));
                 } catch (TransportExceptionInterface) {
                     throw ValidationException::withMessages(['invitation' => 'A levélküldő nem fogadta el a meghívót. Ellenőrizd a kapcsolatot, majd próbáld újra.']);
                 }
@@ -76,7 +78,7 @@ class OwnerInvitations
         return DB::transaction(function () use ($tenant, $token, $name, $password): User {
             $record = Tenant::where('status', 'active')->lockForUpdate()->findOrFail($tenant->id);
             $owner = $this->recipient($record, $token);
-            $owner->forceFill(['name' => $name, 'password' => $password, 'email_verified_at' => now(), 'remember_token' => Str::random(60)])->save();
+            $owner->forceFill(['name' => $name, 'password' => $password, 'locale' => app()->getLocale(), 'email_verified_at' => now(), 'remember_token' => Str::random(60)])->save();
             Password::broker()->deleteToken($owner);
             DB::table(config('session.table', 'sessions'))->where('user_id', $owner->id)->delete();
             $record->update(['invite_token_hash' => null, 'invite_accepted_at' => now()]);

@@ -19,7 +19,7 @@ class PasswordChanged extends Notification
     {
         $salon = Salon::current();
 
-        return (new MailMessage)->subject('A jelszavad megváltozott – '.$salon->name)
+        return (new MailMessage)->subject(__('notifications.password_changed').' – '.$salon->name)
             ->from(config('mail.from.address'), $salon->name)
             ->when(filled($salon->email), fn (MailMessage $message): MailMessage => $message->replyTo($salon->email, $salon->name))
             ->view(['html' => 'emails.password-changed', 'text' => 'emails.password-changed-text'], ['salon' => $salon]);

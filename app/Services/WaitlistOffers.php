@@ -11,10 +11,13 @@ use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Illuminate\Support\Traits\Localizable;
 use Illuminate\Validation\ValidationException;
 
 class WaitlistOffers
 {
+    use Localizable;
+
     public function __construct(private Availability $availability, private SmsGateway $sms, private OperationsHealth $health) {}
 
     public function configured(): bool
@@ -101,17 +104,18 @@ class WaitlistOffers
             if (! $offer) {
                 continue;
             }
+            $locale = MessageLocale::stored($offer->entry->locale);
             $values = [];
             try {
                 if ($offer->channel === 'email' && $this->health->mailReady()) {
-                    Mail::send(['html' => 'emails.waitlist-offer', 'text' => 'emails.waitlist-offer-text'], ['offer' => $offer, 'salon' => Salon::current()], function (Message $mail) use ($offer): void {
-                        $mail->to($offer->entry->guest->email)->subject('Szabad időpontot találtunk – '.Salon::current()->name);
+                    $this->withLocale($locale, fn () => Mail::send(['html' => 'emails.waitlist-offer', 'text' => 'emails.waitlist-offer-text'], ['offer' => $offer, 'salon' => Salon::current()], function (Message $mail) use ($offer): void {
+                        $mail->to($offer->entry->guest->email)->subject(__('notifications.waitlist').' – '.Salon::current()->name);
                         $mail->from(config('mail.from.address'), Salon::current()->name);
                         if (filled(Salon::current()->email)) {
                             $mail->replyTo(Salon::current()->email, Salon::current()->name);
                         }
                         $mail->getSymfonyMessage()->getHeaders()->addIdHeader('Message-ID', 'waitlist-'.$offer->id.'@'.parse_url(config('app.url'), PHP_URL_HOST));
-                    });
+                    }));
                     $values = ['status' => 'sent', 'sent_at' => now(), 'last_error' => null];
                 } elseif ($offer->channel === 'sms' && $this->sms->configured() && Salon::current()->featureEnabled('sms')) {
                     $recipient = $this->sms->normalizeNumber($offer->entry->guest->phone);
@@ -120,7 +124,7 @@ class WaitlistOffers
 
                         continue;
                     }
-                    $body = Salon::current()->name.': szabad időpont '.$offer->starts_at->setTimezone(Salon::current()->timezone)->format('m.d. H:i').'. Részletek és foglalás: '.route('waitlist.offer', $offer->manage_token);
+                    $body = $this->withLocale($locale, fn (): string => __('notifications.sms_waitlist', ['name' => Salon::current()->name, 'time' => MessageLocale::date($offer->starts_at, Salon::current()), 'url' => MessageLocale::link('waitlist.offer', $offer->manage_token)]));
                     $result = $this->sms->send($recipient, $body);
                     $values = ['status' => $result['outcome'] === 'accepted' ? 'sent' : $result['outcome'], 'sent_at' => $result['outcome'] === 'accepted' ? now() : null, 'last_error' => $result['error_code']];
                     if ($result['outcome'] === 'retry') {
@@ -151,17 +155,17 @@ class WaitlistOffers
             Salon::whereKey(Salon::current()->id)->increment('lock_version');
             $current = WaitlistOffer::with('entry.guest', 'entry.service', 'staff')->lockForUpdate()->findOrFail($offer->id);
             if (! $current->expires_at->isFuture()) {
-                throw ValidationException::withMessages(['offer' => 'Az ajánlat lejárt. A várólistán továbbra is szerepelsz.']);
+                throw ValidationException::withMessages(['offer' => __('booking.this_offer_has_expired_you_are_still_on_the')]);
             }
             if ($current->status === 'accepted' && $current->booking) {
                 return $current->booking;
             }
             if (! Salon::current()->featureEnabled('waitlist') || ! $this->valid($current)) {
-                throw ValidationException::withMessages(['offer' => 'Ez az időpont már nem foglalható. Nem jött létre új foglalás; a várólistán továbbra is szerepelsz.']);
+                throw ValidationException::withMessages(['offer' => __('booking.this_time_is_no_longer_available_no_new_booking')]);
             }
             $entry = WaitlistEntry::lockForUpdate()->findOrFail($current->waitlist_entry_id);
             $guest = $entry->guest;
-            $data = ['service_id' => $entry->service_id, 'staff_id' => $current->staff_id, 'starts_at' => $current->starts_at->format('Y-m-d\TH:i:sP'), 'name' => $guest->name, 'email' => $guest->email, 'phone' => $guest->phone, 'request_key' => Str::uuid()->toString()];
+            $data = ['_booking_locale' => $entry->locale ?? 'hu', 'service_id' => $entry->service_id, 'staff_id' => $current->staff_id, 'starts_at' => $current->starts_at->format('Y-m-d\TH:i:sP'), 'name' => $guest->name, 'email' => $guest->email, 'phone' => $guest->phone, 'request_key' => Str::uuid()->toString()];
             $booking = app(BookingService::class)->create($data, null, $guest);
             $entry->update(['status' => 'booked', 'booked_booking_id' => $booking->id]);
             $current->update(['status' => 'accepted', 'booking_id' => $booking->id, 'accepted_at' => now()]);

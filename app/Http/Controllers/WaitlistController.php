@@ -70,13 +70,14 @@ class WaitlistController extends Controller
                 if (empty($data['email']) && empty($data['phone'])) {
                     throw ValidationException::withMessages(['phone' => 'A várólistához telefonszám vagy e-mail-cím kell, hogy elérhesd a vendéget.']);
                 }
-                $guest = Guest::create(['name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null]);
+                $guest = Guest::create(['locale' => app()->getLocale(), 'name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null]);
             }
             if (! $guest->email && ! $guest->phone) {
                 throw ValidationException::withMessages(['guest_id' => 'Ehhez a vendéghez nincs elérhetőség. Egészítsd ki a vendégkartont.']);
             }
             $token = bin2hex(random_bytes(32));
             WaitlistEntry::create([
+                'locale' => $guest->locale ?? 'hu',
                 'guest_id' => $guest->id, 'service_id' => $service->id, 'staff_id' => $staffId,
                 'preferred_date' => $data['preferred_date'] ?? null, 'note' => $data['note'] ?? null,
                 'status' => 'waiting', 'created_by_id' => $user->id,

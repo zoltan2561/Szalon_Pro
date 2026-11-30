@@ -49,7 +49,7 @@ class BookingInbox
                 return [];
             }
 
-            return [['id' => $notification->id, 'unread' => $notification->read_at === null, 'name' => $booking->guest->name, 'when' => $booking->starts_at->setTimezone(Salon::current()->timezone)->locale('hu')->isoFormat('YYYY. MMM D., dddd HH:mm'), 'staff' => $booking->staff->name, 'service' => $booking->service_name, 'status' => $booking->label()]];
+            return [['id' => $notification->id, 'unread' => $notification->read_at === null, 'name' => $booking->guest->name, 'when' => $booking->starts_at->setTimezone(Salon::current()->timezone)->locale(app()->getLocale())->isoFormat(__('booking.long_datetime')), 'staff' => $booking->staff->name, 'service' => $booking->service_name, 'status' => $booking->label()]];
         })->all();
 
         return ['count' => $count, 'through_id' => $throughId, 'items' => $items];

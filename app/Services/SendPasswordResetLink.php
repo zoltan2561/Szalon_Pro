@@ -18,8 +18,11 @@ class SendPasswordResetLink implements ShouldBeEncrypted, ShouldQueue
 
     public readonly int $tenantId;
 
+    public readonly string $locale;
+
     public function __construct(public readonly string $email)
     {
+        $this->locale = app()->getLocale();
         $this->tenantId = app(TenantContext::class)->id();
         $this->onConnection('database')->onQueue('password-resets');
     }
@@ -46,7 +49,7 @@ class SendPasswordResetLink implements ShouldBeEncrypted, ShouldQueue
                 return;
             }
             Password::broker()->sendResetLink(['email' => $user?->email ?? trim($this->email)], function (User $user, string $token): void {
-                $user->notify(new PasswordResetLink($token));
+                $user->notify((new PasswordResetLink($token))->locale(MessageLocale::stored($this->locale ?? null)));
             });
         } catch (Throwable) {
             $health->recordPasswordResetFailure();

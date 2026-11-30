@@ -1,14 +1,15 @@
-Üdvözlünk a SzalonPRO-ban!
+{!! $salon->name !!}
+{{ __('authui.welcome') }}
 
-Elkészült a {{ $salon->name }} saját felülete.
-A szalon címe: {{ $salonUrl }}
+{{ __('notifications.invite_intro', ['salon' => $salon->name]) }}
+{{ __('notifications.salon_address') }}: {!! $salonUrl !!}
 
-Jelszavadat itt állíthatod be: {{ $inviteUrl }}
-A meghívó egyszer használható, és {{ $expiresAt->copy()->timezone('Europe/Budapest')->format('Y. m. d. H:i') }}-ig érvényes (magyar idő).
+{{ __('notifications.invite_action') }}: {!! $inviteUrl !!}
+{{ __('notifications.invite_expiry', ['date' => \App\Services\MessageLocale::date($expiresAt, $salon), 'zone' => \App\Services\MessageLocale::zone($salon)]) }}
 
-Így indíthatod el a foglalásokat:
-1. Add meg a szolgáltatásaidat, áraikat és időtartamukat.
-2. Állítsd be, ki mikor fogad vendégeket.
-3. Válaszd ki a szalon színeit, és tölts fel saját képeket.
+{{ __('notifications.first_steps') }}
+1. {{ __('notifications.first_services') }}
+2. {{ __('notifications.first_hours') }}
+3. {{ __('notifications.first_brand') }}
 
-Kérdésed van? A SzalonPRO csapatát itt éred el: {{ config('mail.from.address') }}
+{{ __('notifications.contact_team') }}: {!! config('mail.from.address') !!}

@@ -1,11 +1,10 @@
-Köszönjük a látogatásodat!
+{!! $salon->name !!}
+{{ __('notifications.review_thanks') }}
 
-Ha szeretnéd, megoszthatod a tapasztalatodat a {!! $salon->name !!} szalonról. Minden őszinte visszajelzés egyformán értékes.
+{{ __('notifications.review_intro', ['salon' => $salon->name]) }}
 
-Véleményt írok a Google-on: {!! $salon->review_url !!}
+{{ __('notifications.review_action') }}: {!! $salon->review_url !!}
+{{ __('notifications.review_voluntary') }}
 
-Értékelést írni teljesen önkéntes. Nem kapcsolódik hozzá kedvezmény vagy jutalom.
-
-Nem kérek több értékeléskérő üzenetet: {!! $unsubscribeUrl !!}
-
+{{ __('notifications.unsubscribe') }}: {!! $unsubscribeUrl !!}
 {!! implode(' · ', array_filter([$salon->name, $salon->address, $salon->email])) !!}

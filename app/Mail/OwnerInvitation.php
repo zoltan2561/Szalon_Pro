@@ -22,7 +22,7 @@ class OwnerInvitation extends Mailable
     {
         return new Envelope(
             from: new Address(config('mail.from.address'), 'SzalonPRO'),
-            subject: 'Elkészült a szalonod – '.$this->salon->name,
+            subject: __('notifications.invite_subject', ['salon' => $this->salon->name]),
         );
     }
 

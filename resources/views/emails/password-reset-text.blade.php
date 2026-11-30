@@ -1,9 +1,9 @@
-{!! $salon->name !!} – Jelszó-visszaállítás
+{!! $salon->name !!}
+{{ __('notifications.reset_title') }}
 
-A munkatársi belépésedhez jelszó-visszaállítást kértek. A következő hivatkozás egyszer használható és {{ $expiresMinutes }} percig érvényes.
+{{ __('notifications.reset_intro', ['minutes' => $expiresMinutes]) }}
 
-Új jelszó beállítása: {!! $resetUrl !!}
+{{ __('notifications.reset_action') }}: {!! $resetUrl !!}
+{{ __('notifications.reset_ignore') }}
 
-Ha nem te kérted, nincs teendőd. A jelszavad változatlan marad.
-
-{!! implode(' · ', array_filter([$salon->name, $salon->email])) !!}
+{!! implode(' · ', array_filter([$salon->phone, $salon->email])) !!}

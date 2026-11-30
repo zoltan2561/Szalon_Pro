@@ -28,6 +28,9 @@ class BookingCalendar
     private function eventLines(Booking $booking): array
     {
         $salon = Salon::current();
+        $locale = MessageLocale::stored($booking->locale);
+        $staff = __('notifications.staff', [], $locale).': '.$booking->staff->name;
+        $duration = __('notifications.minutes', ['count' => $booking->duration_minutes], $locale);
 
         return [
             'BEGIN:VEVENT',
@@ -38,7 +41,7 @@ class BookingCalendar
             'SEQUENCE:'.$booking->revision,
             'SUMMARY:'.$this->escape($booking->service_name.' · '.$salon->name),
             'LOCATION:'.$this->escape($salon->address),
-            'DESCRIPTION:'.$this->escape('Szakember: '.$booking->staff->name."\nIdőtartam: ".$booking->duration_minutes.' perc'),
+            'DESCRIPTION:'.$this->escape($staff."\n".__('notifications.duration', [], $locale).': '.$duration),
             'STATUS:'.(in_array($booking->status, ['cancelled', 'no_show'], true) ? 'CANCELLED' : 'CONFIRMED'),
             'END:VEVENT',
         ];
@@ -46,11 +49,13 @@ class BookingCalendar
 
     public function googleUrl(Booking $booking): string
     {
+        $locale = MessageLocale::stored($booking->locale);
+
         return 'https://calendar.google.com/calendar/render?'.http_build_query([
             'action' => 'TEMPLATE', 'text' => $booking->service_name.' · '.Salon::current()->name,
             'dates' => $booking->starts_at->utc()->format('Ymd\THis\Z').'/'.$booking->ends_at->utc()->format('Ymd\THis\Z'),
             'location' => Salon::current()->address,
-            'details' => 'Szakember: '.$booking->staff->name.' · '.$booking->duration_minutes.' perc',
+            'details' => __('notifications.staff', [], $locale).': '.$booking->staff->name.' · '.__('notifications.minutes', ['count' => $booking->duration_minutes], $locale),
         ], '', '&', PHP_QUERY_RFC3986);
     }
 

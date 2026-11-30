@@ -27,7 +27,7 @@ class BookingSeries
             $candidate = $local->addWeeks($weeks * $index);
             $results[] = [
                 'starts_at' => $candidate->format('Y-m-d\TH:i:sP'),
-                'label' => $candidate->locale('hu')->isoFormat('YYYY. MMMM D., dddd · HH:mm'),
+                'label' => $candidate->locale(app()->getLocale())->isoFormat(__('booking.long_datetime')),
                 'available' => $candidate->format('H:i') === $local->format('H:i') && $this->availability->canBook($service, $staff, $candidate),
             ];
         }
@@ -57,7 +57,7 @@ class BookingSeries
             for ($index = 1; $index < $count; $index++) {
                 $candidate = $local->addWeeks($weeks * $index);
                 if ($candidate->format('H:i') !== $local->format('H:i')) {
-                    throw ValidationException::withMessages(['repeat_count' => 'Az óraátállítás miatt az egyik alkalom időpontja nem létezik. Válassz másik kezdési időt.']);
+                    throw ValidationException::withMessages(['repeat_count' => __('booking.one_of_the_times_does_not_exist_because_the')]);
                 }
                 $next = array_replace($data, ['_series_occurrence' => true, 'starts_at' => $candidate->format('Y-m-d\TH:i:sP'), 'request_key' => Str::uuid()->toString()]);
                 if ($actor) {
@@ -66,7 +66,7 @@ class BookingSeries
                 try {
                     $booking = $bookings->create($next, $actor, $actor ? null : $first->guest);
                 } catch (ValidationException $error) {
-                    throw ValidationException::withMessages(['repeat_count' => $candidate->format('Y. m. d. H:i').' nem foglalható. Egyik alkalmat sem mentettük. Válassz másik kezdést vagy kevesebb alkalmat.']);
+                    throw ValidationException::withMessages(['repeat_count' => __('booking.unavailable_visit', ['date' => $candidate->translatedFormat(__('booking.short_datetime'))])]);
                 }
                 $booking->update(['series_key' => $key, 'series_position' => $index + 1, 'series_interval_weeks' => $weeks]);
             }
@@ -82,11 +82,11 @@ class BookingSeries
             $current = Booking::findOrFail($booking->id);
             abort_unless($current->series_key && in_array($data['action'], ['move', 'cancel'], true), 422);
             if ($current->revision !== (int) $data['revision']) {
-                throw ValidationException::withMessages(['revision' => 'A sorozat időközben változott. Frissítsd az oldalt.']);
+                throw ValidationException::withMessages(['revision' => __('booking.the_series_has_changed_refresh_the_page')]);
             }
             $visits = Booking::where('series_key', $current->series_key)->where('guest_id', $current->guest_id)->where('starts_at', '>=', $current->starts_at)->where('starts_at', '>', now())->where('status', 'confirmed')->orderBy('starts_at')->get();
             if ($visits->isEmpty()) {
-                throw ValidationException::withMessages(['action' => 'Nincs módosítható jövőbeli alkalom ebben a sorozatban.']);
+                throw ValidationException::withMessages(['action' => __('booking.there_are_no_future_visits_you_can_change_in')]);
             }
             $targets = [];
             $intervals = [];
@@ -102,13 +102,13 @@ class BookingSeries
                     $clock = ($clock % 1440 + 1440) % 1440;
                     $target = $local->startOfDay()->addDays($days + $carry)->setTime(intdiv($clock, 60), $clock % 60);
                     if ($target->format('H:i') !== sprintf('%02d:%02d', intdiv($clock, 60), $clock % 60)) {
-                        throw ValidationException::withMessages(['slot' => 'Az óraátállítás miatt az egyik időpont nem létezik. Válassz másik kezdést.']);
+                        throw ValidationException::withMessages(['slot' => __('booking.one_of_these_times_does_not_exist_because_the')]);
                     }
                     $from = $target->utc()->subMinutes($visit->buffer_before);
                     $until = $target->utc()->addMinutes($visit->duration_minutes + $visit->buffer_after);
                     foreach ($intervals as [$otherFrom, $otherUntil]) {
                         if ($from->lt($otherUntil) && $until->gt($otherFrom)) {
-                            throw ValidationException::withMessages(['slot' => 'Az áthelyezés után a sorozat alkalmai ütköznének. Módosítsd őket külön.']);
+                            throw ValidationException::withMessages(['slot' => __('booking.some_visits_would_overlap_after_rescheduling_please_move_them')]);
                         }
                     }
                     $intervals[] = [$from, $until];

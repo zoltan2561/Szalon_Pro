@@ -33,7 +33,7 @@ class PasswordResetController extends Controller
         $data = $request->validate(['email' => 'required|string|email|max:200']);
         SendPasswordResetLink::dispatch(trim($data['email']));
 
-        return redirect()->route('password.request')->with('success', self::RequestedMessage);
+        return redirect()->route('password.request')->with('success', __('authui.reset_sent'));
     }
 
     public function edit(Request $request, string $token): Response
@@ -48,10 +48,10 @@ class PasswordResetController extends Controller
 
     public function update(Request $request, OperationsHealth $health): RedirectResponse
     {
-        $data = $request->validate(['email' => 'required|string|email|max:200', 'token' => 'required|string|max:200', 'password' => 'required|string|min:12|max:200'.($request->filled('password_confirmation') ? '|confirmed' : ''), 'password_confirmation' => 'required|string|max:200'], ['password_confirmation.required' => 'Add meg újra az új jelszót.']);
+        $data = $request->validate(['email' => 'required|string|email|max:200', 'token' => 'required|string|max:200', 'password' => 'required|string|min:12|max:200'.($request->filled('password_confirmation') ? '|confirmed' : ''), 'password_confirmation' => 'required|string|max:200'], ['password_confirmation.required' => __('authui.confirm_required')]);
         $user = $this->findUser($data['email']);
         if ($user?->isDemoViewer()) {
-            return redirect()->route('password.request')->withErrors(['email' => 'Ehhez a fiókhoz nem állítható vissza jelszó.']);
+            return redirect()->route('password.request')->withErrors(['email' => __('authui.reset_blocked')]);
         }
         $data['email'] = $user?->email ?? $data['email'];
         $changedUser = null;
@@ -66,7 +66,7 @@ class PasswordResetController extends Controller
             });
         }, 5);
         if ($status !== Password::PASSWORD_RESET) {
-            return redirect()->route('password.request')->withErrors(['email' => 'A hivatkozás lejárt vagy már felhasználtad. Kérj új jelszó-visszaállító hivatkozást.']);
+            return redirect()->route('password.request')->withErrors(['email' => __('authui.reset_expired')]);
         }
         if ($changedUser && $this->canSend($health)) {
             $this->notifyChange($changedUser, new PasswordChanged);
@@ -77,7 +77,7 @@ class PasswordResetController extends Controller
             $request->session()->regenerateToken();
         }
 
-        return redirect()->route('login')->with('success', 'A jelszavadat módosítottuk. Jelentkezz be az új jelszóval.');
+        return redirect()->route('login')->with('success', __('authui.reset_done'));
     }
 
     private function findUser(string $email): ?User

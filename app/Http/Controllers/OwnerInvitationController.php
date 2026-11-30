@@ -32,7 +32,7 @@ class OwnerInvitationController extends Controller
         $request->session()->regenerate();
         $request->session()->put('password_hash_web', Auth::guard()->hashPasswordForCookie($owner->getAuthPassword()));
 
-        return redirect()->route('admin.today')->with('success', 'Üdvözlünk a SzalonPRO-ban! Most már beállíthatod a szalonodat.');
+        return redirect()->route('admin.today')->with('success', __('authui.welcome_done'));
     }
 
     private function tenant(): Tenant

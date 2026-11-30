@@ -1,5 +1,6 @@
-{!! $salon->name !!} – A jelszavad megváltozott
+{!! $salon->name !!}
+{{ __('notifications.password_changed') }}
 
-A korábbi jelszavad és munkameneteid már nem használhatók. Az új jelszóval jelentkezhetsz be.
+{{ __('notifications.password_changed_intro') }}
 
-Ha nem te végezted a módosítást, keresd mielőbb a szalonodat. {!! implode(' · ', array_filter([$salon->phone, $salon->email])) !!}
+{{ __('notifications.password_changed_contact') }} {!! implode(' · ', array_filter([$salon->phone, $salon->email])) !!}

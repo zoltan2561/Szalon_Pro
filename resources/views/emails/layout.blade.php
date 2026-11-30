@@ -3,7 +3,7 @@
     $contact = implode(' · ', array_filter([$salon->phone, $salon->email]));
 @endphp
 <!doctype html>
-<html lang="hu" dir="ltr"><head>
+<html lang="{{ app()->getLocale() }}" dir="ltr"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', $salon->name)</title>
     <style>a{color:#314f42;text-underline-offset:3px}</style>
@@ -21,3 +21,4 @@
     </table>
 </td></tr></table>
 </body></html>
+

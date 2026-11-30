@@ -58,23 +58,23 @@ class WaitlistOfferController extends Controller
         $from = CarbonImmutable::parse($data['preferred_date'], $salon->timezone);
         $until = CarbonImmutable::parse($data['preferred_until'], $salon->timezone);
         if ($from->diffInDays($until) > 30 || $until->gt(now($salon->timezone)->startOfDay()->addDays($salon->horizon_days))) {
-            throw ValidationException::withMessages(['preferred_until' => 'Legfeljebb 31 napos időszakot válassz, a szalon foglalási időszakán belül.']);
+            throw ValidationException::withMessages(['preferred_until' => __('booking.choose_a_period_of_up_to_31_days_within')]);
         }
         $service = Service::where('active', true)->findOrFail($data['service_id']);
         if (! empty($data['staff_id']) && ! $service->staff()->whereKey($data['staff_id'])->where('active', true)->exists()) {
-            throw ValidationException::withMessages(['staff_id' => 'Ez a szakember nem végezheti a kiválasztott szolgáltatást.']);
+            throw ValidationException::withMessages(['staff_id' => __('booking.this_specialist_does_not_provide_the_selected_service')]);
         }
         if (! empty($data['phone']) && ! app(SmsGateway::class)->normalizeNumber($data['phone'])) {
-            throw ValidationException::withMessages(['phone' => 'Érvényes, országkóddal megadható telefonszám szükséges.']);
+            throw ValidationException::withMessages(['phone' => __('booking.enter_a_valid_phone_number_with_a_country_code')]);
         }
         $token = bin2hex(random_bytes(32));
         DB::transaction(function () use ($data, $token, $until): void {
             Salon::whereKey(Salon::current()->id)->increment('lock_version');
-            $guest = Guest::create(['name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null]);
-            WaitlistEntry::create(['guest_id' => $guest->id, 'service_id' => $data['service_id'], 'staff_id' => $data['staff_id'] ?? null, 'preferred_date' => $data['preferred_date'], 'preferred_until' => $data['preferred_until'], 'time_from' => $data['time_from'] ?? null, 'time_until' => $data['time_until'] ?? null, 'status' => 'waiting', 'token_hash' => hash('sha256', $token), 'manage_token' => $token, 'token_expires_at' => $until->addDays(7)->endOfDay()->utc(), 'notification_consent_at' => now()]);
+            $guest = Guest::create(['locale' => app()->getLocale(), 'name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'] ?? null]);
+            WaitlistEntry::create(['locale' => app()->getLocale(), 'guest_id' => $guest->id, 'service_id' => $data['service_id'], 'staff_id' => $data['staff_id'] ?? null, 'preferred_date' => $data['preferred_date'], 'preferred_until' => $data['preferred_until'], 'time_from' => $data['time_from'] ?? null, 'time_until' => $data['time_until'] ?? null, 'status' => 'waiting', 'token_hash' => hash('sha256', $token), 'manage_token' => $token, 'token_expires_at' => $until->addDays(7)->endOfDay()->utc(), 'notification_consent_at' => now()]);
         }, 5);
 
-        return redirect()->route('waitlist.request', $token)->with('success', 'Felvettünk a várólistára. Ez még nem foglalás.');
+        return redirect()->route('waitlist.request', $token)->with('success', __('booking.youve_joined_the_waitlist_an_appointment_has_not_yet'));
     }
 
     public function request(string $token, WaitlistOffers $offers): View
@@ -93,7 +93,7 @@ class WaitlistOfferController extends Controller
             WaitlistOffer::where('waitlist_entry_id', $entry->id)->whereIn('status', ['pending', 'retry', 'sent'])->update(['status' => 'obsolete']);
         }, 5);
 
-        return back()->with('success', 'A várólistás kérést visszavontad. Meglévő foglalásod ettől nem változik.');
+        return back()->with('success', __('booking.youve_withdrawn_your_waitlist_request_your_existing_appointments_are'));
     }
 
     public function show(string $token, WaitlistOffers $offers): View

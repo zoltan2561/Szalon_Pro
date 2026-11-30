@@ -27,7 +27,7 @@ class AuthController extends Controller
     {
         $data = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
         if (! Auth::attempt($data)) {
-            throw ValidationException::withMessages(['email' => 'Az e-mail-cím vagy a jelszó hibás.']);
+            throw ValidationException::withMessages(['email' => __('authui.wrong_login')]);
         }
         if ($request->user()->isDemoViewer() && app(DemoAccess::class)->viewer()?->id !== $request->user()->id) {
             Auth::logout();
