@@ -3,6 +3,8 @@
 @section('content')
 @if($isDemoHub)
     @include('public.home-demo')
+@elseif($salon->demo)
+    @include('public.showroom-guest')
 @else
 @switch($brand['theme'])
     @case('barber')

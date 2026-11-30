@@ -30,7 +30,7 @@ class InstallDemoTenants extends Command
 
                     return;
                 }
-                $tenant = Tenant::create(['name' => config("branding.presets.$style.name"), 'slug' => $style, 'domain' => $domain, 'status' => 'active']);
+                $tenant = Tenant::create(['name' => __('showroom.'.$style.'_name', [], 'hu'), 'slug' => $style, 'domain' => $domain, 'status' => 'active']);
                 $context->run($tenant, function () use ($style, $installer): void {
                     $installer->install($style.'@example.invalid', Str::random(64), $style, false);
                     if ($this->call('salon:demo-user') !== self::SUCCESS || $this->call('salon:demo-data') !== self::SUCCESS) {

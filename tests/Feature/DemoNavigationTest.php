@@ -48,7 +48,7 @@ class DemoNavigationTest extends TestCase
 
         foreach (['/?view=guest', '/foglalas'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
-            $this->assertMatchesRegularExpression('/<details class="public-demo-navigation"><summary aria-controls="demo-navigation"><span>SzalonPRO bemutató · '.preg_quote($label, '/').'<small>/u', $html);
+            $this->assertMatchesRegularExpression('/<details class="showroom-switch"><summary aria-controls="demo-navigation">Demó · '.preg_quote($label, '/').'<\/summary>/u', $html);
             $this->assertStringContainsString('id="demo-navigation"', $html);
             $this->assertStringContainsString('Most ezt nézed: '.$label.' bemutató', $html);
             $this->assertSame(1, substr_count($html, 'data-demo-navigation'));
@@ -62,7 +62,7 @@ class DemoNavigationTest extends TestCase
         $viewer = User::factory()->create(['role' => 'owner', 'email' => 'demo@example.test', 'is_demo_viewer' => true]);
         $this->actingAs($viewer);
 
-        $this->get('/')->assertOk()->assertSee('Admin bemutató (Fodrászat)')->assertDontSee('Most az olvasó demófiókot használod.');
+        $this->get('/')->assertOk()->assertSee('Nézd meg tulajdonosként')->assertDontSee('Most az olvasó demófiókot használod.');
         $this->get('/foglalas')->assertOk()->assertSee('Most az olvasó demófiókot használod.');
     }
 
@@ -149,7 +149,18 @@ class DemoNavigationTest extends TestCase
     public function test_customer_pages_do_not_receive_demo_navigation_or_marketing_pricing(): void
     {
         Salon::factory()->create(['demo' => false]);
-        $this->get('/')->assertOk()->assertDontSee('data-demo-navigation', false)->assertDontSee('SzalonPRO: 4 900 Ft/hó');
+        $this->get('/')->assertOk()->assertDontSee('data-demo-navigation', false)->assertDontSee('showroom.css')->assertDontSee('name="polish"', false)->assertDontSee('SzalonPRO: 4 900 Ft/hó');
+    }
+
+    public function test_polish_selector_exposes_four_native_choices_only_on_the_nails_demo(): void
+    {
+        $salon = $this->prepareDemo('nails');
+        $html = $this->get('/')->assertOk()->assertSee('<legend>Próbáld ki a lakkpalettát</legend>', false)->getContent();
+        $this->assertSame(4, substr_count($html, 'name="polish"'));
+        $this->assertStringContainsString('value="berry" checked', $html);
+
+        $salon->update(['theme' => 'barber']);
+        $this->get('/')->assertOk()->assertDontSee('name="polish"', false);
     }
 
     public function test_new_service_form_starts_collapsed(): void

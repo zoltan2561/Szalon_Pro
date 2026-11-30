@@ -56,6 +56,9 @@ class PopulateDemoData extends Command
 
                 return self::FAILURE;
             }
+            if ($salon->name === config('branding.presets.'.$salon->theme.'.name')) {
+                $salon->update(['name' => __('showroom.'.$salon->theme.'_name', [], 'hu')]);
+            }
             if (! $this->option('refresh') && (Guest::whereNotNull('demo_sample_number')->exists() || Booking::count() >= self::MinimumExistingBookings)) {
                 $this->info('A demó már tartalmaz mintafoglalásokat.');
 

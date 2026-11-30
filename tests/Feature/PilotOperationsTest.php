@@ -70,6 +70,6 @@ class PilotOperationsTest extends TestCase
         $salon->update(['hero_image' => 'branding/own.webp']);
         $this->get(route('home'))->assertOk()->assertSee('storage/branding/own.webp')->assertDontSee('AI-generált')->assertDontSee('hero-without-image');
         $salon->update(['demo' => true, 'hero_image' => null]);
-        $this->get(route('home'))->assertOk()->assertSee('nails-hero.webp')->assertSee('AI-generált');
+        $this->get(route('home'))->assertOk()->assertSee('nails/hero-800.webp')->assertSee('A képek szemléltető jellegűek.');
     }
 }

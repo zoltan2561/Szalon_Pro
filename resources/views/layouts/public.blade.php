@@ -1,23 +1,31 @@
+@php($isShowroomGuestHome = $salon->demo && ! $isDemoHub && request()->routeIs('home'))
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{ $salon->demo ? ($salon->theme === 'barber' ? __('site.barber_bemutato_hajvagas_szakalligazitas_online_idopontfoglalas_es_olvas') : ($salon->theme === 'nails' ? __('site.kormos_bemutato_manikur_gellakk_mukorom_es_online_idopontfoglalas_mintaa') : __('site.szalonpro_online_idopontfoglalo_es_szalonkezelo_fodraszatoknak_barberekn'))) : $salon->tagline }}"><meta name="referrer" content="no-referrer">@if($salon->demo)@include('components.demo-seo')@endif
     <title>@yield('title', $salon->name) · {{ $salon->demo ? 'SzalonPRO' : $salon->name }}</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/branding/favicon.png') }}">
+    @unless($isShowroomGuestHome)
     <link rel="preload" as="style" href="{{ asset('fonts.css') }}">
     @if(request()->routeIs('home') && !$isDemoHub && $brand['custom_hero'])
         <link rel="preload" as="image" href="{{ $brand['hero'] }}" @if($srcset = app(\App\Services\ResponsiveSalonImages::class)->srcset($salon->hero_image)) imagesrcset="{{ $srcset }}" imagesizes="(max-width: 640px) 100vw, {{ $brand['layout'] === 'immersive' ? '100vw' : '55vw' }}" @endif fetchpriority="high">
     @endif
     <link rel="stylesheet" href="{{ asset('salon.css').'?v='.substr(hash_file('sha256', public_path('salon.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('premium.css').'?v='.substr(hash_file('sha256', public_path('premium.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('industry.css').'?v='.substr(hash_file('sha256', public_path('industry.css')), 0, 12) }}">
-    @include('components.language-switcher')
+    @endunless
+    @if($isShowroomGuestHome)
+        @php($showroomHero = asset('assets/showroom/'.$brand['theme'].'/hero'))
+        <link rel="preload" as="image" href="{{ $showroomHero }}-800.webp" imagesrcset="{{ $showroomHero }}-480.webp 480w, {{ $showroomHero }}-800.webp 800w, {{ $showroomHero }}-1600.webp 1600w" imagesizes="(max-width: 700px) 100vw, 60vw" fetchpriority="high">
+    @else
+        @include('components.language-switcher')
+    @endif
 @unless(request()->routeIs('home'))<link rel="stylesheet" href="{{ asset('localized-fields.css').'?v='.substr(hash_file('sha256', public_path('localized-fields.css')), 0, 12) }}">
-<link rel="stylesheet" href="{{ asset('booking-experience.css').'?v='.substr(hash_file('sha256', public_path('booking-experience.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('mobile-experience.css').'?v='.substr(hash_file('sha256', public_path('mobile-experience.css')), 0, 12) }}">@endunless @if($salon->demo)<link rel="stylesheet" href="{{ asset('demo.css').'?v='.substr(hash_file('sha256', public_path('demo.css')), 0, 12) }}">@endif@if($salon->demo)<link rel="stylesheet" href="{{ asset('demo-navigation.css').'?v='.substr(hash_file('sha256', public_path('demo-navigation.css')), 0, 12) }}">@endif</head>
-<body class="public premium {{ $brand['theme'] }} font-{{ $brand['font'] }} layout-{{ $brand['layout'] }} {{ request()->routeIs('home') ? 'public-home' : 'public-inner' }} {{ request()->routeIs('login') ? 'login-page' : '' }}{{ request()->routeIs('booking.*') ? ' booking-page' : '' }}{{ $isDemoHub ? ' demo-hub' : '' }}{{ $brand['dark'] ? ' is-dark' : '' }}"
-      style="--accent:{{ $brand['accent'] }};--on-accent:{{ $brand['on_accent'] }};--paper:{{ $brand['paper'] }};--ink:{{ $brand['ink'] }};--muted:{{ $brand['muted'] }};--soft:{{ $brand['secondary'] }};--secondary:{{ $brand['secondary'] }};--line:{{ $brand['line'] }};--radius:{{ $brand['radius'] }}px">
+<link rel="stylesheet" href="{{ asset('booking-experience.css').'?v='.substr(hash_file('sha256', public_path('booking-experience.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('mobile-experience.css').'?v='.substr(hash_file('sha256', public_path('mobile-experience.css')), 0, 12) }}">@endunless @if($salon->demo && !$isShowroomGuestHome)<link rel="stylesheet" href="{{ asset('demo.css').'?v='.substr(hash_file('sha256', public_path('demo.css')), 0, 12) }}">@endif@if($salon->demo && !$isShowroomGuestHome)<link rel="stylesheet" href="{{ asset('demo-navigation.css').'?v='.substr(hash_file('sha256', public_path('demo-navigation.css')), 0, 12) }}">@endif@if($salon->demo)<link rel="stylesheet" href="{{ asset('showroom.css').'?v='.substr(hash_file('sha256', public_path('showroom.css')), 0, 12) }}">@endif</head>
+<body class="public premium {{ $brand['theme'] }} font-{{ $brand['font'] }} layout-{{ $brand['layout'] }} {{ request()->routeIs('home') ? 'public-home' : 'public-inner' }} {{ request()->routeIs('login') ? 'login-page' : '' }}{{ request()->routeIs('booking.*') ? ' booking-page' : '' }}{{ $isDemoHub ? ' demo-hub' : '' }}{{ $brand['dark'] ? ' is-dark' : '' }}{{ $salon->demo ? ' showroom' : '' }}"
+      @if($isShowroomGuestHome) data-showroom-home @elseif($salon->demo && request()->routeIs('booking.*')) data-showroom-booking @else style="--accent:{{ $brand['accent'] }};--on-accent:{{ $brand['on_accent'] }};--paper:{{ $brand['paper'] }};--ink:{{ $brand['ink'] }};--muted:{{ $brand['muted'] }};--soft:{{ $brand['secondary'] }};--secondary:{{ $brand['secondary'] }};--line:{{ $brand['line'] }};--radius:{{ $brand['radius'] }}px" @endif>
+@if($isShowroomGuestHome) @include('components.language-switcher') @endif
 <a class="skip" href="#main">{{ __('site.ugras_a_tartalomra') }}</a>
 @if($salon->demo && !$isDemoHub && !request()->routeIs('login'))
-    <details class="public-demo-navigation"><summary aria-controls="demo-navigation"><span>{{ __('site.szalonpro_bemutato') }} {{ $demoStyleLabel }}<small>{{ __('site.szakag_valtasa_admin_bemutato') }}</small></span><x-icon name="arrow-right" /></summary></details>
-    @include('components.demo-navigation')
+    @include('components.showroom-bar')
     <div class="demo-guest-shell">
 @endif
 @unless(request()->routeIs('login', 'owner-invite.*', 'password.*'))
@@ -28,7 +36,7 @@
     <div class="header-inner wrap">
         <a class="brand" href="{{ $isDemoHub ? route('home') : $demoGuestHomeUrl }}">
             @include('components.salon-mark')
-            <span>{{ $isDemoHub ? 'SzalonPRO' : $salon->name }}</span>
+            <span>{{ $isDemoHub ? 'SzalonPRO' : ($salon->demo ? __('showroom.'.$brand['theme'].'_name') : $salon->name) }}</span>
         </a>
         <nav class="desktop-nav" aria-label="{{ __('site.fomenu') }}">
             @if($isDemoHub)
@@ -54,7 +62,7 @@
 @unless(request()->routeIs('login', 'owner-invite.*', 'password.*'))
 <footer class="public-footer wrap">
     <div>
-        <a class="brand footer-brand" href="{{ $isDemoHub ? route('home') : $demoGuestHomeUrl }}">@include('components.salon-mark')<span>{{ $isDemoHub ? 'SzalonPRO' : $salon->name }}</span></a>
+        <a class="brand footer-brand" href="{{ $isDemoHub ? route('home') : $demoGuestHomeUrl }}">@include('components.salon-mark')<span>{{ $isDemoHub ? 'SzalonPRO' : ($salon->demo ? __('showroom.'.$brand['theme'].'_name') : $salon->name) }}</span></a>
         @if($isDemoHub)
             <p>{{ __('site.vendegfoglalas_es_napi_szalonkezeles_a_sajat_arculatoddal') }}</p>
         @elseif(app()->getLocale() === $salon->default_locale && filled($brand['content']['footer_tagline']))
@@ -62,7 +70,7 @@
         @endif
     </div>
     <div><a href="{{ route('privacy') }}">{{ $salon->demo ? __('site.demo_adatkezelesi_minta') : $brand['content']['footer_privacy'] }}</a><a href="{{ route('login') }}">{{ $brand['content']['footer_login'] }}</a>@unless($salon->demo)<span class="muted">{{ $brand['content']['footer_credit'] }}</span>@endunless</div>
-@if($salon->demo)@include('components.demo-footer')@endif
+@if($salon->demo)<p>{{ __('showroom.note') }}</p>@include('components.demo-footer')@endif
 </footer>
 @endunless
 @unless(request()->routeIs('booking.*', 'waitlist.*', 'vouchers.*', 'login', 'privacy', 'password.*', 'owner-invite.*'))
@@ -70,8 +78,10 @@
 @endunless
 @if($salon->demo && !$isDemoHub && !request()->routeIs('login'))</div>@endif
 @unless(request()->routeIs('home'))<script src="{{ asset('localized-fields.js').'?v='.substr(hash_file('sha256', public_path('localized-fields.js')), 0, 12) }}" defer></script>@endunless
+@unless($isShowroomGuestHome)
 @include('components.booking-translations')
 <script src="{{ asset('salon.js').'?v='.substr(hash_file('sha256', public_path('salon.js')), 0, 12) }}" defer></script>
+@endunless
 @if(request()->routeIs('booking.form', 'booking.rebook.form', 'booking.manage'))<script src="{{ asset('public-booking-refresh.js').'?v='.substr(hash_file('sha256', public_path('public-booking-refresh.js')), 0, 12) }}" defer></script>@endif
 @if(request()->routeIs('booking.*', 'waitlist.*'))
 <script src="{{ asset('booking-experience.js').'?v='.substr(hash_file('sha256', public_path('booking-experience.js')), 0, 12) }}" defer></script>

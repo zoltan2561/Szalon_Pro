@@ -32,6 +32,20 @@ class DemoOwnerJourneyTest extends TestCase
         $this->get(route('admin.today'))->assertRedirect(route('login'));
     }
 
+    public function test_hub_owner_links_use_the_demo_origin_and_named_login_path(): void
+    {
+        Salon::factory()->create(['demo' => true]);
+        config(['salon.demo_hub' => true, 'salon.demo_urls' => [
+            'salon' => 'https://hair.example.test',
+            'barber' => 'https://barber.example.test:8443/?view=guest',
+            'nails' => 'https://nails.example.test/public?lang=hu#sample',
+        ]]);
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('href="https://barber.example.test:8443/belepes#demo-access"', false)
+            ->assertSee('href="https://nails.example.test/belepes#demo-access"', false);
+    }
+
     public function test_customer_sites_keep_their_brand_even_if_the_hub_setting_is_enabled(): void
     {
         Salon::factory()->create(['demo' => false, 'name' => 'Saját Fodrászatom']);
