@@ -22,7 +22,7 @@ class BrandingTest extends TestCase
     {
         $salon = Salon::factory()->create(['demo' => true, 'name' => 'Minta Szalon', 'theme' => 'salon']);
         $service = Service::factory()->create(['name' => 'Hajvágás']);
-        Staff::factory()->create(['title' => null]);
+        Staff::factory()->create(['title' => 'Fodrász', 'bio' => 'Hosszú hajat formáz.']);
         config()->set('salon.demo_urls', ['salon' => 'https://demo.test/hair', 'barber' => 'https://demo.test/barber', 'nails' => 'https://demo.test/nails']);
 
         $this->get(route('home'))->assertOk()
@@ -76,12 +76,12 @@ class BrandingTest extends TestCase
     {
         $salon = Salon::factory()->create(['demo' => true]);
         $service = Service::factory()->create();
-        Staff::factory()->create();
+        Staff::factory()->create(['title' => 'Stylist', 'bio' => 'Személyre szabott formák.']);
 
         foreach ([
             'salon' => ['service' => 'Női hajvágás', 'heading' => 'A hajad, a te elképzelésed.', 'order' => ['id="rolunk"', 'id="szolgaltatasok"', 'class="team-section', 'class="journey-section']],
-            'barber' => ['service' => 'Szakálligazítás', 'heading' => 'Vágás. Szakáll. Karakter.', 'order' => ['id="szolgaltatasok"', 'class="team-section', 'id="rolunk"', 'class="journey-section']],
-            'nails' => ['service' => 'Műkörömépítés', 'heading' => 'Kezek, amelyekre jó ránézni.', 'order' => ['id="rolunk"', 'id="szolgaltatasok"', 'class="journey-section', 'class="team-section']],
+            'barber' => ['service' => 'Szakálligazítás', 'heading' => 'Vágás. Szakáll. Karakter.', 'order' => ['id="rolunk"', 'id="szolgaltatasok"', 'class="team-section', 'class="journey-section']],
+            'nails' => ['service' => 'Műkörömépítés', 'heading' => 'Kezek, amelyekre jó ránézni.', 'order' => ['id="rolunk"', 'class="atelier-gallery"', 'id="szolgaltatasok"', 'class="team-section', 'class="journey-section']],
         ] as $theme => $profile) {
             $salon->update(['theme' => $theme, 'appearance' => config('branding.presets.'.$theme.'.appearance')]);
             $service->update(['name' => $profile['service']]);
@@ -94,6 +94,23 @@ class BrandingTest extends TestCase
             $this->get(route('booking.form'))->assertOk()
                 ->assertSee(config('branding.presets.'.$theme.'.demo_copy.booking_heading'));
         }
+    }
+
+    public function test_demo_team_shows_booking_links_and_initials_only_for_complete_professional_profiles(): void
+    {
+        Salon::factory()->create(['demo' => true]);
+        $hairdresser = Staff::factory()->create(['name' => 'Hajnal Luca', 'title' => 'Színszakértő', 'bio' => 'Meleg tónusokat fest.']);
+        Staff::factory()->create(['name' => 'Szalon munkatársa', 'title' => 'IT', 'bio' => 'Teszt profil.']);
+        Staff::factory()->create(['name' => 'Hiányos Profil', 'bio' => null]);
+
+        $html = $this->get(route('home'))->assertOk()
+            ->assertSee('Hajnal Luca')->assertSee('Színszakértő')->assertSee('Meleg tónusokat fest.')
+            ->assertSee('>HL</span>', false)->assertSee(route('booking.form', ['staff_id' => $hairdresser->id]))
+            ->assertDontSee('Szalon munkatársa')->assertDontSee('Hiányos Profil')->getContent();
+
+        $start = strpos($html, 'class="atelier-team"');
+        $this->assertNotFalse($start);
+        $this->assertStringNotContainsString('<img', substr($html, $start, strpos($html, '</section>', $start) - $start));
     }
 
     public function test_demo_switcher_is_hidden_on_customer_sites(): void

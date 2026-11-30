@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'location_note' => 'Demonstration location – not a real salon.',
     'demo' => 'Demo',
     'note' => 'Demo with sample data. Images are illustrative.',
     'menu' => 'Price list',

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'location_note' => 'Bemutató helyszín – nem valódi szalon.',
     'demo' => 'Demó',
     'note' => 'Bemutató mintaadatokkal. A képek szemléltető jellegűek.',
     'menu' => 'Árlap',
