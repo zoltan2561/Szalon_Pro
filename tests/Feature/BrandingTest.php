@@ -89,7 +89,7 @@ class BrandingTest extends TestCase
                 ->assertSee('class="public premium '.$theme, false)
                 ->assertSee($profile['service'])
                 ->assertSee($profile['heading'])
-                ->assertSee('assets/showroom/'.$theme.'/gallery-1-800.webp')
+                ->assertSee('assets/showroom-v171/'.$theme.'/gallery-1-800.webp')
                 ->assertSeeInOrder($profile['order'], false);
             $this->get(route('booking.form'))->assertOk()
                 ->assertSee(config('branding.presets.'.$theme.'.demo_copy.booking_heading'));

@@ -127,7 +127,7 @@
 .showroom-footer nav a { width: fit-content; font-size: .9375rem; }
 .showroom-footer-credit { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--shell-action); padding-top: 16px; }
 .showroom-footer-credit small { font-size: .875rem; }
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
     .showroom .showroom-desktop-nav { display: none; }
     .showroom .showroom-mobile-nav { display: block; }
     .showroom .showroom-mobile-nav nav { top: 100%; right: var(--shell-gutter); flex-direction: column; align-items: stretch; gap: 0; }
@@ -147,7 +147,12 @@
         padding-inline: var(--shell-gutter);
         background: var(--shell-deep);
         border-top: 1px solid var(--shell-action);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(100%);
     }
+    [data-showroom-home] .mobile-booking-bar.is-after-hero { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
     .mobile-booking-bar > span { display: none; }
     .showroom .mobile-booking-bar .button { width: 100%; }
 }

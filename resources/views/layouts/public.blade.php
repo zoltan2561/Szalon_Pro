@@ -29,7 +29,7 @@
             <link rel="stylesheet" href="{{ asset($style).'?v='.substr(hash_file('sha256', public_path($style)), 0, 12) }}">
         @endforeach
         @if($isShowroomGuestHome)
-            @php($showroomHero = asset('assets/showroom/'.$brand['theme'].'/hero'))
+            @php($showroomHero = asset('assets/showroom-v171/'.$brand['theme'].'/hero'))
             <link rel="preload" as="image" href="{{ $showroomHero }}-800.webp" imagesrcset="{{ $showroomHero }}-480.webp 480w, {{ $showroomHero }}-800.webp 800w, {{ $showroomHero }}-1600.webp 1600w" imagesizes="(max-width: 700px) 100vw, 60vw" fetchpriority="high">
         @endif
     @else
@@ -116,6 +116,7 @@
 @include('components.booking-translations')
 <script src="{{ asset('salon.js').'?v='.substr(hash_file('sha256', public_path('salon.js')), 0, 12) }}" defer></script>
 @endunless
+@if($isShowroomGuestHome)<script src="{{ asset('showroom-home.js').'?v='.substr(hash_file('sha256', public_path('showroom-home.js')), 0, 12) }}" defer></script>@endif
 @if(request()->routeIs('booking.form', 'booking.rebook.form', 'booking.manage'))<script src="{{ asset('public-booking-refresh.js').'?v='.substr(hash_file('sha256', public_path('public-booking-refresh.js')), 0, 12) }}" defer></script>@endif
 @if(request()->routeIs('booking.*', 'waitlist.*'))
 <script src="{{ asset('booking-experience.js').'?v='.substr(hash_file('sha256', public_path('booking-experience.js')), 0, 12) }}" defer></script>

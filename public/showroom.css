@@ -192,7 +192,7 @@
     aspect-ratio: 4/5;
     right: -6%;
     bottom: -8%;
-    background: url('assets/showroom/salon/gallery-1-480.webp') center/cover;
+    background: url('assets/showroom-v171/salon/gallery-1-480.webp') center/cover;
     border: 7px solid var(--salon-bg, #FBF4F0);
     border-radius: 50%;
     box-shadow: 0 10px 32px rgba(58,34,38,.14);
@@ -324,11 +324,11 @@
     }
     .salon .atelier-gallery::after {
         border-radius: 50%;
-        background-image: url('assets/showroom/salon/service-1-800.webp');
+        background-image: url('assets/showroom-v171/salon/service-1-800.webp');
     }
     .nails .atelier-gallery::after {
         clip-path: polygon(10% 0,90% 0,100% 10%,100% 90%,90% 100%,10% 100%,0 90%,0 10%);
-        background-image: url('assets/showroom/nails/service-1-800.webp');
+        background-image: url('assets/showroom-v171/nails/service-1-800.webp');
     }
     .nails .atelier-team {
         grid-template-columns: repeat(2, minmax(0, 320px));
