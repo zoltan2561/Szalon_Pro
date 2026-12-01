@@ -48,7 +48,7 @@ return [
                 'booking_heading' => 'Találd meg a fodrász időpontod.',
                 'mobile_cta' => 'Itt az új frizurád ideje.',
             ],
-            'appearance' => ['paper' => '#FBF4F0', 'ink' => '#382629', 'muted' => '#735F61', 'surface' => '#F4DDD6', 'line' => '#EAD9D3', 'layout' => 'split', 'radius' => '8', 'eyebrow' => 'FODRÁSZAT · SZEMÉLYES FIGYELEM', 'cta_label' => 'Időpontot foglalok', 'show_team' => true, 'show_gallery' => true],
+            'appearance' => ['paper' => '#FBF4F0', 'ink' => '#382629', 'muted' => '#685559', 'surface' => '#F4DDD6', 'line' => '#EAD9D3', 'layout' => 'split', 'radius' => '8', 'eyebrow' => 'FODRÁSZAT · SZEMÉLYES FIGYELEM', 'cta_label' => 'Időpontot foglalok', 'show_team' => true, 'show_gallery' => true],
         ],
         'nails' => [
             'label' => 'Műköröm',
