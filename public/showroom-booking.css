@@ -186,3 +186,8 @@
 .service-choices button[aria-pressed=true] { border-color:currentColor; }
 
 [data-showroom-booking] :is(.service-choices,[data-service-category],.service-choices button,label)[hidden] { display:none; }
+
+[data-showroom-form] .booking-steps a { min-width:0; flex-wrap:wrap; text-align:center; overflow-wrap:anywhere; }
+[data-showroom-form] .booking-steps a span:last-child { min-width:0; max-width:100%; }
+[data-showroom-form] .booking-day-strip a { display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none; }
+[data-showroom-form] .booking-day-strip [aria-current=date] { background:var(--accent); color:var(--on-accent); }

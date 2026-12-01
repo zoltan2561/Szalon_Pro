@@ -83,7 +83,7 @@
                 <nav class="booking-day-strip" aria-label="{{ __('booking.date') }}">
                     @foreach($bookingWeek as $dayKey => $count)
                         @php($choice = \Carbon\CarbonImmutable::parse($dayKey, $salon->timezone))
-                        <a href="{{ request()->fullUrlWithQuery(['date' => $choice->toDateString()]) }}#booking-slots" @if($date === $choice->toDateString()) aria-current="date" @endif>{{ $choice->locale(app()->getLocale())->isoFormat('dd D') }} <small>{{ $count }} · {{ __('booking.time') }}</small></a>
+                        <a href="{{ request()->fullUrlWithQuery(['date' => $choice->toDateString()]) }}#booking-slots" @if($date === $choice->toDateString()) aria-current="date" @endif><strong>{{ $choice->locale(app()->getLocale())->isoFormat('ddd D') }}</strong><small>{{ __('booking.available_count', ['count' => $count]) }}</small></a>
                     @endforeach
                 </nav>
                 @endif

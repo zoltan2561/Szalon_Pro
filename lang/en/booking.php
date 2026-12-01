@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'available_count' => ':count available',
     '01_choose' => '01 · SERVICE',
     '02_time' => '02 · TIME',
     '03_your_details' => '03 · YOUR DETAILS',

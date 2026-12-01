@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'available_count' => 'Вільно: :count',
     '01_choose' => '01 · ВИБІР ПОСЛУГИ',
     '02_time' => '02 · ЧАС',
     '03_your_details' => '03 · ВАШІ ДАНІ',

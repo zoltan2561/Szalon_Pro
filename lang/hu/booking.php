@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'available_count' => ':count szabad',
     '01_choose' => '01 · VÁLASSZ',
     '02_time' => '02 · IDŐPONT',
     '03_your_details' => '03 · ADATAID',

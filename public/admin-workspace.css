@@ -718,7 +718,19 @@
  .calendar-filter-content > .sheet-close { display:block; margin-inline-start:auto; }
 }
 
-.module-save { position:sticky; bottom:calc(var(--admin-mobile-nav-height, 76px) + 10px); }
+.module-save { display:flex; justify-content:flex-end; padding-block:12px; }
+.catalog-service-row { position:relative; }
+.catalog-service-row .service-switch { position:absolute; inset-inline-end:14px; top:10px; z-index:1; margin:0; }
+.catalog-service-row:has(.service-switch) .catalog-summary { padding-inline-end:76px; }
+.service-switch button[role=switch] { padding:0 6px; width:54px; height:44px; display:grid; align-items:center; background:transparent; color:inherit; border:0; }
+.service-switch button span { display:block; padding:3px; border-radius:20px; background:var(--admin-muted); }
+.service-switch button span::after { content:""; display:block; width:16px; height:16px; border-radius:50%; background:white; }
+.service-switch button[aria-checked=true] span { background:var(--admin-action); }
+.service-switch button[aria-checked=true] span::after { margin-inline-start:auto; }
+.admin .staff-avatar { width:44px; height:44px; padding:0; flex:none; display:inline-grid; place-items:center; justify-self:start; }
+@media(min-width:641px) {
+ .admin .calendar-filter-content > .sheet-close, .admin .calendar-workspace > :is(.staff-strip,.admin-day-strip) { display:none; }
+}
 .admin.premium-admin .sidebar { border-inline-start:3px solid var(--salon-brand,var(--admin-action)); }
 
 .admin :is(.calendar-agenda-item,.calendar-timeline-event)[hidden] { display:none; }
