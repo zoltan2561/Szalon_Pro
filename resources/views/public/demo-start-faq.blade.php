@@ -11,6 +11,9 @@
 @endunless
 <section class="demo-faq wrap" aria-labelledby="demo-faq-title">
     <h2 id="demo-faq-title">{{ __('site.gyakori_kerdesek') }}</h2>
+    @if(app()->getLocale() === 'hu')
+        <p><a href="https://szoftlab.hu/utmutatok/online-idopontfoglalas-szalonnak">Hogyan válassz online időpontfoglalót a szalonodnak?</a></p>
+    @endif
     @foreach(app(\App\Services\DemoJourney::class)->faq() as $question => $answer)
         <details><summary>{{ $question }}</summary><p>{{ $answer }}</p></details>
     @endforeach
