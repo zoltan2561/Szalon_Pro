@@ -75,7 +75,11 @@
             <label><input type="radio" name="preview-mode" value="guest" checked><span>{{ __('showroom.guest') }}</span></label>
             <label><input type="radio" name="preview-mode" value="owner"><span>{{ __('showroom.owner') }}</span></label>
         </fieldset>
-        <div data-owner-preview hidden><strong data-owner-name></strong><img src="{{ asset('assets/showroom-v171/day-calendar.webp') }}" loading="lazy" alt="{{ __('showroom.today') }}"></div><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span><span class="hub-preview-photo" aria-hidden="true"></span></div></div>
+        <section class="hub-owner-agenda" data-owner-preview hidden>
+            <h3 data-owner-name></h3>
+            <p>{{ __('workspace.napi_foglalasok') }} <b>6</b> · {{ __('workspace.visszaigazolt') }} <b>4</b></p>
+            <ol><li><time>10:00</time> Kiss Anna</li><li><time>11:30</time> Tóth Eszter</li></ol>
+        </section><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span><span class="hub-preview-photo" aria-hidden="true"></span></div></div>
     </section>
 
     <section class="hub-worlds hub-section" id="szakagak"><div class="hub-wrap"><p class="eyebrow">{{ __('showroom.demos') }}</p><h2>{{ __('hub.worlds.title') }}</h2>

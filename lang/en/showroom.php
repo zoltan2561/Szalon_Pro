@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'sample_time' => 'Example time',
+    'showroom_address' => 'Showroom address',
     'location_note' => 'Demonstration location – not a real salon.',
     'demo' => 'Demo',
     'note' => 'Demo with sample data. Images are illustrative.',

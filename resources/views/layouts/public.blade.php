@@ -51,14 +51,14 @@
       @elseif($isDemoHub) data-showroom-hub
       @elseif($isShowroomForm) data-showroom-form @if($isShowroomBooking) data-showroom-booking @endif
       @else style="--accent:{{ $brand['accent'] }};--on-accent:{{ $brand['on_accent'] }};--paper:{{ $brand['paper'] }};--ink:{{ $brand['ink'] }};--muted:{{ $brand['muted'] }};--soft:{{ $brand['secondary'] }};--secondary:{{ $brand['secondary'] }};--line:{{ $brand['line'] }};--radius:{{ $brand['radius'] }}px" @endif>
-@if($salon->demo) @include('components.language-switcher') @endif
+@if($salon->demo && !$isShowroomBooking) @include('components.language-switcher') @endif
 <a class="skip" href="#main">{{ __('site.ugras_a_tartalomra') }}</a>
 @if($salon->demo && !$isDemoHub && !request()->routeIs('login'))
     @include('components.showroom-bar')
     <div class="demo-guest-shell">
 @endif
 @unless(request()->routeIs('login', 'owner-invite.*', 'password.*'))
-@if($salon->demo && !$isDemoHub && !request()->routeIs('home'))
+@if($salon->demo && !$isDemoHub && !$isShowroomBooking && !request()->routeIs('home'))
 <div class="demo-flow-bar wrap"><span>{{ __('site.bemutato') }} {{ $brand['label'] }}</span><a href="{{ $demoGuestHomeUrl }}">{{ __('site.vissza_a_bemutatohoz') }} <x-icon name="arrow-right" /></a></div>
 @endif
 @if($isDemoHub)
@@ -108,7 +108,7 @@
 @endif
 @endunless
 @unless($isDemoHub || request()->routeIs('booking.*', 'waitlist.*', 'vouchers.*', 'login', 'privacy', 'password.*', 'owner-invite.*'))
-<div class="mobile-booking-bar"><span>{{ $brand['content']['mobile_cta'] }}</span><a class="button" href="{{ route('booking.form') }}">{{ $brand['cta_label'] }} <x-icon name="arrow-right" /></a></div>
+<div class="mobile-booking-bar"><span>@if($isShowroomGuestHome){{ __('showroom.sample_time') }}<br><b>11:00</b>@else{{ $brand['content']['mobile_cta'] }}@endif</span><a class="button" href="{{ route('booking.form') }}">{{ $brand['cta_label'] }} <x-icon name="arrow-right" /></a></div>
 @endunless
 @if($salon->demo && !$isDemoHub && !request()->routeIs('login'))</div>@endif
 @unless(request()->routeIs('home'))<script src="{{ asset('localized-fields.js').'?v='.substr(hash_file('sha256', public_path('localized-fields.js')), 0, 12) }}" defer></script>@endunless

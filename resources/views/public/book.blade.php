@@ -3,6 +3,7 @@
 @section('content')
 @php($contactMode = $salon->featureEnabled('phone_booking') ? $salon->contact_mode : 'email')
 @php($referralSource = $salon->featureEnabled('sharing') && in_array(request('utm_source', old('referral_source')), \App\Services\BookingLinks::Sources, true) ? request('utm_source', old('referral_source')) : null)
+@php($effect = $salon->demo && $brand['theme'] === 'nails' && in_array(request('effect'), ['chrome', 'aura', 'jelly', 'champagne'], true) ? request('effect') : null)
 <div class="booking-wrap wrap">
     <p class="eyebrow">{{ $brand['content']['booking_eyebrow'] }}</p>
     <h1 class="page-title">{{ $brand['content']['booking_heading'] }}</h1>
@@ -18,6 +19,7 @@
         @endif
         <div class="booking-grid">
             <form id="booking-service" data-availability-filter method="get" action="{{ $rebookToken ? route('booking.rebook.form', $rebookToken) : route('booking.form') }}" class="panel filter-form">
+                @if($effect)<input type="hidden" name="effect" value="{{ $effect }}"><p class="booking-effect">{{ __('showroom.palette') }} · {{ __('showroom.'.$effect) }}</p>@endif
                 <input type="hidden" name="custom_services" value="1">
                 <p class="eyebrow">{{ __('booking.01_choose') }}</p>
                 @if($referralSource)<input type="hidden" name="utm_source" value="{{ $referralSource }}">@endif
@@ -37,7 +39,9 @@
                 @endif
                 <div class="service-choices" hidden>
                     @foreach($services as $item)
-                        <button type="button" data-category="{{ $item->category }}" data-service-choice="{{ $item->id }}" aria-pressed="{{ $service?->id === $item->id ? 'true' : 'false' }}"><strong>{{ $item->name }}</strong><br><small>{{ Str::limit($item->description, 70) }}</small><br>{{ $item->duration_minutes }} {{ __('booking.min') }} · <x-price :amount="$item->price" :kind="$item->price_kind" /></button>
+                        <button type="button" data-category="{{ $item->category }}" data-service-choice="{{ $item->id }}" aria-pressed="{{ $service?->id === $item->id ? 'true' : 'false' }}">
+                            @include('components.showroom-photo', ['theme' => $brand['theme'], 'photo' => 'service-'.($loop->index % 3 + 1), 'sizes' => '80px'])
+                            <strong>{{ $item->name }}</strong><br><small>{{ Str::limit($item->description, 70) }}</small><br>{{ $item->duration_minutes }} {{ __('booking.min') }} · <x-price :amount="$item->price" :kind="$item->price_kind" /></button>
                     @endforeach
                 </div>
                 @endif
@@ -110,7 +114,7 @@
                 <p class="muted" data-availability-explanation>{{ __('booking.the_specialists_name_appears_next_to_the_time_confirm') }}</p>
                 @if($contactMode === 'phone' && $smsReady)<p class="muted">{{ __('booking.if_you_leave_your_email_blank_we_will_text') }}</p>@endif
                 @include('components.repeat-booking')
-                @include('components.booking-review')
+                @include('components.booking-review', ['selectedEffect' => $effect])
                 <div class="booking-finalize-group"><p class="selected-slot-note" aria-live="polite" hidden></p><button class="button full booking-finalize" @disabled(!$slots)><span data-booking-save-label>{{ __('booking.confirm_booking') }}</span> <x-icon name="arrow-right" /></button></div>
                 </div>
             </form>

@@ -8,4 +8,4 @@
 <img src="{{ $photoBase }}-800.webp"
      srcset="{{ $photoBase }}-480.webp 480w, {{ $photoBase }}-800.webp 800w, {{ $photoBase }}-1600.webp 1600w"
      sizes="{{ $sizes }}" width="{{ $photoWidth }}" height="{{ $photoHeight }}" alt="{{ $alt ?? '' }}"
-     @if($priority ?? false) fetchpriority="high" @else loading="lazy" @endif>
+     @if($priority ?? false) fetchpriority="high" @else loading="{{ ($eager ?? false) ? 'eager' : 'lazy' }}" @endif>

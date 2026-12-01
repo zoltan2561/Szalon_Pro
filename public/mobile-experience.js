@@ -1,5 +1,5 @@
 document.querySelectorAll('.booking-salon-details').forEach(details => {
-    if (window.matchMedia('(max-width: 640px)').matches) details.open = false;
+    if (window.matchMedia(details.closest('[data-showroom-booking]') ? '(max-width: 767px)' : '(max-width: 640px)').matches) details.open = false;
 });
 
 document.addEventListener('click', event => {

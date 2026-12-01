@@ -168,3 +168,8 @@
  [data-showroom-booking] .compact-demo-back { display:inline-flex; }
  [data-showroom-booking] :is(.demo-flow-bar,.showroom-bar-inner > .demo-sales-link) { display:none; }
 }
+[data-showroom-booking] .compact-demo-back { display:inline-flex; }
+[data-showroom-booking] .booking-language { position:relative; }
+.booking-language summary { padding:8px; cursor:pointer; }
+.booking-language .salon-language-menu { position:absolute; inset-inline-end:0; top:100%; z-index:12; display:grid; width:max-content; background:var(--shell-deep); color:var(--shell-light); padding:8px; }
+@media(max-width:700px) { [data-showroom-booking] .showroom-bar-inner { gap:6px; flex-wrap:wrap; } }

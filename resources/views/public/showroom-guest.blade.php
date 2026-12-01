@@ -24,7 +24,7 @@
         </div>
         <figure>@include('components.showroom-photo', ['photo' => 'hero', 'sizes' => '(max-width: 700px) 100vw, 60vw', 'alt' => __('showroom.'.$theme.'_photos.0'), 'priority' => true])
             @if($theme === 'salon')<figcaption class="salon-availability"><span aria-hidden="true">✦</span> {{ __('showroom.salon_availability') }}</figcaption>@endif
-            @if($theme === 'nails')<span class="nails-sparkle" aria-hidden="true"></span><span class="nails-sparkle" aria-hidden="true"></span><span class="nails-sparkle" aria-hidden="true"></span>@endif
+            @if($theme === 'nails')<figcaption class="effect-caption" aria-live="polite">{{ __('showroom.palette') }} · <b data-effect-name>{{ __('showroom.chrome') }}</b></figcaption><span class="nails-sparkle" aria-hidden="true"></span><span class="nails-sparkle" aria-hidden="true"></span><span class="nails-sparkle" aria-hidden="true"></span>@endif
         </figure>
     </div>
 </section>
@@ -70,7 +70,7 @@
     <p class="atelier-kicker">{{ $brand['content']['contact_eyebrow'] }}</p><h2>{{ $brand['content']['contact_heading'] }}</h2>
     <div class="atelier-contact">
         <div><h3>{{ __('showroom.'.$theme.'_name') }}</h3>
-            @if($salon->address && $salon->address !== 'Bemutató helyszín – nem valódi szalon')<p>{{ $salon->address }}</p>@endif
+            @if($salon->address && $salon->address !== 'Bemutató helyszín – nem valódi szalon')<p>{{ $salon->address }}</p>@else<p>{{ __('showroom.showroom_address') }} · Budapest, Minta köz 4.</p>@endif
             <a href="{{ route('booking.form') }}">{{ $brand['cta_label'] }}</a>
         </div>
         <table><caption>{{ $brand['content']['opening_heading'] }}</caption>
@@ -81,7 +81,6 @@
                 </tr>
             @endforeach</tbody>
         </table>
-        <small>{{ __('showroom.location_note') }}</small>
     </div>
 </div></section>
 @include('public.home-system')

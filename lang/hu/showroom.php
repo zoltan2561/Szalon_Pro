@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'sample_time' => 'Mintaidőpont',
+    'showroom_address' => 'Bemutató cím',
     'location_note' => 'Bemutató helyszín – nem valódi szalon.',
     'demo' => 'Demó',
     'note' => 'Bemutató mintaadatokkal. A képek szemléltető jellegűek.',

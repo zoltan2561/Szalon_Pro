@@ -8,7 +8,7 @@
                     <nav class="demo-style-nav" aria-label="{{ __('site.szakagi_demo_kivalasztasa') }}">
                     @foreach($demoGuestUrls as $style => $url)
                         <a href="{{ $url }}" @if($brand['theme'] === $style) aria-current="page" @endif>
-                            @include('components.showroom-photo', ['theme' => $style, 'photo' => 'hero', 'sizes' => '96px'])
+                            @include('components.showroom-photo', ['theme' => $style, 'photo' => 'hero', 'sizes' => '96px', 'eager' => true])
                             <span>{{ __('site.'.['salon'=>'fodraszat','barber'=>'barber','nails'=>'kormos'][$style]) }}</span>
                         </a>
                     @endforeach
@@ -22,6 +22,11 @@
             </div>
         </details>
         @if(request()->routeIs('booking.*'))<a class="compact-demo-back" href="{{ $demoGuestHomeUrl }}">{{ __('site.vissza_a_bemutatohoz') }}</a>@endif
+        @if($isShowroomBooking && count($salon->languages()) > 1)
+            <details class="booking-language"><summary>{{ strtoupper(app()->getLocale()) }}</summary>
+                @include('components.language-switcher')
+            </details>
+        @endif
         <a class="demo-sales-link" href="{{ $demoSalesContactUrl }}">{{ __('site.sajat_szalont_szeretnek') }}</a>
     </div>
 </aside>

@@ -335,3 +335,10 @@
         justify-content: center;
     }
 }
+.showroom.nails .atelier-hero figure::after { content:""; position:absolute; inset:0; pointer-events:none; background:var(--nails-opal); opacity:.24; mix-blend-mode:color; }
+.showroom.nails .effect-caption { position:absolute; z-index:2; inset:auto 12px 12px; width:fit-content; padding:8px 12px; color:#fff; background:#282038eb; border-radius:12px; }
+@media(max-width:700px) {
+ .showroom:is(.salon,.barber) .atelier-menu article { position:relative; }
+ .showroom:is(.salon,.barber) .atelier-menu article a { width:fit-content; justify-self:end; }
+ .showroom:is(.salon,.barber) .atelier-menu article a::after { content:""; position:absolute; inset:0; }
+}
