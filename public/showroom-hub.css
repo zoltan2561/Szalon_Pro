@@ -129,3 +129,9 @@
     .hub-owner-phone .hub-shot { width: min(100%,360px); }
     .hub-owner-phone .hub-shot img { aspect-ratio: 1; }
 }
+@media(max-width:767px) {
+    .hub-header .hub-wrap { flex-wrap: wrap; gap: 4px 12px; }
+    .hub-header .hub-wordmark { margin-inline-end: auto; }
+    .hub-mobile-nav nav a { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .stage-copy,.hub-night-grid > *,.showroom-timeline li > div,.hub-pricing > * { min-width: 0; }
+}
