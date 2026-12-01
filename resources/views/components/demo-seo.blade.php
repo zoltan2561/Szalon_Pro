@@ -19,6 +19,12 @@
 <meta name="twitter:card" content="summary_large_image">
 @endif
 @if($demoIndexable)
-<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'SzalonPRO', 'url' => 'https://szalon.pro/'], JSON_UNESCAPED_SLASHES) !!}</script>
-<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'SzalonPRO', 'description' => $demoSeoDescription, 'inLanguage' => app()->getLocale(), 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'url' => 'https://szalon.pro/', 'offers' => ['@type' => 'Offer', 'url' => \App\Services\DemoJourney::ProductUrl, 'price' => 4900, 'priceCurrency' => 'HUF', 'description' => 'ÁFA-mentes ár (alanyi adómentes). Havonta fizetendő, bevezetési díj nélkül.', 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => 4900, 'priceCurrency' => 'HUF', 'billingDuration' => 'P1M', 'unitText' => 'hó']]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@php
+    $websiteSchema = json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'SzalonPRO', 'url' => 'https://szalon.pro/'], JSON_UNESCAPED_SLASHES);
+@endphp
+<script type="application/ld+json">{!! $websiteSchema !!}</script>
+@php
+    $softwareSchema = json_encode(['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => 'SzalonPRO', 'description' => $demoSeoDescription, 'inLanguage' => app()->getLocale(), 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'url' => 'https://szalon.pro/', 'offers' => ['@type' => 'Offer', 'url' => \App\Services\DemoJourney::ProductUrl, 'price' => 4900, 'priceCurrency' => 'HUF', 'description' => 'ÁFA-mentes ár (alanyi adómentes). Havonta fizetendő, bevezetési díj nélkül.', 'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => 4900, 'priceCurrency' => 'HUF', 'billingDuration' => 'P1M', 'unitText' => 'hó']]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+@endphp
+<script type="application/ld+json">{!! $softwareSchema !!}</script>
 @endif

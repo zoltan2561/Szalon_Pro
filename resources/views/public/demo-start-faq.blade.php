@@ -19,4 +19,7 @@
     @endforeach
     <p><a href="{{ app(\App\Services\DemoJourney::class)->contact('faq', 'question') }}">{{ __('site.kerdesem_van') }}</a> · <a href="https://szoftlab.hu/aszf">{{ __('site.reszletes_szerzodesi_feltetelek') }}</a></p>
 </section>
-<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => collect(app(\App\Services\DemoJourney::class)->faq())->map(fn ($answer, $question) => ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]])->values()->all()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+@php
+    $faqSchema = json_encode(['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => collect(app(\App\Services\DemoJourney::class)->faq())->map(fn ($answer, $question) => ['@type' => 'Question', 'name' => $question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $answer]])->values()->all()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+@endphp
+<script type="application/ld+json">{!! $faqSchema !!}</script>
