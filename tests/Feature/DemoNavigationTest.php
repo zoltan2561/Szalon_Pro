@@ -138,7 +138,7 @@ class DemoNavigationTest extends TestCase
             ->assertSee('href="#arak"', false)->assertSee('id="arak"', false)
             ->assertSee('4 900 Ft / hó')
             ->assertSee('Nincs hűségidő, 30 napos felmondással bármikor lemondható.')
-            ->assertSee('A vendéged')->assertSee('Te reggel csak megnézed.')
+            ->assertSee('a következő már időpontot foglal.')->assertSee('Online időpontfoglaló szalonoknak · SzalonPRO')
             ->assertSee('Google Naptár-szinkron')->assertSee('E-mail-értesítések')
             ->assertSee('tipus=order&amp;termek=szalonpro&amp;csomag=monthly', false)
             ->assertDontSee('mailto:munka@szoftlab.hu', false);
