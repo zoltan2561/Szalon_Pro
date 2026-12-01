@@ -272,13 +272,18 @@ class Availability
         return false;
     }
 
-    public function ready(): bool
+    public function ready(bool $requireEveryService = false): bool
     {
-        foreach (Service::where('active', true)->with('staff')->get() as $service) {
+        $services = Service::where('active', true)->with('staff')->get();
+        if ($services->isEmpty()) {
+            return false;
+        }
+        $openingHours = Salon::current()->opening_hours ?? [];
+        $canPerform = static function (Service $service) use ($openingHours): bool {
             foreach ($service->staff->where('active', true) as $staff) {
                 foreach ($staff->weekly_hours as $day => $ranges) {
                     foreach ($ranges as $range) {
-                        foreach (Salon::current()->opening_hours[$day] ?? [] as $opening) {
+                        foreach ($openingHours[$day] ?? [] as $opening) {
                             $start = max(strtotime($range[0]), strtotime($opening[0]));
                             $end = min(strtotime($range[1]), strtotime($opening[1]));
                             if (($end - $start) / 60 >= $service->duration_minutes + $service->buffer_before + $service->buffer_after) {
@@ -288,8 +293,10 @@ class Availability
                     }
                 }
             }
-        }
 
-        return false;
+            return false;
+        };
+
+        return $requireEveryService ? $services->every($canPerform) : $services->contains($canPerform);
     }
 }

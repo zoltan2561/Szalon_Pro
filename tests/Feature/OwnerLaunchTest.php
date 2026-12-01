@@ -34,6 +34,11 @@ class OwnerLaunchTest extends TestCase
         $this->post('/admin/inditas/lepes/staff', ['name' => 'Judit'])->assertSessionHasNoErrors();
         $this->assertSame(4, Staff::sole()->services()->count());
         $this->post('/admin/inditas/lepes/policy', ['terms' => 'My terms', 'privacy' => 'My privacy notice'])->assertSessionHasNoErrors();
+        $this->post('/admin/inditas/lepes/services', ['entry' => 'custom', 'name' => 'Saját kezelés', 'category' => 'Stúdió', 'duration_minutes' => 30, 'price' => 5000])->assertSessionHasNoErrors();
+        $unassigned = Service::where('name', 'Saját kezelés')->sole();
+        $this->post('/admin/inditas/kozzetetel', ['content_rights' => 1])->assertSessionHasErrors('published');
+        $this->assertFalse($salon->fresh()->published);
+        $unassigned->staff()->attach(Staff::sole());
         $this->get('/admin/inditas')->assertSee('5 / 6 kész')->assertDontSee('<button class="button" disabled', false);
         $this->post('/admin/inditas/kozzetetel')->assertSessionHasErrors('content_rights');
         $this->post('/admin/inditas/kozzetetel', ['content_rights' => '1'])->assertRedirectToRoute('admin.launch');

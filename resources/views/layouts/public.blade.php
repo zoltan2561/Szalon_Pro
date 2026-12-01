@@ -38,12 +38,13 @@
             <link rel="preload" as="image" href="{{ $brand['hero'] }}" @if($srcset = app(\App\Services\ResponsiveSalonImages::class)->srcset($salon->hero_image)) imagesrcset="{{ $srcset }}" imagesizes="(max-width: 640px) 100vw, {{ $brand['layout'] === 'immersive' ? '100vw' : '55vw' }}" @endif fetchpriority="high">
         @endif
         <link rel="stylesheet" href="{{ asset('salon.css').'?v='.substr(hash_file('sha256', public_path('salon.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('premium.css').'?v='.substr(hash_file('sha256', public_path('premium.css')), 0, 12) }}"><link rel="stylesheet" href="{{ asset('industry.css').'?v='.substr(hash_file('sha256', public_path('industry.css')), 0, 12) }}">
-        @include('components.language-switcher')
+        <link rel="stylesheet" href="{{ asset('showroom-system.css').'?v='.substr(hash_file('sha256', public_path('showroom-system.css')), 0, 12) }}">
         @unless(request()->routeIs('home'))
             @foreach(['localized-fields.css', 'booking-experience.css', 'mobile-experience.css'] as $style)
                 <link rel="stylesheet" href="{{ asset($style).'?v='.substr(hash_file('sha256', public_path($style)), 0, 12) }}">
             @endforeach
         @endunless
+        <link rel="stylesheet" href="{{ asset('customer-salon.css').'?v='.substr(hash_file('sha256', public_path('customer-salon.css')), 0, 12) }}">
     @endif
 </head>
 <body class="public premium {{ $brand['theme'] }} font-{{ $brand['font'] }} layout-{{ $brand['layout'] }} {{ request()->routeIs('home') ? 'public-home' : 'public-inner' }} {{ request()->routeIs('login') ? 'login-page' : '' }}{{ request()->routeIs('booking.*') ? ' booking-page' : '' }}{{ $isDemoHub ? ' demo-hub' : '' }}{{ $brand['dark'] ? ' is-dark' : '' }}{{ $salon->demo ? ' showroom' : '' }}"
@@ -51,7 +52,7 @@
       @elseif($isDemoHub) data-showroom-hub
       @elseif($isShowroomForm) data-showroom-form @if($isShowroomBooking) data-showroom-booking @endif
       @else style="--accent:{{ $brand['accent'] }};--on-accent:{{ $brand['on_accent'] }};--paper:{{ $brand['paper'] }};--ink:{{ $brand['ink'] }};--muted:{{ $brand['muted'] }};--soft:{{ $brand['secondary'] }};--secondary:{{ $brand['secondary'] }};--line:{{ $brand['line'] }};--radius:{{ $brand['radius'] }}px" @endif>
-@if($salon->demo && !$isShowroomBooking && !$isDemoHub) @include('components.language-switcher') @endif
+@if(!$isShowroomBooking && !$isDemoHub) @include('components.language-switcher') @endif
 <a class="skip" href="#main">{{ __('site.ugras_a_tartalomra') }}</a>
 @if($salon->demo && !$isDemoHub && !request()->routeIs('login'))
     @include('components.showroom-bar')

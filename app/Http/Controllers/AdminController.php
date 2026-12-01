@@ -565,7 +565,7 @@ class AdminController extends Controller
             $salon->gallery = array_slice($gallery, -8);
             $salon->save();
             if ($request->boolean('published')) {
-                if (! $availability->ready()) {
+                if (! $availability->ready(requireEveryService: ! $salon->demo)) {
                     throw ValidationException::withMessages(['published' => __('admin_messages.add_at_least_one_active_service_and_an')]);
                 }
                 $salon->update(['published' => true]);

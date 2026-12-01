@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'open_today' => 'Mai nyitvatartás',
     'available_count' => ':count szabad',
     '01_choose' => '01 · VÁLASSZ',
     '02_time' => '02 · IDŐPONT',

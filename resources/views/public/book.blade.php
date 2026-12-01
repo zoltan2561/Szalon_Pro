@@ -29,7 +29,7 @@
                         @foreach($services as $item)<option value="{{ $item->id }}" @selected($service?->id === $item->id)>{{ $item->name }} · {{ $item->duration_minutes }} {{ __('booking.min') }}</option>@endforeach
                     </select>
                 </label>
-                @if($salon->demo)
+                @if($salon->demo || $salon->published)
                 @if($services->count() > 5)
                 <label data-service-category hidden>{{ __('workspace.kategoria') }}
                     <select><option value="">{{ __('workspace.szolgaltatasok') }}</option>
@@ -40,10 +40,12 @@
                 <div class="service-choices" hidden>
                     @foreach($services as $item)
                         <button type="button" data-category="{{ $item->category }}" data-service-choice="{{ $item->id }}" aria-pressed="{{ $service?->id === $item->id ? 'true' : 'false' }}">
+                            @if($salon->demo)
                             @if($brand['theme'] === 'salon' && !in_array($item->name, ['Női hajvágás', 'Hajfestés'], true))
                                 <span class="service-mark" aria-hidden="true">{{ Str::upper(Str::substr($item->name, 0, 1)) }}</span>
                             @else
                             @include('components.showroom-photo', ['theme' => $brand['theme'], 'photo' => 'service-'.($brand['theme'] === 'salon' ? ($item->name === 'Hajfestés' ? 2 : 1) : $loop->index % 3 + 1), 'sizes' => '80px'])
+                            @endif
                             @endif
                             <span class="service-card-copy"><strong>{{ $item->name }}</strong><small>{{ Str::limit($item->description, 70) }}</small><span>{{ $item->duration_minutes }} {{ __('booking.min') }} · <x-price :amount="$item->price" :kind="$item->price_kind" /></span></span></button>
                     @endforeach
@@ -88,7 +90,7 @@
                 @if($referralSource)<input type="hidden" name="referral_source" value="{{ $referralSource }}">@endif
                 <p class="eyebrow">{{ __('booking.02_time') }}</p>
                 <h2 id="booking-slots">{{ __('booking.when_would_you_like_to_come_in') }}</h2>
-                @if($salon->demo)
+                @if($salon->demo || $salon->published)
                 <nav class="booking-day-strip" aria-label="{{ __('booking.date') }}">
                     @foreach($bookingWeek as $dayKey => $count)
                         @php($choice = \Carbon\CarbonImmutable::parse($dayKey, $salon->timezone))

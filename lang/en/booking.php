@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'open_today' => 'Today’s hours',
     'available_count' => ':count available',
     '01_choose' => '01 · SERVICE',
     '02_time' => '02 · TIME',

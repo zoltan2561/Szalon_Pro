@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'open_today' => 'Сьогодні',
     'available_count' => 'Вільно: :count',
     '01_choose' => '01 · ВИБІР ПОСЛУГИ',
     '02_time' => '02 · ЧАС',

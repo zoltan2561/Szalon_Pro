@@ -8,7 +8,7 @@ return [
             'name' => 'Minta Barber',
             'tagline' => 'Karakter. Minden részletben.',
             'about' => 'Precíz vágás, ápolt szakáll, személyes figyelem. Foglalj egy kis időt magadnak.',
-            'accent' => '#D1A878',
+            'accent' => '#E3B778',
             'font' => 'sans',
             'image' => 'barber',
             'demo_copy' => [
@@ -24,7 +24,7 @@ return [
                 'booking_heading' => 'Válaszd ki a barber időpontod.',
                 'mobile_cta' => 'Vágás vagy szakáll?',
             ],
-            'appearance' => ['paper' => '#191C1B', 'ink' => '#F4ECE2', 'muted' => '#C1BAB0', 'surface' => '#232725', 'line' => '#514C44', 'layout' => 'immersive', 'radius' => '8', 'eyebrow' => 'BARBER · STÍLUS · FIGYELEM', 'cta_label' => 'Időpontot foglalok', 'show_team' => true, 'show_gallery' => true],
+            'appearance' => ['paper' => '#1B1C18', 'ink' => '#F4EBDD', 'muted' => '#B8AE9E', 'surface' => '#1F201C', 'line' => '#514C44', 'layout' => 'immersive', 'radius' => '8', 'eyebrow' => 'BARBER · STÍLUS · FIGYELEM', 'cta_label' => 'Időpontot foglalok', 'show_team' => true, 'show_gallery' => true],
         ],
         'salon' => [
             'label' => 'Fodrászat',
@@ -32,7 +32,7 @@ return [
             'name' => 'Minta Szalon',
             'tagline' => "Jó haj.\nJó közérzet.",
             'about' => 'Egy kis idő, ami csak rólad szól.',
-            'accent' => '#6D2734',
+            'accent' => '#8F4650',
             'font' => 'serif',
             'image' => 'hair',
             'demo_copy' => [
@@ -48,7 +48,7 @@ return [
                 'booking_heading' => 'Találd meg a fodrász időpontod.',
                 'mobile_cta' => 'Itt az új frizurád ideje.',
             ],
-            'appearance' => ['paper' => '#EFE3D4', 'ink' => '#33251F', 'muted' => '#624D41', 'surface' => '#E2CDB7', 'line' => '#CDB49D', 'layout' => 'split', 'radius' => '8', 'eyebrow' => 'FODRÁSZAT · SZEMÉLYES FIGYELEM', 'cta_label' => 'Időpontot foglalok', 'show_team' => true, 'show_gallery' => true],
+            'appearance' => ['paper' => '#FBF4F0', 'ink' => '#382629', 'muted' => '#735F61', 'surface' => '#F4DDD6', 'line' => '#EAD9D3', 'layout' => 'split', 'radius' => '8', 'eyebrow' => 'FODRÁSZAT · SZEMÉLYES FIGYELEM', 'cta_label' => 'Időpontot foglalok', 'show_team' => true, 'show_gallery' => true],
         ],
         'nails' => [
             'label' => 'Műköröm',
@@ -56,7 +56,7 @@ return [
             'name' => 'Minta Nails',
             'tagline' => 'Apró részletek. Nagy öröm.',
             'about' => 'Letisztult formák, kedvenc színek, gondos részletek. Egy időpont, ami rólad szól.',
-            'accent' => '#875468',
+            'accent' => '#5A3E9B',
             'font' => 'serif',
             'image' => 'nails',
             'demo_copy' => [
@@ -72,7 +72,7 @@ return [
                 'booking_heading' => 'Találd meg a körmös időpontod.',
                 'mobile_cta' => 'Szín, forma, énidő.',
             ],
-            'appearance' => ['paper' => '#F1DEE4', 'ink' => '#382D37', 'muted' => '#654A59', 'surface' => '#E6CAD3', 'line' => '#CBA9B5', 'layout' => 'split', 'radius' => '16', 'eyebrow' => 'KÉZÁPOLÁS · SZÍNEK · ÉNIDŐ', 'cta_label' => 'Időpontot foglalok', 'show_team' => true, 'show_gallery' => true],
+            'appearance' => ['paper' => '#F7F4F8', 'ink' => '#201828', 'muted' => '#6B6275', 'surface' => '#EEE8F4', 'line' => '#E3DCEA', 'layout' => 'split', 'radius' => '16', 'eyebrow' => 'KÉZÁPOLÁS · SZÍNEK · ÉNIDŐ', 'cta_label' => 'Időpontot foglalok', 'show_team' => true, 'show_gallery' => true],
         ],
     ],
 ];

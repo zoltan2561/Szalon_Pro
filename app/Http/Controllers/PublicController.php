@@ -37,7 +37,11 @@ class PublicController extends Controller
             return redirect()->away($demoUrls[$requestedStyle]);
         }
 
-        return view('public.home', ['salon' => $salon, 'services' => Service::where('active', true)->with('staff')->orderBy('sort_order')->orderBy('id')->get(), 'staff' => Staff::where('active', true)->orderBy('sort_order')->orderBy('id')->get(), 'ready' => $ready]);
+        $services = Service::where('active', true)->with('staff')
+            ->when(! $salon->demo && ! $salon->hero_image, fn ($query) => $query->withCount(['bookings' => fn ($bookings) => $bookings->whereIn('status', ['confirmed', 'completed'])]))
+            ->orderBy('sort_order')->orderBy('id')->get();
+
+        return view('public.home', ['salon' => $salon, 'services' => $services, 'staff' => Staff::where('active', true)->orderBy('sort_order')->orderBy('id')->get(), 'ready' => $ready]);
     }
 
     public function book(Request $request, Availability $availability, SmsGateway $smsGateway): View
@@ -90,7 +94,7 @@ class PublicController extends Controller
             }
         }
 
-        $bookingWeek = $salon->demo && $service && $ready
+        $bookingWeek = ($salon->published || $salon->demo) && $service && $ready
             ? $availability->bookingWeek($service, CarbonImmutable::today($salon->timezone), $salon->horizon_days + 1, $staffId)
             : [];
 

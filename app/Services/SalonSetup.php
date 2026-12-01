@@ -20,7 +20,7 @@ class SalonSetup
             'business' => $contact === 3 && filled($salon->name) && ! app(SmsGateway::class)->isPlaceholderNumber($salon->phone) ? 'done' : ($contact ? 'partial' : 'empty'),
             'hours' => collect($salon->opening_hours)->filter()->isNotEmpty() ? 'done' : 'empty',
             'services' => Service::where('active', true)->exists() ? 'done' : 'empty',
-            'staff' => app(Availability::class)->ready() ? 'done' : (Staff::where('active', true)->exists() ? 'partial' : 'empty'),
+            'staff' => app(Availability::class)->ready(requireEveryService: true) ? 'done' : (Staff::where('active', true)->exists() ? 'partial' : 'empty'),
             'brand' => $salon->logo || $salon->hero_image || $salon->branding_reviewed_at ? 'done' : 'empty',
             'policy' => $this->usablePrivacy($salon->privacy) && filled($salon->terms) ? 'done' : ($salon->terms || $salon->privacy ? 'partial' : 'empty'),
         ];
