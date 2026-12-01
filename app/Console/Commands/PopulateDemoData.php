@@ -108,6 +108,20 @@ class PopulateDemoData extends Command
                 }
             }
         }
+        $samples = Booking::where('request_key', 'like', 'demo-seed:%')->where('revision', 1)
+            ->whereHas('guest', fn ($query) => $query->whereNotNull('demo_sample_number'));
+        foreach ((clone $samples)->where('service_name', 'Tesz Szolgáltatás')->with('service')->get() as $booking) {
+            if ($booking->service) {
+                $booking->updateQuietly(['service_name' => $booking->service->name]);
+            }
+        }
+        foreach ($samples->where('status', 'confirmed')->where('starts_at', '>', now())->with('staff')->orderBy('id')->get() as $booking) {
+            $overlaps = Booking::where('guest_id', $booking->guest_id)->whereKeyNot($booking->id)->where('status', 'confirmed')
+                ->where('starts_at', '<', $booking->ends_at)->where('ends_at', '>', $booking->starts_at)->exists();
+            if (! $booking->staff?->active || $overlaps) {
+                $booking->updateQuietly(['status' => 'cancelled']);
+            }
+        }
         $this->info('A bemutató vendégoldalának adatai rendben vannak.');
 
         return self::SUCCESS;
@@ -178,7 +192,13 @@ class PopulateDemoData extends Command
                         }
                         $key = 'demo-seed:'.$day->toDateString().':'.$staff->id.':'.$start->timestamp;
                         if ($sequence % 4 !== 0 && ! $existingKeys->has($key) && ! $occupied->contains(fn ($period): bool => $period->starts_at->lt($busyUntil) && $period->ends_at->gt($busyFrom))) {
-                            $this->createBooking($staff, $service, $guests[($sequence * 7) % $guests->count()], $start, $sequence, $now, $key);
+                            $guest = $guests[($sequence * 7) % $guests->count()];
+                            if (Booking::where('guest_id', $guest->id)->where('status', 'confirmed')
+                                ->where('starts_at', '<', $busyUntil->utc())->where('ends_at', '>', $busyFrom->utc())->exists()) {
+                                $cursor = $busyUntil;
+                                continue;
+                            }
+                            $this->createBooking($staff, $service, $guest, $start, $sequence, $now, $key);
                             $occupied->push((object) ['starts_at' => $busyFrom, 'ends_at' => $busyUntil]);
                             $existingKeys->put($key, true);
                             $created++;

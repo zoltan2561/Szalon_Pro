@@ -21,7 +21,7 @@ class SecurityHeaders
             $response->headers->set('X-SzalonPRO-Host', $request->getHost());
         }
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('Referrer-Policy', 'no-referrer');
+        $response->headers->set('Referrer-Policy', $request->routeIs('home') && $request->getHost() === 'szalon.pro' && ! $request->query() ? 'strict-origin-when-cross-origin' : 'no-referrer');
         $response->headers->set('X-Frame-Options', 'DENY');
         $formAction = $request->routeIs('admin.google.index') ? "'self' https://accounts.google.com" : "'self'";
         if ($filament) {
