@@ -6,7 +6,6 @@
     const nameInput = hub.querySelector('[data-name-input]');
     const cards = [...hub.querySelectorAll('[data-world-card]')];
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let interacted = false;
 
     const slug = (value) => value.toLocaleLowerCase('hu-HU')
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -32,7 +31,7 @@
         hub.querySelector('[data-owner-preview]').hidden = !owner;
         hub.querySelector('.hub-browser-page').hidden = owner;
     });
-    const selectWorld = (world, userAction = true) => {
+    const selectWorld = (world) => {
         if (!worlds.includes(world)) return;
         hub.dataset.world = world;
         hub.querySelectorAll('[data-world-picker] input').forEach((input) => { input.checked = input.value === world; });
@@ -42,7 +41,7 @@
             else card.removeAttribute('data-active');
             card.querySelector('[data-card-select]').setAttribute('aria-expanded', String(active));
         });
-        if (userAction && window.matchMedia('(max-width: 767px)').matches) {
+        if (window.matchMedia('(max-width: 767px)').matches) {
             const container = cards[0].parentElement;
             const selected = cards[worlds.indexOf(world)];
             const left = selected.getBoundingClientRect().left - container.getBoundingClientRect().left
@@ -50,7 +49,6 @@
             container.scrollTo({ left, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
         }
         updateName();
-        if (userAction) interacted = true;
     };
 
     hub.querySelectorAll('[data-world-picker] input').forEach((input) => {
@@ -67,9 +65,7 @@
             selectWorld(worlds[next]);
         });
     });
-    nameInput.addEventListener('input', () => { interacted = true; updateName(); });
-    hub.addEventListener('pointerdown', () => { interacted = true; }, { once: true });
-    hub.addEventListener('focusin', () => { interacted = true; }, { once: true });
+    nameInput.addEventListener('input', updateName);
     updateName();
 
     if ('IntersectionObserver' in window && !reducedMotion.matches) {
@@ -83,8 +79,4 @@
         hub.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
         hub.classList.add('js-ready');
     }
-    window.setInterval(() => {
-        if (interacted || reducedMotion.matches || document.hidden || hub.matches(':hover') || hub.contains(document.activeElement)) return;
-        selectWorld(worlds[(worlds.indexOf(hub.dataset.world) + 1) % worlds.length], false);
-    }, 7000);
 })();

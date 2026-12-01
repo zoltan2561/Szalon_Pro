@@ -173,3 +173,21 @@
 .booking-language summary { padding:8px; cursor:pointer; }
 .booking-language .salon-language-menu { position:absolute; inset-inline-end:0; top:100%; z-index:12; display:grid; width:max-content; background:var(--shell-deep); color:var(--shell-light); padding:8px; }
 @media(max-width:700px) { [data-showroom-booking] .showroom-bar-inner { gap:6px; flex-wrap:wrap; } }
+
+@media (max-width: 700px) {
+    .showroom .showroom-mobile-nav nav { max-height: 70svh; overflow-y: auto; }
+    [data-showroom-home] .mobile-booking-bar {
+        height: auto; min-height: 64px; padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    [data-showroom-home] .showroom-footer { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .showroom-mobile-nav[open] nav, .showroom-switch[open] .showroom-switch-panel {
+        animation: showroom-panel-in .22s cubic-bezier(.22,1,.36,1);
+    }
+    [data-showroom-home] .mobile-booking-bar { transition: transform .24s ease-out, opacity .2s ease-out; }
+    @keyframes showroom-panel-in {
+        from { transform: translateY(-6px); opacity: .8; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+}

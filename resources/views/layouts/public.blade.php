@@ -52,7 +52,7 @@
       @elseif($isDemoHub) data-showroom-hub
       @elseif($isShowroomForm) data-showroom-form @if($isShowroomBooking) data-showroom-booking @endif
       @else style="--accent:{{ $brand['accent'] }};--on-accent:{{ $brand['on_accent'] }};--paper:{{ $brand['paper'] }};--ink:{{ $brand['ink'] }};--muted:{{ $brand['muted'] }};--soft:{{ $brand['secondary'] }};--secondary:{{ $brand['secondary'] }};--line:{{ $brand['line'] }};--radius:{{ $brand['radius'] }}px" @endif>
-@if(!$isShowroomBooking && !$isDemoHub) @include('components.language-switcher') @endif
+@unless($salon->demo) @include('components.language-switcher') @endunless
 <a class="skip" href="#main">{{ __('site.ugras_a_tartalomra') }}</a>
 @if($salon->demo && !$isDemoHub && !request()->routeIs('login'))
     @include('components.showroom-bar')

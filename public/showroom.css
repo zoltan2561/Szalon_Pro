@@ -342,3 +342,16 @@
  .showroom:is(.salon,.barber) .atelier-menu article a { width:fit-content; justify-self:end; }
  .showroom:is(.salon,.barber) .atelier-menu article a::after { content:""; position:absolute; inset:0; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .atelier-title h1 { animation: atelier-type-in .42s cubic-bezier(.22,1,.36,1); }
+    .atelier-hero figure > img { animation: atelier-photo-in .68s cubic-bezier(.22,1,.36,1); }
+    @keyframes atelier-type-in {
+        from { transform: translateY(8px); opacity: .8; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes atelier-photo-in {
+        from { transform: scale(1.025); }
+        to { transform: scale(1); }
+    }
+}

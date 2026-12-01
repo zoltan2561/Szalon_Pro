@@ -51,9 +51,6 @@
 .hub-owner-agenda ol { list-style:none; margin:16px 0; padding:0; }
 .hub-owner-agenda li { padding:12px 0; border-top:1px solid currentColor; }
 .hub-owner-agenda time { margin-inline-end:12px; font-variant-numeric:tabular-nums; }
-.hub-language {position:relative}
-.hub-language summary {cursor:pointer;padding:8px}
-.hub-language .salon-language-menu {position:absolute;z-index:5;inset-inline-end:0;display:grid;padding:12px;background:var(--hub-surface)}
 .hub-owner-agenda [data-world-only] {display:none}
 .showroom-hub[data-world=salon] .hub-owner-agenda [data-world-only=salon],
 .showroom-hub[data-world=barber] .hub-owner-agenda [data-world-only=barber],
@@ -150,3 +147,27 @@
 .hub-slot-times time { padding:2px 6px; border:1px solid var(--hub-line); border-radius:4px; font-variant-numeric:tabular-nums; }
 .hub-slot-times time:nth-child(2) { background:var(--world-button); color:var(--world-button-text); }
 .stage-address { top:3%; bottom:auto; }
+
+@media (max-width: 767px) {
+    .hub-header .hub-wrap { min-height: 60px; }
+    .hub-header .hub-mobile-nav summary { padding-inline: 8px; }
+    .showroom-stage { padding-block: 26px 34px; gap: 20px; }
+    .stage-copy h1 { font-size: clamp(2.35rem, 9.3vw, 3.8rem); text-wrap: balance; }
+    .showroom-stage .stage-copy { gap: 10px; }
+    .showroom-stage .stage-picker label span { min-height: 44px; }
+    .stage-copy .stage-actions { gap: 4px 14px; }
+    .stage-actions .hub-text-action { min-height: 44px; }
+    .hub-mobile-nav nav { max-height: 75svh; overflow-y: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .stage-copy h1, .stage-scene .stage-photo, .hub-slot-preview > div, .hub-mobile-nav[open] nav {
+        animation: hub-settle .42s cubic-bezier(.22,1,.36,1) backwards;
+    }
+    .stage-scene .stage-photo:nth-child(2) { animation-delay: 50ms; }
+    .stage-scene .stage-photo:nth-child(3) { animation-delay: 100ms; }
+    .hub-slot-preview > div, .hub-mobile-nav[open] nav { animation-duration: .24s; }
+    @keyframes hub-settle {
+        from { transform: translateY(9px); opacity: .78; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+}

@@ -22,11 +22,6 @@
             </div>
         </details>
         @if(request()->routeIs('booking.*'))<a class="compact-demo-back" href="{{ $demoGuestHomeUrl }}">{{ __('site.vissza_a_bemutatohoz') }}</a>@endif
-        @if($isShowroomBooking && count($salon->languages()) > 1)
-            <details class="booking-language"><summary>{{ strtoupper(app()->getLocale()) }}</summary>
-                @include('components.language-switcher')
-            </details>
-        @endif
         <a class="demo-sales-link" href="{{ $demoSalesContactUrl }}">{{ __('site.sajat_szalont_szeretnek') }}</a>
     </div>
 </aside>
