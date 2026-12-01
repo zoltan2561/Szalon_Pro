@@ -61,7 +61,10 @@ class SalonSetupController extends Controller
             }
             switch ($step) {
                 case 'business':
-                    $data = $request->validate(['name' => 'required|string|max:120', 'address' => 'required|string|max:200', 'email' => 'required|email|max:200', 'phone' => 'required|string|max:40']);
+                    $data = $request->validate(['name' => 'required|string|max:120', 'address' => 'required|string|max:200', 'email' => 'required|email|max:200', 'phone' => 'required|string|max:40', 'tagline' => 'sometimes|nullable|string|max:150', 'about' => 'sometimes|nullable|string|max:5000']);
+                    if (array_key_exists('tagline', $data)) {
+                        $data['tagline'] ??= '';
+                    }
                     if (app(SmsGateway::class)->isPlaceholderNumber($data['phone'])) {
                         throw ValidationException::withMessages(['phone' => __('admin_messages.before_publishing_replace_the_sample_phone_number_with')]);
                     }
@@ -75,6 +78,17 @@ class SalonSetupController extends Controller
                     $salon->update(['opening_hours' => array_fill_keys($data['days'], [[$data['start'], $data['end']]])]);
                     break;
                 case 'services':
+                    if ($request->input('entry') === 'custom') {
+                        $data = $request->validate([
+                            'name' => 'required|string|max:120',
+                            'category' => 'required|string|max:80',
+                            'duration_minutes' => 'required|integer|between:5,720',
+                            'price' => 'required|integer|between:0,10000000',
+                        ]);
+                        Service::firstOrCreate($data, ['active' => true, 'sort_order' => Service::max('sort_order') + 1]);
+                        break;
+                    }
+
                     $theme = $request->validate(['theme' => ['required', Rule::in(['salon', 'barber', 'nails'])]])['theme'];
                     if (! Service::where('active', true)->exists()) {
                         foreach ($setup->template($theme, $salon->currency) as $index => $row) {
@@ -122,6 +136,10 @@ class SalonSetupController extends Controller
             }
         }, 5);
 
+        if ($step === 'services' && $request->input('entry') === 'custom' && $request->boolean('another')) {
+            return redirect()->route('admin.launch.edit', 'services')->with('success', __('launch.saved'));
+        }
+
         return redirect()->route('admin.launch')->with('success', __('launch.saved'));
     }
 
@@ -148,7 +166,14 @@ class SalonSetupController extends Controller
     {
         abort_unless($this->salon()->published, 404);
 
-        return response($links->qr($links->url('qr')), 200, ['Content-Type' => 'image/svg+xml', 'Content-Disposition' => 'attachment; filename="foglalasi-qr.svg"']);
+        $qr = new \DOMDocument;
+        $qr->loadXML($links->qr($links->url('qr')));
+        $code = $qr->documentElement;
+        $code->setAttribute('x', '100');
+        $code->setAttribute('y', '202');
+        $code->setAttribute('viewBox', '0 0 400 400');
+
+        return response()->view('admin.launch-qr', ['qr' => $qr->saveXML($code), 'name' => $this->salon()->name], 200, ['Content-Type' => 'image/svg+xml', 'Content-Disposition' => 'attachment; filename="foglalasi-qr.svg"']);
     }
 
     private function salon(): Salon

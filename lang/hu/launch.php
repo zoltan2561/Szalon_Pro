@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'google_business' => 'Google Cégprofil',
+    'custom_service' => 'Saját szolgáltatás felvétele',
+    'save_next' => 'Mentés és tovább',
+    'save_another' => 'Hozzáadás és újabb',
+    'optional_templates' => 'Választható minták – később átírhatók',
+    'first_staff' => 'Az első szakember felvétele',
     'title' => 'Indulási útmutató',
     'welcome' => 'Üdvözlünk a SzalonPRO-ban, :name!',
     'intro' => 'Hat lépésben beállítod a szalonod foglalási oldalát. Nagyjából 10–15 percre lesz szükséged. Bármikor megállhatsz és innen folytathatod.',

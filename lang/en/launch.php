@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'google_business' => 'Google Business Profile',
+    'custom_service' => 'Add your own service',
+    'save_next' => 'Save and continue',
+    'save_another' => 'Save and add another',
+    'optional_templates' => 'Optional editable service suggestions',
+    'first_staff' => 'Add your first specialist',
     'title' => 'Launch guide',
     'welcome' => 'Welcome to SzalonPRO, :name!',
     'intro' => 'Set up your booking page in six steps. Allow about 10–15 minutes. You can pause and come back at any time.',

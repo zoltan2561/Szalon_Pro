@@ -4,10 +4,12 @@ namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\TenantResource\Pages;
 use App\Http\Controllers\TenantImpersonationController;
+use App\Models\Salon;
 use App\Models\Tenant;
 use App\Services\Money;
 use App\Services\OwnerInvitations;
 use App\Services\SalonRegionalSettings;
+use App\Services\SalonSetup;
 use App\Services\SubdomainLinker;
 use App\Services\TenantContext;
 use App\Services\TenantProvisioner;
@@ -58,6 +60,7 @@ class TenantResource extends Resource
                 ->helperText('Kisbetű, szám és kötőjel. Létrehozás után az aldomain nem módosítható.')
                 ->visibleOn('create'),
             TextInput::make('name')->label('Szalon neve')->required()->maxLength(120),
+            Select::make('theme')->label('Kiinduló arculat')->options(['salon' => 'Fodrászat', 'barber' => 'Barber', 'nails' => 'Műköröm'])->default('salon')->required()->visibleOn('create'),
             TextInput::make('owner_name')->label('Tulajdonos neve')->maxLength(120)->visibleOn('create'),
             TextInput::make('admin_email')->label('Tulajdonos e-mail-címe')->email()->required()->maxLength(200)
                 ->helperText('Ez lesz a tulajdonos belépési címe. A meghívót később másik e-mail-címre is elküldheted.')
@@ -179,6 +182,11 @@ class TenantResource extends Resource
             TextEntry::make('name')->label('Szalon'),
             TextEntry::make('domain')->label('Webcím')->url(fn (Tenant $record): string => $record->url())->openUrlInNewTab(),
             TextEntry::make('owner_email')->label('Tulajdonos')->state(fn (Tenant $record): ?string => OwnerInvitations::ownerQuery($record)->value('email')),
+            TextEntry::make('launch_status')->label('Indulási állapot')->state(fn (Tenant $record): string => app(TenantContext::class)->run($record, function (): string {
+                $salon = Salon::current();
+
+                return $salon->published ? 'Éles' : collect(app(SalonSetup::class)->steps($salon))->filter(fn (string $step): bool => $step === 'done')->count().' / 6 kész';
+            })),
             TextEntry::make('overview')->label('Áttekintés')->state(fn (Tenant $record): string => self::overview($record)),
             TextEntry::make('reachability_status')->label('Elérhetőség')->state(fn (Tenant $record): string => TenantReachability::label($record->reachability_status)),
             TextEntry::make('invitation')->label('Meghívó')->state(fn (Tenant $record): string => OwnerInvitations::label($record)),

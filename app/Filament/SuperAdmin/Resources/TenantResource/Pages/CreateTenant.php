@@ -17,7 +17,7 @@ class CreateTenant extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         return DB::transaction(function () use ($data): Model {
-            $tenant = app(TenantProvisioner::class)->create($data['slug'], $data['name'], $data['admin_email'], $data['owner_name'] ?? null);
+            $tenant = app(TenantProvisioner::class)->create($data['slug'], $data['name'], $data['admin_email'], $data['owner_name'] ?? null, $data['theme'] ?? 'salon');
             TenantResource::saveRegionalSettings($tenant, $data);
 
             return $tenant;

@@ -63,9 +63,9 @@
 </div>
 
 <div class="calendar-day-context" data-calendar-day-context>
-@if($isTodayPage && (! $salon->published && auth()->user()->role === 'owner' || $failed))
-<details class="notice compact-warning"><summary>{{ __('workspace.figyelem') }} {{ (int) (! $salon->published && auth()->user()->role === 'owner') + (int) ($failed > 0) }} {{ __('workspace.problema') }}</summary>
-@if(! $salon->published && auth()->user()->role === 'owner')<p>{{ __('workspace.a_nyilvanos_oldal_meg_nincs_kozzeteve') }} <a href="{{ route('admin.settings') }}">{{ __('workspace.indulo_beallitasok') }}</a></p>@endif
+@if($isTodayPage && ($failed || ($salon->demo && ! $salon->published && auth()->user()->role === 'owner')))
+<details class="notice compact-warning"><summary>{{ __('workspace.figyelem') }} {{ (int) ($salon->demo && ! $salon->published && auth()->user()->role === 'owner') + (int) ($failed > 0) }} {{ __('workspace.problema') }}</summary>
+@if($salon->demo && ! $salon->published && auth()->user()->role === 'owner')<p>{{ __('workspace.a_nyilvanos_oldal_meg_nincs_kozzeteve') }} <a href="{{ route('admin.settings') }}">{{ __('workspace.indulo_beallitasok') }}</a></p>@endif
 @if($failed)<p>{{ $failed }} {{ __('workspace.ertesites_kuldese_figyelmet_igenyel') }} <a href="{{ route('admin.notifications') }}">{{ __('workspace.kuldesi_naplo') }}</a></p>@endif
 </details>
 @elseif(! $isTodayPage)

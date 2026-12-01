@@ -18,6 +18,9 @@
     @else
         <p class="muted">{{ __('workspace.nincs_talalat_az_uj_vendeg_elso_foglalasaval_automatikusan_letrejon_az_a') }}</p>
     @endif
+    @if(!$demoViewer && $guests->total() === 0 && !request()->filled('q') && (auth()->user()->role === 'owner' || auth()->user()->can_manage_bookings))
+        <a class="button secondary" href="{{ route('admin.create') }}">{{ __('workspace.uj_foglalas') }}</a>
+    @endif
     {{ $guests->links() }}
 </section>
 @endsection

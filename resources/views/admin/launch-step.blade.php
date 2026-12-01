@@ -5,15 +5,28 @@
     <p class="eyebrow">{{ __('launch.title') }} · {{ array_search($step, array_keys($steps), true) + 1 }}/6</p>
     <h1>{{ __('launch.'.$step) }}</h1><p>{{ __('launch.'.$step.'_hint') }}</p>
     @if($step === 'services')
+        <form method="post" action="{{ route('admin.launch.save', $step) }}">@csrf
+            <h2>{{ __('launch.custom_service') }}</h2>
+            <input type="hidden" name="entry" value="custom">
+            <label>{{ __('workspace.megnevezes') }}<input required maxlength="120" name="name" value="{{ old('name') }}"></label>
+            <label>{{ __('workspace.kategoria') }}<input required maxlength="80" name="category" value="{{ old('category') }}"></label>
+            <div class="form-grid">
+                <label>{{ __('workspace.idotartam_perc') }}<input required type="number" min="5" max="720" name="duration_minutes" value="{{ old('duration_minutes', 30) }}"></label>
+                <label>{{ __('workspace.ar') }}{{ $salon->currency }})<input required type="number" min="0" max="10000000" name="price" value="{{ old('price') }}"></label>
+            </div>
+            <div class="actions"><button class="button">{{ __('launch.save_next') }}</button><button class="button secondary" name="another" value="1">{{ __('launch.save_another') }}</button></div>
+        </form>
         @unless($steps['services'] === 'done')
+        <details><summary>{{ __('launch.optional_templates') }}</summary>
         @foreach(['salon','barber','nails'] as $theme)
-            <details class="launch-template" @if($theme === $salon->theme) open @endif><summary>{{ __('launch.'.$theme) }}</summary>
+            <details class="launch-template"><summary>{{ __('launch.'.$theme) }}</summary>
             <ul>@foreach($setup->template($theme, $salon->currency) as $row)
                 <li>{{ $row['name'] }} · {{ $row['duration_minutes'] }} {{ __('workspace.perc') }} · {{ \App\Services\Money::format($row['price']) }}</li>
             @endforeach</ul>
             <form method="post" action="{{ route('admin.launch.save', $step) }}">@csrf<input type="hidden" name="theme" value="{{ $theme }}"><button class="button">{{ __('launch.add') }}</button></form>
             </details>
         @endforeach
+        </details>
         @endunless
         <a class="button secondary" href="{{ route('admin.services') }}">{{ __('launch.catalog') }}</a>
     @elseif($step === 'staff' && $steps['staff'] !== 'empty')
@@ -23,6 +36,8 @@
         <form method="post" action="{{ route('admin.launch.save', $step) }}" enctype="multipart/form-data">@csrf
         @switch($step)
         @case('business')
+            <label>{{ __('workspace.fo_uzenet') }}<input name="tagline" maxlength="150" value="{{ old('tagline', $salon->tagline) }}"></label>
+            <label>{{ __('workspace.bemutatkozas') }}<textarea name="about" maxlength="5000">{{ old('about', $salon->about) }}</textarea></label>
             @foreach(['name' => 'szalon_neve','address' => 'cim','phone' => 'telefon','email' => 'e_mail'] as $field => $label)
                 <label>{{ __('workspace.'.$label) }}<input type="{{ ['email' => 'email', 'phone' => 'tel'][$field] ?? 'text' }}" name="{{ $field }}" required value="{{ old($field, $salon->$field) }}"></label>
             @endforeach

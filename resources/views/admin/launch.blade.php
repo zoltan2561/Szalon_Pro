@@ -16,6 +16,11 @@
         <label>{{ __('workspace.foglalasi_link') }}<input id="launch-link" readonly value="{{ route('booking.form') }}"></label>
         <div class="actions"><button class="button" type="button" data-launch-copy data-success="{{ __('launch.copied') }}" data-manual="{{ __('launch.manual') }}">{{ __('launch.copy') }}</button>
         <a class="button secondary" download href="{{ route('admin.launch.qr') }}">{{ __('workspace.qr_letoltese_svg') }}</a></div>
+        <div class="actions">
+            @foreach(['instagram' => 'Instagram', 'facebook' => 'Facebook', 'google' => __('launch.google_business')] as $source => $label)
+                <button type="button" class="button secondary" data-launch-copy data-url="{{ app(\App\Services\BookingLinks::class)->url($source) }}" data-success="{{ __('launch.copied') }}" data-manual="{{ __('launch.manual') }}">{{ $label }}</button>
+            @endforeach
+        </div>
         <p role="status" data-copy-status></p>
         @if($screen === 'finished')<a href="{{ route($salon->featureEnabled('sharing') ? 'admin.sharing.index' : 'admin.launch.share') }}">{{ __('launch.share') }}</a>@endif
     </section>

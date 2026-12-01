@@ -6,6 +6,9 @@
 </details>
 @endforeach
 
+@if($staff->isEmpty() && !$salon->demo)
+    <p class="panel"><a href="{{ route('admin.launch.edit', 'staff') }}">{{ __('launch.first_staff') }}</a></p>
+@else
 <div class="form-grid"><section class="panel"><h2>{{ __('workspace.szabadsag_vagy_napi_elteres') }}</h2><form method="post" action="{{ route('admin.exception') }}" data-work-exception>@csrf<label>{{ __('workspace.szakember') }}<select name="staff_id">@foreach($staff as $person)<option value="{{ $person->id }}">{{ $person->name }}</option>
 @endforeach
 </select></label><label>{{ __('workspace.nap') }}<input name="date" type="date" required></label><label class="check"><input name="closed" type="checkbox" value="1" checked><span>{{ __('workspace.egesz_nap_nem_foglalhato') }}</span></label><div class="form-grid"><label>{{ __('workspace.kezdes_eltero_munkanapnal') }}<input type="time" name="start"></label><label>{{ __('workspace.zaras') }}<input type="time" name="end"></label></div><button class="button secondary">{{ __('workspace.napi_elteres_mentese') }}</button></form>@foreach($exceptions as $exception)<div class="audit-row"><p>{{ $staff->firstWhere('id',$exception->staff_id)?->name }} · {{ $exception->date }} · {{ $exception->hours ? collect($exception->hours)->map(fn($r)=>implode('–',$r))->join(', '):__('workspace.nem_foglalhato') }}</p><form method="post" action="{{ route('admin.exception.delete',$exception) }}">@csrf @method('DELETE')<button class="text-button">{{ __('workspace.heti_munkarend_visszaallitasa') }}</button></form></div>
@@ -15,5 +18,6 @@
 </select></label><label>{{ __('workspace.ettol_dd375') }}{{ $salon->timezone === 'Europe/Budapest' ? __('workspace.magyar_ido_c8b44') : $salon->timezone }})<input type="datetime-local" name="starts_at" required></label><label>{{ __('workspace.eddig') }}<input type="datetime-local" name="ends_at" required></label><label>{{ __('workspace.megnevezes') }}<input name="reason" value="{{ __('labels.szunet') }}" required maxlength="120"></label><button class="button secondary">{{ __('workspace.blokkolas_mentese') }}</button></form>@foreach($blocks as $block)<div class="audit-row"><p>{{ $staff->firstWhere('id',$block->staff_id)?->name }} · {{ $demoViewer ? __('workspace.bemutato_blokkolas') : $block->reason }}<br>{{ $block->starts_at->setTimezone($salon->timezone)->format(__('salon.short_date_time_format')) }} – {{ $block->ends_at->setTimezone($salon->timezone)->format(__('salon.short_date_time_format')) }}</p><form method="post" action="{{ route('admin.block.delete',$block) }}">@csrf @method('DELETE')<button class="text-button">{{ __('workspace.blokkolas_feloldasa') }}</button></form></div>
 @endforeach
 </section></div>
+@endif
 
 @endsection
