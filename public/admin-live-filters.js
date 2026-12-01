@@ -27,7 +27,7 @@ document.querySelectorAll('form[data-auto-filter]').forEach(form => {
                 const selected = new Date(start + minutes * 60000).toISOString().replace('.000Z', '+00:00');
                 const target = new URL(track.dataset.calendarCreate);
                 target.searchParams.set('calendar_start', selected);
-                window.location.assign(target.toString());
+                openCalendarCreate(target);
             });
         });
     };

@@ -85,9 +85,14 @@ class AdminController extends Controller
         $blocks = TimeBlock::with('staff')->whereIn('staff_id', $visibleStaffIds)->where('starts_at', '<', $end->utc())->where('ends_at', '>', $day->utc())->orderBy('starts_at')->get();
         $exceptions = WorkException::with('staff')->whereIn('staff_id', $visibleStaffIds)->where('date', '>=', $day->toDateString())->where('date', '<', $end->toDateString())->orderBy('date')->get();
         $googleBusy = GoogleCalendarBusy::with('connection.staff')->whereHas('connection', fn ($query) => $query->whereIn('staff_id', $visibleStaffIds))->where('starts_at', '<', $end->utc())->where('ends_at', '>', $day->utc())->orderBy('starts_at')->get();
+        $weekStart = $day->startOfWeek(CarbonImmutable::MONDAY);
+        $occupiedDays = $week ? [] : Booking::visibleTo($request->user())->whereIn('staff_id', $visibleStaffIds)
+            ->where('status', '!=', 'cancelled')->where('starts_at', '>=', $weekStart->utc())
+            ->where('starts_at', '<', $weekStart->addWeek()->utc())->get(['starts_at'])
+            ->map(fn (Booking $booking): string => $booking->starts_at->setTimezone($day->timezone)->toDateString())->flip()->all();
         $reviewBookings = $bookings->filter(fn (Booking $booking): bool => $booking->isAutomaticallyCompleted());
 
-        return view('admin.calendar', compact('bookings', 'next', 'activeBookings', 'selectedStaffId', 'staffOptions', 'date', 'week', 'day', 'blocks', 'exceptions', 'googleBusy', 'calendarStaff', 'reviewBookings') + ['failed' => $request->user()->role === 'owner' ? OutboxMessage::whereIn('status', ['failed', 'retry'])->count() + SmsOutboxMessage::whereIn('status', ['failed', 'retry'])->count() : 0]);
+        return view('admin.calendar', compact('occupiedDays', 'bookings', 'next', 'activeBookings', 'selectedStaffId', 'staffOptions', 'date', 'week', 'day', 'blocks', 'exceptions', 'googleBusy', 'calendarStaff', 'reviewBookings') + ['failed' => $request->user()->role === 'owner' ? OutboxMessage::whereIn('status', ['failed', 'retry'])->count() + SmsOutboxMessage::whereIn('status', ['failed', 'retry'])->count() : 0]);
     }
 
     public function create(Request $request, Availability $availability, SmsGateway $smsGateway): View|JsonResponse

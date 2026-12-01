@@ -709,3 +709,18 @@
 }
 @media(max-width:700px) { .admin-settings.has-changes .settings-save { position:sticky; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:3; } }
 .admin-settings[hidden] { display:none; }
+
+.admin-day-strip [data-occupied]::after { content:'•'; display:block; line-height:.5; text-align:center; }
+.admin-day-strip [data-today] { outline:2px solid var(--admin-action); outline-offset:-2px; }
+.sheet-close { display:none; }
+@media(max-width:640px) {
+ .today-calendar-tools[open] > .calendar-filter-content { position:fixed; z-index:100; inset:auto 0 0; max-height:80dvh; overflow:auto; background:var(--admin-surface); border-radius:20px 20px 0 0; padding:16px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow:0 -16px 64px #16271c55; }
+ .calendar-filter-content > .sheet-close { display:block; margin-inline-start:auto; }
+}
+
+.module-save { position:sticky; bottom:calc(var(--admin-mobile-nav-height, 76px) + 10px); }
+.admin.premium-admin .sidebar { border-inline-start:3px solid var(--salon-brand,var(--admin-action)); }
+
+.admin :is(.calendar-agenda-item,.calendar-timeline-event)[hidden] { display:none; }
+
+.admin .catalog-summary-hours { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

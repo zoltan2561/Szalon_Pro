@@ -11,12 +11,12 @@
 <div class="module-grid">
 @foreach($keys as $key)
 @php($module = $modules[$key])
-<label class="check"><input type="checkbox" role="switch" name="features[{{ $key }}]" value="1" @checked($salon->featureEnabled($key)) @disabled($key === 'billing' && $salon->currency !== 'HUF')><span><strong>{{ $module['title'] }}</strong><br>{{ $key === 'billing' && $salon->currency !== 'HUF' ? __('regional.billing') : $module['description'] }}</span></label>
+<label class="check"><input type="checkbox" role="switch" name="features[{{ $key }}]" value="1" @checked($salon->featureEnabled($key)) @disabled($key === 'billing' && $salon->currency !== 'HUF')><span><x-icon name="sparkle" /><strong>{{ $module['title'] }}</strong><br>{{ $key === 'billing' && $salon->currency !== 'HUF' ? __('regional.billing') : $module['description'] }}</span></label>
 @if($key === 'sms' && !$smsConfigured)<p class="notice">{{ __('workspace.az_sms_kuldes_meg_nincs_szolgaltatohoz_kapcsolva_a_kapcsolo_onmagaban_ne') }}</p>@endif
 @endforeach
 </div></section>
 @endforeach
-<button class="button">{{ __('workspace.modulok_mentese') }}</button>
+<button class="button module-save">{{ __('workspace.modulok_mentese') }}</button>
 </form>
 @if($salon->featureEnabled('no_show_protection'))<form method="post" action="{{ route('admin.policy.no-show') }}" class="panel">@csrf<h2>{{ __('workspace.meg_nem_jelenes_szabalya') }}</h2><p>{{ __('workspace.az_egyezo_e_mail_vagy_telefonszam_alapjan_szamolunk_a_vendegkartonokat_n') }}</p><label>{{ __('workspace.korlatozas_ennyi_meg_nem_jelenes_utan_0_nincs_korlatozas') }}<input name="no_show_limit" type="number" min="0" max="100" value="{{ $salon->no_show_limit }}" required></label><label>{{ __('workspace.online_lemondasi_hatarido_ora') }}<input type="number" name="cancel_notice_hours" min="0" max="168" value="{{ $salon->cancel_notice_hours }}" required></label><label>{{ __('workspace.foglalasi_feltetelek') }}<textarea name="terms" required maxlength="5000">{{ $salon->terms }}</textarea></label><button class="button">{{ __('workspace.szabalyok_mentese') }}</button></form>@endif
 @if($salon->featureEnabled('phone_booking'))<form method="post" action="{{ route('admin.policy.contact') }}" class="panel">@csrf<h2>{{ __('workspace.kotelezo_vendegadat') }}</h2><label>{{ __('workspace.elerhetoseg') }}<select name="contact_mode">@foreach(['email'=>'E-mail','phone'=>__('workspace.telefon'),'both'=>__('workspace.mindketto')] as $key=>$label)<option value="{{ $key }}" @selected($salon->contact_mode === $key)>{{ $label }}</option>@endforeach</select></label><p>{{ __('workspace.e_mail_nelkuli_foglalasnal_a_kezelesi_link_sms_kuldesehez_az_sms_modul_e') }}</p><button class="button">{{ __('workspace.elerhetoseg_mentese') }}</button></form>@endif

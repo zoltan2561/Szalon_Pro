@@ -8,7 +8,7 @@
     $launchPending = $launchSteps && !($salon->published && app(\App\Services\SalonSetup::class)->ready($launchSteps));
     $launchCount = count(array_filter($launchSteps, fn ($state) => $state === 'done'));
 @endphp
-<aside class="sidebar">
+<aside class="sidebar" style="--salon-brand:{{ preg_match('/^#[0-9a-f]{6}$/i', (string) $salon->accent) ? $salon->accent : '#264337' }}">
 <a class="brand" href="{{ route('admin.today') }}" aria-label="{{ __('workspace.mai_nap') }} {{ $salon->name }}"><span class="brand-mark"><img src="{{ asset('assets/branding/sp-mark.png') }}" alt="" width="31" height="31"></span><span>{{ __('workspace.szalon') }}<span class="muted">{{ __('workspace.pro') }}</span></span></a>
 <div class="mobile-admin-identity"><strong>@if(request()->routeIs('admin.staff')){{ __('workspace.munkatarsak_78845') }}@else @yield('title', __('labels.mai_nap')) @endif</strong><small>{{ $salon->name }}@if($salon->demo) {{ __('workspace.demo') }}@endif</small></div>
 <div class="mobile-admin-actions">@if($launchPending)<a class="launch-badge" href="{{ route('admin.launch') }}">{{ __('launch.badge', ['count' => $launchCount]) }}</a>@endif@include('components.booking-inbox')<button type="button" class="mobile-admin-account" data-open-more aria-label="{{ __('workspace.menu_es_fiok') }}" aria-controls="admin-more-menu" aria-expanded="false"><svg width="20" height="20" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg></button></div>

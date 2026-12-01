@@ -443,6 +443,13 @@ async function openCalendarCreate(target) {
 }
 if (createSheet) {
     createSheet.addEventListener('close', () => createRequest?.abort());
+    createSheet.addEventListener('change', event => {
+        const filters = event.target.closest('[data-manual-filters]');
+        if (!filters) return;
+        const save = createSheet.querySelector('.booking-submit button[type="submit"]');
+        if (save) save.disabled = true;
+        filters.requestSubmit();
+    });
     document.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0 || new URL(link.href).pathname !== new URL(createSheet.dataset.createUrl).pathname) return;
@@ -457,3 +464,21 @@ if (createSheet) {
         openCalendarCreate(target);
     });
 }
+
+const copyBooking = document.querySelector('[data-copy-booking]');
+if (copyBooking && navigator.clipboard) {
+    copyBooking.hidden = false;
+    copyBooking.addEventListener('click', () => navigator.clipboard.writeText(copyBooking.dataset.copyBooking).catch(() => window.prompt(copyBooking.textContent, copyBooking.dataset.copyBooking)));
+}
+document.addEventListener('click', event => {
+    const close = event.target.closest('.sheet-close');
+    if (close) { close.closest('details').open = false; close.closest('details').querySelector('summary').focus(); }
+});
+
+document.addEventListener('change', event => {
+    if (!event.target.matches('[data-agenda-status]')) return;
+    const status = event.target.value;
+    document.querySelectorAll('.calendar-agenda-item,.calendar-timeline-event').forEach(item => {
+        item.hidden = Boolean(status && !item.classList.contains(status));
+    });
+});

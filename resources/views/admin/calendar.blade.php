@@ -96,6 +96,7 @@
 @endif<a href="{{ route('admin.booking', $next) }}">{{ __('workspace.foglalas_megnyitasa') }}</a>@if(!$demoViewer && $nextPhone)<a href="tel:{{ $nextPhone }}" aria-label="{{ $next->guest->name }} {{ __('workspace.hivasa') }}">{{ __('workspace.vendeg_hivasa') }}</a>@endif</div></div><div class="next-time">{{ $nextLocal->format('H:i') }}<small>{{ $nextLocal->format(__('salon.date_format')) }} · <span class="visit-duration">{{ $next->duration_minutes }} {{ __('workspace.perc') }}</span></small></div></section>
 @elseif($isTodayPage)
     <section class="next-guest" aria-labelledby="next-guest-heading"><div><p class="eyebrow">{{ __('workspace.a_kovetkezo_vendeg') }}</p><h2 id="next-guest-heading">{{ __('workspace.nincs_kovetkezo_foglalas') }}</h2><p>{{ __('workspace.az_uj_idopontok_itt_jelennek_meg') }}</p>
+    <button type="button" class="button secondary" data-copy-booking="{{ route('booking.form') }}" hidden>{{ __('launch.copy') }}</button>
     @if(auth()->user()->role === 'owner' || auth()->user()->can_manage_bookings)
         <a href="{{ route('admin.create', ['date' => $date] + $calendarFilter) }}">{{ __('workspace.uj_foglalas') }}</a>
     @endif</div></section>
@@ -126,9 +127,9 @@
     <nav class="admin-day-strip" aria-label="{{ __('workspace.naptar') }}">
         @for($offset = 0; $offset < 7; $offset++)
             @php
-                $choice = $day->startOfWeek()->addDays($offset);
+                $choice = $day->startOfWeek(\Carbon\CarbonImmutable::MONDAY)->addDays($offset);
             @endphp
-            <a href="{{ route('admin.calendar', ['date'=>$choice->toDateString()] + $calendarFilter) }}" @if($date === $choice->toDateString()) aria-current="date" @endif>{{ $choice->locale(app()->getLocale())->isoFormat('dd D') }}</a>
+            <a href="{{ route('admin.calendar', ['date'=>$choice->toDateString()] + $calendarFilter) }}" @if(isset($occupiedDays[$choice->toDateString()])) data-occupied @endif @if($choice->isToday()) data-today @endif @if($date === $choice->toDateString()) aria-current="date" @endif>{{ $choice->locale(app()->getLocale())->isoFormat('dd D') }}</a>
         @endfor
     </nav>
     @endunless
@@ -139,10 +140,23 @@
     </nav>
     @endif
     <details class="today-calendar-tools" data-mobile-disclosure open><summary><span>{{ __('workspace.nezet_es_szurok') }}</span><small>{{ $selectedStaffId ? $staffOptions->firstWhere('id', $selectedStaffId)?->name : __('labels.minden_szakember') }}</small><x-icon name="arrow-right" /></summary>
+    <div class="calendar-filter-content">
+    <button type="button" class="button secondary sheet-close">{{ __('workspace.bezaras') }}</button>
     @include('admin.calendar-toolbar')
     @include('components.calendar-legend')
+    @unless($week)
+    <label>{{ __('workspace.allapotok') }}
+        <select data-agenda-status>
+            <option value="">{{ __('workspace.allapotok') }}</option>
+            @foreach(['confirmed', 'completed', 'no_show', 'cancelled'] as $status)
+                <option value="{{ $status }}">{{ __ (['confirmed'=>'labels.visszaigazolt','completed'=>'workspace.elvegezve','no_show'=>'labels.nem_jelent_meg','cancelled'=>'labels.lemondva'][$status]) }}</option>
+            @endforeach
+        </select>
+    </label>
+    @endunless
 
     @include('admin.calendar-quick-search')
+    </div>
     </details>
 
     @if($week)
