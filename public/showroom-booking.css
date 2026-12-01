@@ -191,6 +191,7 @@
 [data-showroom-form] .booking-steps a span:last-child { min-width:0; max-width:100%; }
 [data-showroom-form] .booking-day-strip a { display:flex; flex-direction:column; align-items:center; gap:4px; text-decoration:none; }
 [data-showroom-form] .booking-day-strip [aria-current=date] { background:var(--accent); color:var(--on-accent); }
+[data-showroom-form] .booking-day-strip [aria-current=date] :is(strong,small) { color:inherit; opacity:1; }
 [data-showroom-booking] .service-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); overflow:visible; }
 [data-showroom-booking] .service-choices button { width:100%; min-width:0; }
 [data-showroom-booking] .service-choices img { width:64px; height:64px; object-fit:cover; float:inline-start; margin-inline-end:12px; border-radius:8px; }

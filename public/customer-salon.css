@@ -18,10 +18,13 @@ body.public.premium.public-home .hero.hero-without-image :is(.hero-actions,.hero
 .booking-day-strip { display:flex; gap:6px; overflow-x:auto; padding:3px; max-width:100%; }
 .booking-day-strip a { display:grid; flex:none; text-align:center; min-width:52px; padding:8px; gap:3px; border:1px solid var(--line); border-radius:var(--radius); color:inherit; text-decoration:none; }
 .booking-day-strip [aria-current=date] { background:var(--accent); color:var(--on-accent); }
+.public .booking-day-strip [aria-current=date] :is(strong,small) { color:inherit; opacity:1; }
 .public .booking-wrap [hidden], .filter-form:has(.service-choices:not([hidden])) .booking-service-brief { display:none; }
-.public #booking-service > .button { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; height:auto; text-align:center; }
+.public #booking-service > .button { min-width:0; max-width:100%; font-size:.875rem; white-space:normal; overflow-wrap:anywhere; height:auto; text-align:center; }
 @media(max-width:700px) {
  body.public.premium.public-home .hero.hero-without-image .hero-content { grid-template-columns:minmax(0,1fr); }
+ body.public.premium.public-home .hero.hero-without-image .hero-actions { align-items:flex-start; }
+ body.public.premium.public-home .hero.hero-without-image :is(h1,.hero-copy,.hero-note) { margin-inline:0; text-align:start; }
  .public.premium .mobile-booking-bar { background:color-mix(in srgb,var(--paper) 90%,transparent); backdrop-filter:blur(14px); padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
  .public.public-home { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
  .public.public-home section[id] { scroll-margin-block:72px 96px; }

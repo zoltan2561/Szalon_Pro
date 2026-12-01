@@ -1,5 +1,9 @@
 # Változásnapló
 
+## Kiadásra vár
+
+- Valódi szalon foglalási oldalának újbóli közzétételéhez minden aktív szolgáltatáshoz olyan munkatárs szükséges, akinek a munkaideje átfed a szalon nyitvatartásával.
+
 ## 1.4.6 – 2026-11-02
 
 - A közös indulási lépéssor igazítása, egyszeres számozása és irányjelző nyilai a barber, körmös és fodrász vendégdemón is érvényesülnek.
