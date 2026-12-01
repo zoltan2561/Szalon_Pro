@@ -48,7 +48,7 @@ class BookingListTest extends TestCase
         $this->assertSame(3, substr_count($html, 'class="booking-result confirmed"'));
         $this->assertStringContainsString('<details class="panel booking-filter-panel" data-mobile-disclosure open><summary>', $html);
         $this->assertStringContainsString('href="'.route('admin.booking', $first).'"', $html);
-        $this->assertStringContainsString('<small class="booking-result-phone">Nincs telefonszám</small><span class="badge confirmed">Visszaigazolt</span>', $html);
+        $this->assertStringContainsString('<small class="booking-result-phone">Nincs telefonszám</small><span class="badge confirmed" data-visit-state="confirmed">Visszaigazolt</span>', $html);
     }
 
     public function test_staff_only_sees_own_bookings_and_other_booking_detail_is_forbidden(): void

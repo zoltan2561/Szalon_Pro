@@ -22,7 +22,7 @@
                     $timeRange = $localStart->format($transition ? 'H:i P' : 'H:i').'–'.$localEnd->format($transition ? 'H:i P' : 'H:i');
                 @endphp
                 @if($event['type'] === 'booking')
-                    <a class="calendar-week-entry {{ $item->status }}" href="{{ route('admin.booking', $item) }}"><span class="calendar-week-entry-time">{{ $timeRange }}</span><span class="calendar-week-entry-detail"><strong>{{ $item->guest->name }}</strong><span>{{ $item->service_name }}</span><small>{{ $item->staff->name }}</small><span class="calendar-status {{ $item->status }}">{{ $item->visitLabel() }}</span></span></a>
+                    <a class="calendar-week-entry {{ $item->status }}" data-visit-state="{{ $item->visitState() }}" href="{{ route('admin.booking', $item) }}"><span class="calendar-week-entry-time">{{ $timeRange }}</span><span class="calendar-week-entry-detail"><strong>{{ $item->guest->name }}</strong><span>{{ $item->service_name }}</span><small>{{ $item->staff->name }}</small><span class="calendar-status {{ $item->status }}" data-visit-state="{{ $item->visitState() }}">{{ $item->visitLabel() }}</span></span></a>
                 @else
                     <div class="calendar-week-entry"><strong>{{ $timeRange }} · {{ $event['type'] === 'google' ? __('workspace.google_naptar_foglaltsag') : ($demoViewer ? __('workspace.bemutato_blokkolas') : $item->reason) }}</strong><small>{{ $event['type'] === 'google' ? $item->connection->staff->name : $item->staff->name }}</small></div>
                 @endif

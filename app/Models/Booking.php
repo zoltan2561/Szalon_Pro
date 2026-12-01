@@ -66,13 +66,24 @@ class Booking extends Model
         return ['confirmed' => __('booking.confirmed'), 'completed' => __('booking.completed'), 'cancelled' => __('booking.cancelled'), 'no_show' => __('booking.no_show')][$this->status];
     }
 
-    public function visitLabel(): string
+    public function visitState(): string
     {
         if ($this->status === 'confirmed') {
-            return $this->started_at ? __('booking.in_progress') : ($this->arrived_at ? __('booking.arrived') : $this->label());
+            if ($this->started_at) {
+                return 'in_progress';
+            }
+
+            if ($this->arrived_at) {
+                return 'arrived';
+            }
         }
 
-        return $this->label();
+        return $this->status;
+    }
+
+    public function visitLabel(): string
+    {
+        return __('booking.'.$this->visitState());
     }
 
     /** @return array{guest_id: int, service_id: int, staff_id: int, extra_service_ids: list<int>} */
