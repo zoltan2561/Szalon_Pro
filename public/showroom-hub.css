@@ -171,3 +171,46 @@
         to { transform: translateY(0); opacity: 1; }
     }
 }
+
+@media (min-width: 1024px) {
+    .showroom-stage {
+        position: relative;
+        isolation: isolate;
+        min-height: min(810px, 85svh);
+    }
+    .showroom-stage::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 calc(50% - 50vw);
+        background:
+            radial-gradient(ellipse at 86% 27%, #dcd0ea 0, transparent 46%),
+            radial-gradient(ellipse at 14% 94%, #f1cebd 0, transparent 42%),
+            linear-gradient(118deg, #fffaf3 30%, #f2e5d6 70%, #efe7f5);
+    }
+    .stage-scene { padding: 10px; border-radius: 80px 20px 20px; background: #fffaf1b3; box-shadow: 0 24px 60px -24px #56364980; }
+    .hub-night { background: radial-gradient(ellipse at 0% 50%, #ead3cc, transparent 60%), linear-gradient(115deg, #f8ece0, #efeaf5); }
+    .hub-night-heading::after {
+        content: "";
+        display: block;
+        width: min(100%, 390px);
+        height: clamp(130px, 21vh, 220px);
+        margin-top: 28px;
+        border-radius: 4px 60px 4px 4px;
+        background: center 56% / cover var(--studio-photo);
+    }
+    .showroom-hub { --studio-photo: url('assets/showroom-v171/salon/gallery-2-800.webp'); }
+    .showroom-hub[data-world=barber] { --studio-photo: url('assets/showroom-v171/barber/gallery-2-800.webp'); }
+    .showroom-hub[data-world=nails] { --studio-photo: url('assets/showroom-v171/nails/gallery-2-800.webp'); }
+    .showroom-timeline li { border-inline-start: 3px solid #ae817f; box-shadow: 0 12px 30px -22px #56364980; }
+    .hub-owner-phone { background: linear-gradient(155deg, #edcfc3, #fcf4e9 55%, #ded4e6); }
+    .hub-pricing-band {
+        background: radial-gradient(ellipse at 85% 22%, #dcd0e7, transparent 46%), linear-gradient(110deg, #f8ece0, #eee6f1);
+    }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .hub-night-heading.is-visible::after, .showroom-screens > article.is-visible { animation: studio-print-in .55s ease-out; }
+    .showroom-hub .hub-shot { transition: transform .24s ease; }
+    .showroom-hub .hub-shot:is(:hover, :focus-visible) { transform: translateY(-4px); }
+    @keyframes studio-print-in { from { opacity: .65; transform: translateY(10px); } }
+}

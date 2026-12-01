@@ -76,7 +76,7 @@
                 observer.unobserve(entry.target);
             });
         }, { threshold: .08 });
-        hub.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+        hub.querySelectorAll('[data-reveal], .hub-night-heading, .showroom-screens > article').forEach((element) => observer.observe(element));
         hub.classList.add('js-ready');
     }
 })();

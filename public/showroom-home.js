@@ -4,6 +4,18 @@
     const bookingBar = home?.querySelector('.mobile-booking-bar');
     if (!hero || !bookingBar) return;
 
+    if ('IntersectionObserver' in window && window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) {
+        const observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('entered-section');
+                    observer.unobserve(entry.target);
+                }
+            }
+        });
+        home.querySelectorAll('.atelier-section > .atelier-inner').forEach(section => observer.observe(section));
+    }
+
     const updateBookingBar = () => {
         bookingBar.classList.toggle('is-after-hero', hero.getBoundingClientRect().bottom <= 0);
     };

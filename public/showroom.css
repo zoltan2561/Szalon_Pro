@@ -356,3 +356,45 @@
         to { transform: scale(1); }
     }
 }
+
+@media (min-width: 1024px) {
+    .salon .atelier-hero {
+        background: radial-gradient(ellipse at 78% 48%, #e8c1b6, transparent 53%), linear-gradient(120deg, #fff9f3, #f1dcd6);
+    }
+    .barber .atelier-hero {
+        background: radial-gradient(ellipse at 78% 40%, #59432c, transparent 54%), repeating-linear-gradient(120deg, #20211c 0 1px, #1a1b17 1px 14px);
+    }
+    .nails .atelier-hero {
+        background: radial-gradient(ellipse at 86% 28%, #704e73, transparent 46%), radial-gradient(ellipse at 68% 95%, #434766, transparent 42%), #21192b;
+    }
+    .salon { --menu-photo: url('assets/showroom-v171/salon/service-2-800.webp'); }
+    .barber { --menu-photo: url('assets/showroom-v171/barber/service-2-800.webp'); }
+    :is(.salon, .barber) #szolgaltatasok .atelier-inner {
+        display: grid;
+        grid-template-columns: minmax(0, .8fr) minmax(0, 1.65fr);
+        grid-template-rows: auto auto 1fr;
+        column-gap: clamp(32px, 5vw, 80px);
+    }
+    :is(.salon, .barber) #szolgaltatasok .atelier-inner::after {
+        content: "";
+        grid-area: 3 / 1;
+        align-self: start;
+        width: 100%;
+        aspect-ratio: 1.75;
+        background: center / cover var(--menu-photo);
+    }
+    .salon #szolgaltatasok .atelier-inner::after { border-radius: 70px 4px 4px; }
+    :is(.salon, .barber) #szolgaltatasok .atelier-menu { grid-area: 1 / 2 / 4; align-self: center; }
+    :is(.salon, .barber) .atelier-menu article { column-gap: clamp(12px, 1.4vw, 22px); }
+    .nails #szolgaltatasok {
+        background: radial-gradient(ellipse at 6% 40%, #f2e2f0, transparent 58%), linear-gradient(125deg, #fbf8fc, #e9e9f4);
+    }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .atelier-inner.entered-section > :is(h2, .atelier-gallery, .atelier-menu, .atelier-team),
+    .atelier-inner.entered-section::after {
+        animation: atelier-section-in .58s cubic-bezier(.22,1,.36,1) backwards;
+    }
+    .atelier-inner.entered-section > :is(.atelier-gallery, .atelier-menu, .atelier-team) { animation-delay: 80ms; }
+    @keyframes atelier-section-in { from { transform: translateY(16px); opacity: .76; } }
+}
