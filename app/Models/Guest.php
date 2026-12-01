@@ -15,6 +15,12 @@ class Guest extends Model
     use BelongsToTenant;
     use HasFactory;
 
+    public const SampleNames = [
+        'Kovács Anna', 'Nagy Eszter', 'Szabó Petra', 'Tóth Barbara', 'Horváth Dóra', 'Varga Zsófia', 'Kiss Bence', 'Molnár Gergő',
+        'Farkas Lilla', 'Papp Réka', 'Takács Mónika', 'Juhász Noémi', 'Lakatos Márk', 'Simon Kata', 'Rácz Dávid', 'Fehér Orsolya',
+        'Balogh Tamás', 'Gál Vivien', 'Oláh Bálint', 'Pintér Hanna', 'Kelemen Ádám', 'Hegedűs Fanni', 'Szűcs Júlia', 'Mészáros Levente',
+    ];
+
     protected $guarded = ['id'];
 
     protected $hidden = ['notes'];
@@ -40,6 +46,10 @@ class Guest extends Model
     {
         return Attribute::get(function (?string $value): ?string {
             if (auth()->user()?->isDemoViewer()) {
+                if ($this->demo_sample_number > 0) {
+                    return self::SampleNames[($this->demo_sample_number - 1) % count(self::SampleNames)];
+                }
+
                 return __('admin_messages.sample_guest', ['number' => $this->id]);
             }
             if ($this->anonymized_at && $value === 'Törölt vendég #'.$this->id) {

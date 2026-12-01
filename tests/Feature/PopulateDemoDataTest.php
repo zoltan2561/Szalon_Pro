@@ -36,6 +36,7 @@ class PopulateDemoDataTest extends TestCase
     {
         $salon = Salon::factory()->create(['theme' => 'salon', 'demo' => false]);
         $placeholder = Staff::factory()->create(['name' => 'Szalon munkatársa', 'title' => 'IT']);
+        $legacy = Guest::factory()->create(['name' => 'Minta vendég #60']);
         $professional = Staff::factory()->create(['name' => 'Bíró Réka']);
         $service = Service::factory()->create(['name' => 'Személyes konzultáció', 'description' => 'Hibás leírás']);
 
@@ -61,6 +62,8 @@ class PopulateDemoDataTest extends TestCase
         $this->travel(1)->hour();
         $this->artisan('salon:demo-data --repair-showroom')->assertSuccessful();
         $this->assertTrue($professional->fresh()->updated_at->equalTo($lastUpdate));
+        $this->assertSame('Juhász Noémi', $legacy->fresh()->name);
+        $this->assertSame('Fekete Andrea', $placeholder->fresh()->name);
         $this->assertSame($staffCount, Staff::count());
         $this->assertSame($snapshot, $historical->fresh()->getRawOriginal());
         app(TenantContext::class)->run($customer, function (): void {

@@ -40,8 +40,12 @@
                 <div class="service-choices" hidden>
                     @foreach($services as $item)
                         <button type="button" data-category="{{ $item->category }}" data-service-choice="{{ $item->id }}" aria-pressed="{{ $service?->id === $item->id ? 'true' : 'false' }}">
-                            @include('components.showroom-photo', ['theme' => $brand['theme'], 'photo' => 'service-'.($loop->index % 3 + 1), 'sizes' => '80px'])
-                            <strong>{{ $item->name }}</strong><br><small>{{ Str::limit($item->description, 70) }}</small><br>{{ $item->duration_minutes }} {{ __('booking.min') }} · <x-price :amount="$item->price" :kind="$item->price_kind" /></button>
+                            @if($brand['theme'] === 'salon' && !in_array($item->name, ['Női hajvágás', 'Hajfestés'], true))
+                                <span class="service-mark" aria-hidden="true">{{ Str::upper(Str::substr($item->name, 0, 1)) }}</span>
+                            @else
+                            @include('components.showroom-photo', ['theme' => $brand['theme'], 'photo' => 'service-'.($brand['theme'] === 'salon' ? ($item->name === 'Hajfestés' ? 2 : 1) : $loop->index % 3 + 1), 'sizes' => '80px'])
+                            @endif
+                            <span class="service-card-copy"><strong>{{ $item->name }}</strong><small>{{ Str::limit($item->description, 70) }}</small><span>{{ $item->duration_minutes }} {{ __('booking.min') }} · <x-price :amount="$item->price" :kind="$item->price_kind" /></span></span></button>
                     @endforeach
                 </div>
                 @endif
@@ -61,6 +65,7 @@
                 <details class="booking-salon-details" open><summary>{{ __('booking.salon_and_booking_terms') }}</summary><div class="booking-salon-copy">
                 <span class="eyebrow">{{ __('booking.your_booking') }}</span>
                 <h2>{{ $service?->name }}</h2>
+                @if($effect)<p>{{ __('showroom.palette') }} · {{ __('showroom.'.$effect) }}</p>@endif
                 @if($service?->description && ! ($salon->demo && Str::startsWith($service->description, 'Bemutató szolgáltatás')))<p>{{ $service->description }}</p>@endif
                 <div class="summary-price">@include('components.price', ['amount'=>$service?->price ?? 0, 'kind'=>$service?->price_kind])</div>
                 <p>{{ $service?->duration_minutes }} {{ __('booking.min') }} @if($service?->price_kind === 'indicative') {{ __('booking.estimated_price') }} @endif</p>
@@ -87,7 +92,7 @@
                 <nav class="booking-day-strip" aria-label="{{ __('booking.date') }}">
                     @foreach($bookingWeek as $dayKey => $count)
                         @php($choice = \Carbon\CarbonImmutable::parse($dayKey, $salon->timezone))
-                        <a href="{{ request()->fullUrlWithQuery(['date' => $choice->toDateString()]) }}#booking-slots" @if($date === $choice->toDateString()) aria-current="date" @endif><strong>{{ $choice->locale(app()->getLocale())->isoFormat('ddd D') }}</strong><small>{{ __('booking.available_count', ['count' => $count]) }}</small></a>
+                        <a href="{{ request()->fullUrlWithQuery(['date' => $choice->toDateString()]) }}#booking-slots" @if($date === $choice->toDateString()) aria-current="date" @endif><strong>{{ app()->getLocale() === 'hu' ? __('salon.weekdays_short')[$choice->isoWeekday()].' '.$choice->day : $choice->locale(app()->getLocale())->isoFormat('ddd D') }}</strong><small>{{ __('booking.available_count', ['count' => $count]) }}</small></a>
                     @endforeach
                 </nav>
                 @endif

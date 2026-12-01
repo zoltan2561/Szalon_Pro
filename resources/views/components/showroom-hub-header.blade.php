@@ -7,6 +7,9 @@
             <a href="#arak">{{ __('site.arak_39790') }}</a>
             <a class="button" href="{{ app(\App\Services\DemoJourney::class)->contact('header') }}">{{ __('site.sajat_szalont_szeretnek') }} <x-icon name="arrow-right" /></a>
         </nav>
+        <details class="hub-language"><summary>{{ strtoupper(app()->getLocale()) }}</summary>
+            @include('components.language-switcher')
+        </details>
         <details class="hub-mobile-nav">
             <summary>{{ __('site.menu') }} <x-icon name="list" /></summary>
             <nav aria-label="{{ __('site.mobil_fomenu') }}">

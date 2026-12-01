@@ -27,12 +27,6 @@ class PopulateDemoData extends Command
 
     private const GuestEmailDomain = '@example.test';
 
-    private const Names = [
-        'Kovács Anna', 'Nagy Eszter', 'Szabó Petra', 'Tóth Barbara', 'Horváth Dóra', 'Varga Zsófia', 'Kiss Bence', 'Molnár Gergő',
-        'Farkas Lilla', 'Papp Réka', 'Takács Mónika', 'Juhász Noémi', 'Lakatos Márk', 'Simon Kata', 'Rácz Dávid', 'Fehér Orsolya',
-        'Balogh Tamás', 'Gál Vivien', 'Oláh Bálint', 'Pintér Hanna', 'Kelemen Ádám', 'Hegedűs Fanni', 'Szűcs Júlia', 'Mészáros Levente',
-    ];
-
     private const PastDays = 21;
 
     private const FutureDays = 14;
@@ -95,12 +89,18 @@ class PopulateDemoData extends Command
                 }
             }
         }
-        Staff::where('active', true)->where('name', 'Szalon munkatársa')->where('title', 'IT')->update(['active' => false]);
-        if ($salon->theme === 'salon') {
-            if ((int) $salon->tenant_id === 1) {
-                Service::where('name', 'Tesz Szolgáltatás')->update(['name' => 'Frizuraigazítás']);
-                Staff::where('name', 'Teszt Zoli')->update(['name' => 'Varga Zoltán']);
+        Staff::where('name', 'Szalon munkatársa')->where('title', 'IT')->update(['name' => 'Fekete Andrea', 'title' => 'Szakember', 'active' => false]);
+        Staff::where('name', 'Adrienn')->whereIn('title', ['Manikür', 'Manikűr'])->update(['name' => 'Kertész Adrienn', 'title' => 'Manikűrös', 'active' => false]);
+        Staff::where('name', 'Teszt Zoli')->update(['name' => 'Varga Zoltán']);
+        Service::where('name', 'Tesz Szolgáltatás')->update(['name' => $salon->theme === 'nails' ? 'Kézápolás' : 'Frizuraigazítás']);
+        Guest::where('name', 'like', 'Minta vendég #%')->chunkById(100, function (Collection $guests): void {
+            foreach ($guests as $guest) {
+                if (preg_match('/^Minta vendég #([1-9][0-9]*)$/u', $guest->name, $match)) {
+                    $guest->update(['name' => Guest::SampleNames[((int) $match[1] - 1) % count(Guest::SampleNames)]]);
+                }
             }
+        });
+        if ($salon->theme === 'salon') {
             foreach (Service::where('name', 'Személyes konzultáció')->get() as $service) {
                 $service->description = config('showroom.consultation');
                 if ($service->isDirty()) {
@@ -132,7 +132,7 @@ class PopulateDemoData extends Command
     /** @param  Collection<int, Service>  $services */
     private function populate(Salon $salon, Collection $services, CarbonImmutable $now): int
     {
-        $guests = collect(self::Names)->map(fn (string $name, int $index): Guest => Guest::firstOrCreate(['demo_sample_number' => $index + 1], [
+        $guests = collect(Guest::SampleNames)->map(fn (string $name, int $index): Guest => Guest::firstOrCreate(['demo_sample_number' => $index + 1], [
             'name' => $name,
             'email' => self::GuestEmailPrefix.($index + 1).self::GuestEmailDomain,
             'phone' => '+3620000'.str_pad((string) (100 + $index), 4, '0', STR_PAD_LEFT),

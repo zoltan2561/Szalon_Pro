@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'agenda_service' => ['salon' => 'Стрижка', 'barber' => 'Догляд за бородою', 'nails' => 'Гель-лак'],
     'sample_time' => 'Приклад часу',
     'showroom_address' => 'Демонстраційна адреса',
     'location_note' => 'Демонстраційна адреса — це не справжній салон.',

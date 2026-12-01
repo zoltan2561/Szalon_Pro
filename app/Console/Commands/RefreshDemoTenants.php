@@ -9,7 +9,7 @@ use RuntimeException;
 
 class RefreshDemoTenants extends Command
 {
-    protected $signature = 'salon:refresh-demos';
+    protected $signature = 'salon:refresh-demos {--repair-showroom}';
 
     protected $description = 'Az aktív bemutatók mintafoglalásainak frissítése';
 
@@ -17,7 +17,7 @@ class RefreshDemoTenants extends Command
     {
         $failures = $context->eachSafely($this->getName(), function (): void {
             if (Salon::where('demo', true)->where('published', true)->exists()
-                && $this->call('salon:demo-data', ['--refresh' => true]) !== self::SUCCESS) {
+                && $this->call('salon:demo-data', ['--refresh' => true, '--repair-showroom' => $this->option('repair-showroom')]) !== self::SUCCESS) {
                 throw new RuntimeException('A demó mintanaptárának frissítése sikertelen.');
             }
         });

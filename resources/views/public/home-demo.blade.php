@@ -42,7 +42,7 @@
             <div class="stage-phone stage-phone-owner" role="img" aria-label="{{ __('showroom.today') }}"></div>
             <div class="stage-phone stage-phone-guest" role="img" aria-label="{{ __('site.foglalas') }}">
                 @foreach($profiles as $style => $label)
-                    <span data-world-only="{{ $style }}" @if($style === 'salon') style="background-image:url('{{ asset('assets/showroom-v171/guest-salon.webp') }}')" @else data-bg-src="{{ asset('assets/showroom-v171/guest-'.$style.'.webp') }}" @endif></span>
+                    <span data-world-only="{{ $style }}" @if($style === 'salon') style="background-image:url('{{ asset('assets/showroom-v180/guest-salon.webp') }}')" @else data-bg-src="{{ asset('assets/showroom-v180/guest-'.$style.'.webp') }}" @endif></span>
                 @endforeach
             </div>
             <span class="stage-notice">22:48 · {{ __('hub.timeline.booking') }}</span>
@@ -56,7 +56,7 @@
         <div class="hub-night-heading"><p class="eyebrow">{{ __('site.napi_munka') }}</p><h2>{{ __('hub.timeline.title') }}</h2><p>{{ __('hub.timeline.lead') }}</p></div>
         <ol class="showroom-timeline" role="list">
             @foreach(['booking' => '22:48', 'manage' => '01:12', 'confirm' => '01:13', 'morning' => '08:00'] as $step => $time)
-                <li data-reveal><time>{{ $time }}</time><div><h3>{{ __('hub.timeline.'.$step) }}</h3><p>{{ __('hub.timeline.'.$step.'_detail') }}</p>@if($step === 'morning')<img src="{{ asset('assets/showroom-v171/day-calendar.webp') }}" width="390" height="390" loading="lazy" alt="{{ __('showroom.today') }}">@endif</div></li>
+                <li data-reveal><time>{{ $time }}</time><div><h3>{{ __('hub.timeline.'.$step) }}</h3><p>{{ __('hub.timeline.'.$step.'_detail') }}</p>@if($step === 'morning')<img src="{{ asset('assets/showroom-v180/day-calendar.webp') }}" width="390" height="390" loading="lazy" alt="{{ __('showroom.today') }}">@endif</div></li>
             @endforeach
         </ol>
         <small class="hub-sample">{{ __('hub.sample') }}</small>
@@ -78,7 +78,9 @@
         <section class="hub-owner-agenda" data-owner-preview hidden>
             <h3 data-owner-name></h3>
             <p>{{ __('workspace.napi_foglalasok') }} <b>6</b> · {{ __('workspace.visszaigazolt') }} <b>4</b></p>
-            <ol><li><time>10:00</time> Kiss Anna</li><li><time>11:30</time> Tóth Eszter</li></ol>
+            @foreach(['salon' => ['Kiss Anna', 'Tóth Eszter'], 'barber' => ['Kiss Bence', 'Molnár Gergő'], 'nails' => ['Papp Réka', 'Farkas Lilla']] as $style => $names)
+                <ol data-world-only="{{ $style }}"><li><time>10:00</time> {{ $names[0] }}</li><li><time>11:30</time> {{ $names[1] }}</li><li>{{ __('showroom.agenda_service.'.$style) }}</li></ol>
+            @endforeach
         </section><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span><span class="hub-preview-photo" aria-hidden="true"></span></div></div>
     </section>
 
@@ -96,7 +98,7 @@
     <section class="hub-market hub-section"><div class="hub-wrap hub-market-grid"><div><p class="eyebrow">{{ __('hub.market.eyebrow') }}</p><h2>{{ __('hub.market.title') }}</h2><p>{{ __('hub.market.lead') }}</p></div><div class="hub-market-stack" aria-hidden="true"><span></span><span></span><span></span><strong><b data-preview-monogram>S</b><span><span data-preview-slug>szalonod</span>.szalon.pro</span></strong><span></span><span></span></div></div></section>
 
     <section class="hub-wrap hub-section hub-owner" id="tulajdonos"><p class="eyebrow">{{ __('showroom.owner') }}</p><h2>{{ __('hub.owner.title') }}</h2><div class="showroom-screens">
-        <div class="hub-owner-phone"><img src="{{ asset('assets/showroom-v171/owner-today.webp') }}" width="390" height="486" loading="lazy" alt="{{ __('showroom.today') }}"></div>
+        <div class="hub-owner-phone"><img src="{{ asset('assets/showroom-v180/owner-today.webp') }}" width="390" height="486" loading="lazy" alt="{{ __('showroom.today') }}"></div>
         <article class="hub-owner-mail"><span aria-hidden="true">✉</span><h3>{{ __('hub.owner.mail') }}</h3><p>{{ __('hub.day.inbox') }}</p><span class="hub-phone-snapshot" role="img" aria-label="{{ __('showroom.detail') }}"></span></article>
         <article class="hub-owner-manage"><span aria-hidden="true">↗</span><h3>{{ __('hub.owner.manage') }}</h3><p>{{ __('hub.day.manage') }}</p></article>
         <article class="hub-owner-theme"><h3>{{ __('hub.owner.theme') }}</h3><p>{{ __('hub.owner.theme_detail') }}</p><div class="hub-swatches" data-world-picker>@foreach($profiles as $style => $label)<label class="profile-{{ $style }}"><input type="radio" name="tile-world" value="{{ $style }}" @checked($style === 'salon')><span>{{ $label }}</span></label>@endforeach</div><span class="hub-phone-snapshot" role="img" aria-label="{{ __('showroom.appearance') }}"></span></article>

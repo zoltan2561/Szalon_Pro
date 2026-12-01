@@ -35,6 +35,10 @@
     const selectWorld = (world, userAction = true) => {
         if (!worlds.includes(world)) return;
         hub.dataset.world = world;
+        hub.querySelectorAll(`[data-world-only="${world}"]`).forEach(element => {
+            if (element.dataset.src) element.src = element.dataset.src;
+            if (element.dataset.bgSrc) element.style.backgroundImage = `url("${element.dataset.bgSrc}")`;
+        });
         hub.querySelectorAll('[data-world-picker] input').forEach((input) => { input.checked = input.value === world; });
         cards.forEach((card) => {
             const active = card.dataset.worldCard === world;
