@@ -25,9 +25,12 @@ class ResolveTenant
         if (! $tenant && in_array($host, array_merge(config('tenancy.demo_domains'), $demoHosts), true)) {
             $tenant = Tenant::find(1);
         }
-        $salon = $tenant ? Salon::withoutGlobalScopes()->where('tenant_id', $tenant->id)->first(['name', 'phone', 'email', 'enabled_locales', 'default_locale']) : null;
+        $salon = $tenant ? Salon::withoutGlobalScopes()->where('tenant_id', $tenant->id)->first(['name', 'phone', 'email', 'theme', 'demo', 'enabled_locales', 'default_locale']) : null;
         $request->attributes->set('error_contact', ['errorSalonName' => $salon?->name, 'errorPhone' => $salon?->phone, 'errorEmail' => $salon?->email]);
         $enabled = $salon?->languages() ?? ['hu'];
+        if ($salon?->demo && $salon->theme === 'salon' && config('salon.demo_hub') && $request->routeIs('home') && $request->query('view') !== 'guest') {
+            $enabled = Salon::SupportedLocales;
+        }
         $default = in_array($salon?->default_locale, $enabled, true) ? $salon->default_locale : $enabled[0];
         $request->attributes->set('salon_languages', $enabled);
         $request->attributes->set('salon_default_language', $default);
