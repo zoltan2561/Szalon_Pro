@@ -97,6 +97,10 @@ class PopulateDemoData extends Command
         }
         Staff::where('active', true)->where('name', 'Szalon munkatársa')->where('title', 'IT')->update(['active' => false]);
         if ($salon->theme === 'salon') {
+            if ((int) $salon->tenant_id === 1) {
+                Service::where('name', 'Tesz Szolgáltatás')->update(['name' => 'Frizuraigazítás']);
+                Staff::where('name', 'Teszt Zoli')->update(['name' => 'Varga Zoltán']);
+            }
             foreach (Service::where('name', 'Személyes konzultáció')->get() as $service) {
                 $service->description = config('showroom.consultation');
                 if ($service->isDirty()) {

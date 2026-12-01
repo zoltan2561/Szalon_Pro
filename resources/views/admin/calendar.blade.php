@@ -1,6 +1,12 @@
 @extends('layouts.admin')
 @section('title', request()->routeIs('admin.today') ? __('labels.mai_nap') : __('workspace.naptar'))
 @section('content')
+@if(!$demoViewer && (auth()->user()->role === 'owner' || auth()->user()->can_manage_bookings))
+<dialog id="calendar-create-sheet" aria-label="{{ __('workspace.uj_foglalas') }}" data-create-url="{{ route('admin.create') }}">
+<form method="dialog"><button class="button secondary">{{ __('workspace.bezaras') }}</button></form>
+<div data-create-body></div>
+</dialog>
+@endif
 @php
     $canManageBookings = auth()->user()->role === 'owner' || auth()->user()->can_manage_bookings;
     $calendarFilter = $selectedStaffId ? ['staff_id' => $selectedStaffId] : [];
@@ -76,6 +82,7 @@
 </section>
 @endif
 
+@if($isTodayPage)<div class="today-bento">@endif
 @if($isTodayPage && $next)
     @php
         $nextLocal = $next->starts_at->setTimezone($salon->timezone);
@@ -83,11 +90,20 @@
         $nextDayLabel = $nextLocal->toDateString() === $todayLocal ? __('labels.ma') : ($nextLocal->toDateString() === now($salon->timezone)->addDay()->toDateString() ? __('labels.holnap') : $nextLocal->format(__('salon.date_format')));
         $nextPhone = preg_replace('/[^+0-9]/', '', (string) $next->guest->phone);
     @endphp
-    <section class="next-guest" aria-labelledby="next-guest-heading"><div><p class="eyebrow">{{ __('workspace.kovetkezo_vendeg') }} {{ $nextDayLabel }}</p><h2 id="next-guest-heading">{{ $next->guest->name }}</h2><p>{{ $next->service_name }} · {{ $next->staff->name }}</p><div class="next-guest-actions"><a href="{{ route('admin.booking', $next) }}">{{ __('workspace.foglalas_megnyitasa') }}</a>@if(!$demoViewer && $nextPhone)<a href="tel:{{ $nextPhone }}" aria-label="{{ $next->guest->name }} {{ __('workspace.hivasa') }}">{{ __('workspace.vendeg_hivasa') }}</a>@endif</div></div><div class="next-time">{{ $nextLocal->format('H:i') }}<small>{{ $nextLocal->format(__('salon.date_format')) }} · <span class="visit-duration">{{ $next->duration_minutes }} {{ __('workspace.perc') }}</span></small></div></section>
+    <section class="next-guest" aria-labelledby="next-guest-heading"><div><p class="eyebrow">{{ __('workspace.kovetkezo_vendeg') }} {{ $nextDayLabel }}</p><h2 id="next-guest-heading">{{ $next->guest->name }}</h2><p>{{ $next->service_name }} · {{ $next->staff->name }}</p><div class="next-guest-actions">
+@if(!$demoViewer && !$next->arrived_at && $next->status === 'confirmed' && $nextLocal->isToday() && (auth()->user()->role === 'owner' || auth()->user()->can_manage_bookings))
+<form method="post" action="{{ route('admin.booking.update', $next) }}">@csrf<input type="hidden" name="revision" value="{{ $next->revision }}"><button class="button secondary" name="action" value="arrive">{{ __('workspace.a_vendeg_megerkezett') }}</button></form>
+@endif<a href="{{ route('admin.booking', $next) }}">{{ __('workspace.foglalas_megnyitasa') }}</a>@if(!$demoViewer && $nextPhone)<a href="tel:{{ $nextPhone }}" aria-label="{{ $next->guest->name }} {{ __('workspace.hivasa') }}">{{ __('workspace.vendeg_hivasa') }}</a>@endif</div></div><div class="next-time">{{ $nextLocal->format('H:i') }}<small>{{ $nextLocal->format(__('salon.date_format')) }} · <span class="visit-duration">{{ $next->duration_minutes }} {{ __('workspace.perc') }}</span></small></div></section>
 @elseif($isTodayPage)
-    <section class="next-guest" aria-labelledby="next-guest-heading"><div><p class="eyebrow">{{ __('workspace.a_kovetkezo_vendeg') }}</p><h2 id="next-guest-heading">{{ __('workspace.nincs_kovetkezo_foglalas') }}</h2><p>{{ __('workspace.az_uj_idopontok_itt_jelennek_meg') }}</p></div></section>
+    <section class="next-guest" aria-labelledby="next-guest-heading"><div><p class="eyebrow">{{ __('workspace.a_kovetkezo_vendeg') }}</p><h2 id="next-guest-heading">{{ __('workspace.nincs_kovetkezo_foglalas') }}</h2><p>{{ __('workspace.az_uj_idopontok_itt_jelennek_meg') }}</p>
+    @if(auth()->user()->role === 'owner' || auth()->user()->can_manage_bookings)
+        <a href="{{ route('admin.create', ['date' => $date] + $calendarFilter) }}">{{ __('workspace.uj_foglalas') }}</a>
+    @endif</div></section>
 @endif
 
+@if($isTodayPage)
+@include('admin.calendar-summary')
+</div>@endif
 @if($isTodayPage && (auth()->user()->role === 'owner' || auth()->user()->can_manage_bookings))
 <details class="daily-actions" data-mobile-disclosure open><summary>{{ __('workspace.tovabbi_napi_muveletek') }} <x-icon name="arrow-right" /></summary>
 <div class="quick-actions">
@@ -100,20 +116,34 @@
 @endif
 </div>
 
-<div class="calendar-overview"><section class="calendar-summary" aria-label="{{ __('workspace.idopontok_osszesitese') }}">
-    <article><span>{{ $week ? __('workspace.heti_foglalasok') : __('workspace.napi_foglalasok') }}</span><strong>{{ $summaryBookings->whereIn('status', ['confirmed', 'completed', 'no_show'])->count() }}</strong><small>{{ __('workspace.lemondasok_nelkul') }} {{ $summaryBookings->where('status', 'cancelled')->count() }} {{ __('workspace.lemondas_5fabe') }}</small></article>
-    <article><span>{{ __('workspace.visszaigazolt') }}</span><strong>{{ $confirmedBookings->count() }}</strong><small>{{ $isActualToday && ! $week ? $confirmedBookings->filter(fn ($booking) => $booking->starts_at->isAfter(now()))->count().(' '.__('workspace.meg_hatravan')) : __('workspace.tervezett_idopont') }}</small></article>
-    <article><span>{{ __('workspace.elvegezve') }}</span><strong>{{ $completedBookings->count() }}</strong><small>{{ $summaryBookings->where('status', 'no_show')->count() }} {{ __('workspace.meg_nem_jelenes') }}</small></article>
-    @if($salon->featureEnabled('financials'))<article><span>{{ __('workspace.elvegzett_szolgaltatasok_osszege') }}</span><strong>{{ \App\Services\Money::format($completedBookings->sum('actual_amount'), $salon) }}</strong><small>{{ __('workspace.rogzitett_osszeg_nem_penzforgalmi_adat') }}</small></article>@endif
-</section>
+<div class="calendar-overview">@unless($isTodayPage)
+@include('admin.calendar-summary')
+@endunless
 
 <section class="panel calendar-workspace" aria-labelledby="calendar-heading">
-    @if($isTodayPage)<details class="today-calendar-tools" data-mobile-disclosure open><summary><span>{{ __('workspace.nezet_es_szurok') }}</span><small>{{ $selectedStaffId ? $staffOptions->firstWhere('id', $selectedStaffId)?->name : __('labels.minden_szakember') }}</small><x-icon name="arrow-right" /></summary>@endif
+
+    @unless($week)
+    <nav class="admin-day-strip" aria-label="{{ __('workspace.naptar') }}">
+        @for($offset = 0; $offset < 7; $offset++)
+            @php
+                $choice = $day->startOfWeek()->addDays($offset);
+            @endphp
+            <a href="{{ route('admin.calendar', ['date'=>$choice->toDateString()] + $calendarFilter) }}" @if($date === $choice->toDateString()) aria-current="date" @endif>{{ $choice->locale(app()->getLocale())->isoFormat('dd D') }}</a>
+        @endfor
+    </nav>
+    @endunless
+    @if(auth()->user()->role === 'owner')
+    <nav class="staff-strip" aria-label="{{ __('workspace.munkatars') }}">
+        <a href="{{ request()->fullUrlWithoutQuery(['staff_id']) }}">{{ __('labels.minden_szakember') }}</a>
+        @foreach($staffOptions as $person)<a href="{{ request()->fullUrlWithQuery(['staff_id' => $person->id]) }}" @if($selectedStaffId === $person->id) aria-current="true" @endif>{{ $person->name }}</a>@endforeach
+    </nav>
+    @endif
+    <details class="today-calendar-tools" data-mobile-disclosure open><summary><span>{{ __('workspace.nezet_es_szurok') }}</span><small>{{ $selectedStaffId ? $staffOptions->firstWhere('id', $selectedStaffId)?->name : __('labels.minden_szakember') }}</small><x-icon name="arrow-right" /></summary>
     @include('admin.calendar-toolbar')
     @include('components.calendar-legend')
 
     @include('admin.calendar-quick-search')
-    @if($isTodayPage)</details>@endif
+    </details>
 
     @if($week)
         @include('admin.calendar-week')
@@ -149,7 +179,7 @@
                                             $eventTop = max(0, $timelineStart->diffInMinutes($eventStart, false) * $timelinePixelsPerMinute);
                                             $eventHeight = max(28, min($timelineHeight - $eventTop, $eventStart->diffInMinutes($eventEnd) * $timelinePixelsPerMinute));
                                         @endphp
-                                        <a class="calendar-timeline-event {{ $booking->status }}" href="{{ route('admin.booking', $booking) }}" style="top: {{ $eventTop }}px; height: {{ $eventHeight }}px" aria-label="{{ $eventStart->format('H:i') }}–{{ $eventEnd->format('H:i') }} {{ $booking->guest->name }}, {{ $booking->service_name }}, {{ $booking->visitLabel() }}"><strong>{{ $eventStart->format('H:i') }} · {{ $booking->guest->name }}</strong>@if($eventHeight >= 70 && $salon->featureEnabled('no_show_protection') && $booking->guest->no_show_count)<small>{{ __('workspace.nem_jelent_meg_b400d') }} {{ $booking->guest->no_show_count }}</small>@endif @if($eventHeight >= 50)<small>{{ $booking->service_name }}</small>@endif @if($eventHeight >= 80)<span class="calendar-event-status">{{ $booking->visitLabel() }}</span>@endif</a>
+                                        <a class="calendar-timeline-event {{ $booking->status }} {{ $booking->arrived_at ? 'arrived' : '' }}" href="{{ route('admin.booking', $booking) }}" style="top: {{ $eventTop }}px; height: {{ $eventHeight }}px" aria-label="{{ $eventStart->format('H:i') }}–{{ $eventEnd->format('H:i') }} {{ $booking->guest->name }}, {{ $booking->service_name }}, {{ $booking->visitLabel() }}"><strong>{{ $eventStart->format('H:i') }} · {{ $booking->guest->name }}</strong>@if($eventHeight >= 70 && $salon->featureEnabled('no_show_protection') && $booking->guest->no_show_count)<small>{{ __('workspace.nem_jelent_meg_b400d') }} {{ $booking->guest->no_show_count }}</small>@endif @if($eventHeight >= 50)<small>{{ $booking->service_name }}</small>@endif @if($eventHeight >= 80)<span class="calendar-event-status">{{ $booking->visitLabel() }}</span>@endif</a>
                                     @endforeach
                                     @foreach($blocks->where('staff_id', $person->id) as $block)
                                         @php

@@ -122,6 +122,20 @@ class Availability
         return null;
     }
 
+    /** @return array<string, int> */
+    public function bookingWeek(Service $service, CarbonImmutable $start, int $days, ?int $staffId): array
+    {
+        $end = $start->addDays(min(7, $days));
+        $data = $this->loadSlotData($service, $start, $end, $staffId);
+        $counts = [];
+        for ($day = $start; $day->lt($end); $day = $day->addDay()) {
+            $date = $day->toDateString();
+            $counts[$date] = count(array_unique(array_column($this->slots($service, $date, $staffId, slotData: $data), 'starts_at')));
+        }
+
+        return $counts;
+    }
+
     private function loadSlotData(Service $service, CarbonImmutable $start, CarbonImmutable $end, ?int $staffId = null, ?Booking $ignore = null): array
     {
         $staff = $service->staff()->where('active', true)->when($service->relationLoaded('selectedServices'), fn ($query) => $query->whereIn('staff.id', $service->staff->modelKeys()))->when($staffId, fn ($q) => $q->where('staff.id', $staffId))->with('googleCalendarConnection')->get();

@@ -177,3 +177,12 @@
 
 [data-showroom-form] .staff-picker-dialog .staff-picker-heading h2,
 [data-showroom-form] :is(.repeat-conflict, .repeat-selection) { font-weight: var(--ui-weight); }
+
+[data-showroom-booking] #booking-service > .button { white-space: normal; text-align:center; overflow-wrap:anywhere; height:auto; padding-block:10px; }
+[data-showroom-booking]:is(.nails,.barber) .booking-steps { background:var(--shell-deep); color:var(--shell-light); }
+.booking-day-strip, .service-choices { display:flex; gap:8px; overflow-x:auto; padding:4px; }
+.booking-day-strip a, .service-choices button { flex:none; padding:12px; border:1px solid var(--w-line); border-radius:var(--card-radius); color:inherit; background:var(--w-surface); }
+.service-choices button { width:min(80%,220px); white-space:normal; text-align:start; }
+.service-choices button[aria-pressed=true] { border-color:currentColor; }
+
+[data-showroom-booking] :is(.service-choices,[data-service-category],.service-choices button,label)[hidden] { display:none; }

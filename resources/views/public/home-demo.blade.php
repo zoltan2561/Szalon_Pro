@@ -70,7 +70,12 @@
             </fieldset>
             <a class="button hub-identity-cta" href="{{ app(\App\Services\DemoJourney::class)->contact('identity') }}">{{ __('hub.identity.cta') }} <x-icon name="arrow-right" /></a>
         </div>
-        <div class="hub-identity-preview"><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span><span class="hub-preview-photo" aria-hidden="true"></span></div></div>
+        <div class="hub-identity-preview">
+        <fieldset class="stage-picker" data-preview-mode><legend class="sr-only">{{ __('hub.hero.preview') }}</legend>
+            <label><input type="radio" name="preview-mode" value="guest" checked><span>{{ __('showroom.guest') }}</span></label>
+            <label><input type="radio" name="preview-mode" value="owner"><span>{{ __('showroom.owner') }}</span></label>
+        </fieldset>
+        <div data-owner-preview hidden><strong data-owner-name></strong><img src="{{ asset('assets/showroom-v171/day-calendar.webp') }}" loading="lazy" alt="{{ __('showroom.today') }}"></div><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span><span class="hub-preview-photo" aria-hidden="true"></span></div></div>
     </section>
 
     <section class="hub-worlds hub-section" id="szakagak"><div class="hub-wrap"><p class="eyebrow">{{ __('showroom.demos') }}</p><h2>{{ __('hub.worlds.title') }}</h2>

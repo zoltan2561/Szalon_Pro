@@ -6,7 +6,7 @@
 
     const tabs = Array.from(tablist.querySelectorAll('a[href^="#"]'));
     const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
-    if (!tabs.length || panels.some(panel => !panel || !form.contains(panel))) return;
+    if (!tabs.length || panels.some(panel => !panel)) return;
 
     const sectionPicker = document.querySelector('[data-settings-section]');
     if (sectionPicker) {
@@ -32,6 +32,7 @@
     });
 
     const selectTab = index => {
+        form.hidden = panels[index].id === 'settings-regional';
         if (sectionPicker) sectionPicker.value = String(index);
         tabs.forEach((tab, tabIndex) => {
             const selected = tabIndex === index;
@@ -79,6 +80,7 @@
     };
     const panelForField = field => panels.findIndex(panel => panel.contains(field));
     let activeIndex = tabs.findIndex(tab => tab.hash === window.location.hash);
+    if (document.querySelector('#settings-regional')?.dataset.restore === '1') activeIndex = panels.findIndex(panel => panel.id === 'settings-regional');
     let serverErrorField = null;
     try {
         const errors = JSON.parse(form.dataset.settingsErrors || '[]');

@@ -21,6 +21,7 @@
                 @endif
             </div>
         </details>
-        <a href="{{ $demoSalesContactUrl }}">{{ __('site.sajat_szalont_szeretnek') }}</a>
+        @if(request()->routeIs('booking.*'))<a class="compact-demo-back" href="{{ $demoGuestHomeUrl }}">{{ __('site.vissza_a_bemutatohoz') }}</a>@endif
+        <a class="demo-sales-link" href="{{ $demoSalesContactUrl }}">{{ __('site.sajat_szalont_szeretnek') }}</a>
     </div>
 </aside>

@@ -88,6 +88,8 @@ document.querySelectorAll('.public [data-availability-filter]').forEach(filter =
                     if (freshDetails && summaryOpen !== undefined) freshDetails.open = summaryOpen;
                     currentSummary.replaceChildren(...Array.from(freshSummary.childNodes));
                     currentDate.textContent = freshDate.textContent;
+                    const freshDays = freshBooking.querySelector('.booking-day-strip');
+                    if (freshDays) booking.querySelector('.booking-day-strip')?.replaceWith(freshDays);
                     const review = booking.querySelector('[data-booking-review]');
                     const freshReview = freshBooking.querySelector('[data-booking-review]');
                     if (review && freshReview) Object.assign(review.dataset, freshReview.dataset);

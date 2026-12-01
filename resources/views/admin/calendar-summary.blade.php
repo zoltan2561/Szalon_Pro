@@ -1,0 +1,6 @@
+<section class="calendar-summary" aria-label="{{ __('workspace.idopontok_osszesitese') }}">
+    <article><span>{{ $week ? __('workspace.heti_foglalasok') : __('workspace.napi_foglalasok') }}</span><strong>{{ $summaryBookings->whereIn('status', ['confirmed', 'completed', 'no_show'])->count() }}</strong><small>{{ __('workspace.lemondasok_nelkul') }} {{ $summaryBookings->where('status', 'cancelled')->count() }} {{ __('workspace.lemondas_5fabe') }}</small></article>
+    <article><span>{{ __('workspace.visszaigazolt') }}</span><strong>{{ $confirmedBookings->count() }}</strong><small>{{ $isActualToday && ! $week ? $confirmedBookings->filter(fn ($booking) => $booking->starts_at->isAfter(now()))->count().(' '.__('workspace.meg_hatravan')) : __('workspace.tervezett_idopont') }}</small></article>
+    <article><span>{{ __('workspace.elvegezve') }}</span><strong>{{ $completedBookings->count() }}</strong><small>{{ $summaryBookings->where('status', 'no_show')->count() }} {{ __('workspace.meg_nem_jelenes') }}</small></article>
+    @if($salon->featureEnabled('financials'))<article><span>{{ __('workspace.elvegzett_szolgaltatasok_osszege') }}</span><strong>{{ \App\Services\Money::format($completedBookings->sum('actual_amount'), $salon) }}</strong><small>{{ __('workspace.rogzitett_osszeg_nem_penzforgalmi_adat') }}</small></article>@endif
+</section>

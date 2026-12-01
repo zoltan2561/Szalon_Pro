@@ -27,8 +27,22 @@
                         @foreach($services as $item)<option value="{{ $item->id }}" @selected($service?->id === $item->id)>{{ $item->name }} · {{ $item->duration_minutes }} {{ __('booking.min') }}</option>@endforeach
                     </select>
                 </label>
+                @if($salon->demo)
+                @if($services->count() > 5)
+                <label data-service-category hidden>{{ __('workspace.kategoria') }}
+                    <select><option value="">{{ __('workspace.szolgaltatasok') }}</option>
+                        @foreach($services->pluck('category')->unique() as $category)<option>{{ $category }}</option>@endforeach
+                    </select>
+                </label>
+                @endif
+                <div class="service-choices" hidden>
+                    @foreach($services as $item)
+                        <button type="button" data-category="{{ $item->category }}" data-service-choice="{{ $item->id }}" aria-pressed="{{ $service?->id === $item->id ? 'true' : 'false' }}"><strong>{{ $item->name }}</strong><br><small>{{ Str::limit($item->description, 70) }}</small><br>{{ $item->duration_minutes }} {{ __('booking.min') }} · <x-price :amount="$item->price" :kind="$item->price_kind" /></button>
+                    @endforeach
+                </div>
+                @endif
                 @include('components.service-extras')
-                <div class="booking-service-brief" data-service-brief><x-icon name="scissors" /><div><strong>{{ $service?->name }}</strong><small>{{ $service?->duration_minutes }} {{ __('booking.min') }}{{ $service?->price_kind === 'indicative' ? __('booking.estimated_price_suffix') : '' }}</small></div><b>@include('components.price', ['amount' => $service?->price ?? 0, 'kind' => $service?->price_kind])</b></div>
+                <div class="booking-service-brief" data-service-brief><x-icon :name="$brand['theme'] === 'nails' ? 'sparkle' : 'scissors'" /><div><strong>{{ $service?->name }}</strong><small>{{ $service?->duration_minutes }} {{ __('booking.min') }}{{ $service?->price_kind === 'indicative' ? __('booking.estimated_price_suffix') : '' }}</small></div><b>@include('components.price', ['amount' => $service?->price ?? 0, 'kind' => $service?->price_kind])</b></div>
                 <div class="form-grid">
                     <label>{{ __('booking.specialist') }}
                         <select name="staff_id" data-staff-picker><option value="">{{ __('booking.any_available_specialist') }}</option>
@@ -65,6 +79,14 @@
                 @if($referralSource)<input type="hidden" name="referral_source" value="{{ $referralSource }}">@endif
                 <p class="eyebrow">{{ __('booking.02_time') }}</p>
                 <h2 id="booking-slots">{{ __('booking.when_would_you_like_to_come_in') }}</h2>
+                @if($salon->demo)
+                <nav class="booking-day-strip" aria-label="{{ __('booking.date') }}">
+                    @foreach($bookingWeek as $dayKey => $count)
+                        @php($choice = \Carbon\CarbonImmutable::parse($dayKey, $salon->timezone))
+                        <a href="{{ request()->fullUrlWithQuery(['date' => $choice->toDateString()]) }}#booking-slots" @if($date === $choice->toDateString()) aria-current="date" @endif>{{ $choice->locale(app()->getLocale())->isoFormat('dd D') }} <small>{{ $count }} · {{ __('booking.time') }}</small></a>
+                    @endforeach
+                </nav>
+                @endif
                 <p class="booking-date-label">{{ \Carbon\CarbonImmutable::parse($date, $salon->timezone)->locale(app()->getLocale())->isoFormat(__('booking.long_date')) }}</p>
                 <p class="booking-slot-help" @if(!$slots) hidden @endif>{{ __('booking.choose_a_time_then_enter_your_contact_details') }}</p>
                 @include('components.slots', ['groupAnyStaff' => ! $staffId, 'showAvailabilityRecovery' => true])

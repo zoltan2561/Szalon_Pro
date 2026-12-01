@@ -22,10 +22,16 @@
         hub.querySelectorAll('[data-preview-slug]').forEach((element) => { element.textContent = address; });
         hub.querySelectorAll('[data-preview-monogram]').forEach((element) => { element.textContent = initials; });
         hub.querySelector('[data-preview-name]').textContent = name;
+        hub.querySelector('[data-owner-name]').textContent = name;
         hub.querySelector('[data-preview-title]').textContent = hub.dataset[`title${world[0].toUpperCase()}${world.slice(1)}`];
         nameInput.placeholder = hub.dataset[`placeholder${world[0].toUpperCase()}${world.slice(1)}`];
     };
 
+    hub.querySelector('[data-preview-mode]').addEventListener('change', event => {
+        const owner = event.target.value === 'owner';
+        hub.querySelector('[data-owner-preview]').hidden = !owner;
+        hub.querySelector('.hub-browser-page').hidden = owner;
+    });
     const selectWorld = (world, userAction = true) => {
         if (!worlds.includes(world)) return;
         hub.dataset.world = world;

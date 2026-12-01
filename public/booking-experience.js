@@ -214,3 +214,26 @@ document.querySelectorAll('.public [data-availability-submit]:not(.booking-submi
         advance(slot, event.detail.origin);
     });
 });
+
+const serviceChoices = document.querySelector('.service-choices');
+if (serviceChoices) {
+    const select = document.querySelector('#booking-service select[name=service_id]');
+    serviceChoices.hidden = false;
+    const categories = document.querySelector('[data-service-category]');
+    if (categories) {
+        categories.hidden = false;
+        categories.addEventListener('change', event => {
+            serviceChoices.querySelectorAll('button').forEach(button => {
+                button.hidden = Boolean(event.target.value && event.target.value !== button.dataset.category);
+            });
+        });
+    }
+    select.closest('label').hidden = true;
+    serviceChoices.addEventListener('click', event => {
+        const button = event.target.closest('[data-service-choice]');
+        if (!button) return;
+        select.value = button.dataset.serviceChoice;
+        serviceChoices.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+}

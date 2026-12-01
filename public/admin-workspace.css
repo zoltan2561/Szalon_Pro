@@ -1,7 +1,7 @@
 .mobile-admin-identity,.mobile-admin-account,.mobile-section-title{display:none}
 .more-account-info{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:#f0f5f1;margin:16px 0}
 .more-account-info>.icon{width:26px;height:26px;color:#314f42}.more-account-info strong,.more-account-info small{display:block}.more-account-info small{margin-top:3px;font-size:12px;color:#52685b}.more-build{display:block;text-align:center;color:#52685b;font-size:11px;margin-top:14px}
-.admin.premium-admin{--admin-page:#F3F5F9;--admin-surface:#FFFFFF;--admin-soft:#EEF2F7;--admin-ink:#1D2D42;--admin-muted:#526176;--admin-line:#D7DFE9;--admin-line-strong:#A7B5C8;--admin-action:#365D8B;--admin-on-action:#FFFFFF;--admin-action-soft:#EAF1FB;--admin-info:#284E7B;--admin-success:#256342;--admin-success-soft:#E9F5ED;--admin-warning:#80551B;--admin-warning-soft:#FFF3DA;--admin-control-line:#7F8FA5;--admin-action-line:#AFC4DF;--admin-success-line:#77AA8A;--admin-warning-line:#C89E4A;--admin-neutral-line:#A7B1BE;--admin-danger-line:#DFABB3;--admin-danger:#9C3540;--admin-danger-soft:#FDEDF0;--admin-neutral:#5B6573;--admin-neutral-soft:#F0F2F5;--paper:var(--admin-page);--ink:var(--admin-ink);--muted:var(--admin-muted);--green:var(--admin-action);--soft:var(--admin-soft);--line:var(--admin-line);background:var(--admin-page);color:var(--admin-ink);font-family:'DM Sans',Arial,sans-serif}
+.admin.premium-admin{--admin-page:#F7F5F0;--admin-surface:#FFFFFF;--admin-soft:#EFECE5;--admin-ink:#1C2320;--admin-muted:#5A645F;--admin-line:#D7DFE9;--admin-line-strong:#A7B5C8;--admin-action:#264337;--admin-on-action:#FFFFFF;--admin-action-soft:#E8F0EC;--admin-info:#284E7B;--admin-success:#256342;--admin-success-soft:#E9F5ED;--admin-warning:#80551B;--admin-warning-soft:#FFF3DA;--admin-control-line:#7F8FA5;--admin-action-line:#AFC4DF;--admin-success-line:#77AA8A;--admin-warning-line:#C89E4A;--admin-neutral-line:#A7B1BE;--admin-danger-line:#DFABB3;--admin-danger:#9C3540;--admin-danger-soft:#FDEDF0;--admin-neutral:#5B6573;--admin-neutral-soft:#F0F2F5;--paper:var(--admin-page);--ink:var(--admin-ink);--muted:var(--admin-muted);--green:var(--admin-action);--soft:var(--admin-soft);--line:var(--admin-line);background:var(--admin-page);color:var(--admin-ink);font-family:'DM Sans',Arial,sans-serif}
 .admin .admin-content{padding-top:24px;max-width:1500px}
 .calendar-day-context{display:contents}
 .admin-menu-group{display:flex;flex-direction:column;gap:2px;margin:8px 0 12px}
@@ -653,3 +653,59 @@
 }
 
 .admin-language-picker{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;padding:.4rem 1rem;flex-wrap:wrap}.admin-language-picker select,.admin-language-picker button{min-height:44px}.admin-language-picker label{display:inline-flex;gap:.5rem;align-items:center}
+
+.admin.premium-admin .panel { box-shadow: 0 2px 16px -10px #18141140; }
+.admin.premium-admin :is(.next-time,.calendar-summary,.catalog-summary-price) { font-variant-numeric: tabular-nums; }
+.admin.premium-admin .calendar-summary { order: -1; }
+.admin-language-picker label { margin: 0; }
+.admin-language-picker select { width: auto; margin: 0; min-height: 44px; }
+.module-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+.module-grid .check { padding:16px; background:var(--admin-soft); border-radius:12px; }
+.admin .module-grid input[role=switch] { appearance:none; flex:none; width:44px; height:26px; border-radius:20px; background:radial-gradient(circle at 12px center,white 8px,transparent 9px) #69736e; }
+.admin .module-grid input[role=switch]:checked { background:radial-gradient(circle at 31px center,white 8px,transparent 9px) var(--admin-action); }
+.admin .module-grid input:disabled { opacity:.55; }
+.catalog-days { display:flex; flex-wrap:wrap; gap:4px; }
+.catalog-days span { padding:3px 6px; border-radius:6px; background:var(--admin-soft); }
+.catalog-days .working { color:var(--admin-action); background:var(--admin-action-soft); font-weight:bold; }
+@media(max-width:768px) {
+ .admin.premium-admin .mobile-admin-tabs { background:rgba(255,255,255,.9); backdrop-filter:blur(16px); }
+ .mobile-admin-tabs .mobile-new-booking { filter:drop-shadow(0 3px 6px #26433740); }
+ .admin.premium-admin main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+}
+
+@media(min-width:1100px) {
+ .today-bento { display:grid; grid-template-columns:7fr 5fr; gap:20px; align-items:stretch; }
+ .admin.premium-admin .today-bento .calendar-summary { order:0; grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.admin-day-strip { display:flex; gap:6px; overflow-x:auto; }
+.admin-day-strip a { flex:none; padding:12px; border-radius:12px; background:var(--admin-soft); }
+.admin-day-strip [aria-current] { background:var(--admin-action); color:white; }
+#calendar-create-sheet { max-height:90dvh; width:min(820px,100%); overflow:auto; border:0; border-radius:16px; }
+#calendar-create-sheet::backdrop { background:#18251ecc; }
+.admin.premium-admin .calendar-timeline-event.confirmed { border-left:3px solid #59826e; background:#e2eee7; color:#244638; }
+.admin.premium-admin .calendar-timeline-event.arrived { border-color:#a26922; background:#fff1cf; color:#624318; }
+.admin.premium-admin .calendar-timeline-event.completed { border-color:#418675; background:#d6eee7; color:#224d44; }
+@media(max-width:700px) { #calendar-create-sheet { margin:auto 0 0; } }
+@media(min-width:1280px) {
+ #arculat:not([hidden]) { display:flow-root; }
+ #arculat .appearance-preview { position:sticky; top:24px; float:right; width:38%; border-radius:24px; }
+}
+.admin-settings.has-changes .settings-save { backdrop-filter:blur(12px); }
+
+.staff-avatar { border-radius:50%; padding:10px; background:var(--admin-action-soft); color:var(--admin-action); }
+.staff-strip { display:flex; gap:8px; overflow:auto; }
+.staff-strip a,.service-switch button { background:var(--admin-soft); padding:12px; border-radius:99px; white-space:nowrap; }
+.staff-strip [aria-current],.service-switch [aria-checked=true] { background:var(--admin-action); color:white; }
+.service-switch { text-align:end; }
+.admin.premium-admin .booking-result { border-inline-start:3px solid var(--admin-line-strong); }
+.admin.premium-admin .booking-result.confirmed { border-color:#59826e; background:#eef4f0; }
+.admin.premium-admin .booking-result.arrived { border-color:#a26922; background:#fff1cf; }
+.admin.premium-admin .booking-result.completed { border-color:#418675; background:#d6eee7; }
+.booking-result.cancelled .booking-result-time { text-decoration:line-through; }
+@media(min-width:1280px) {
+ .admin-settings #arculat:not([hidden]) { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:12px 24px; }
+ #arculat > * { grid-column:1; }
+ .admin-settings #arculat .appearance-preview { grid-column:2; grid-row:1 / span 12; width:100%; align-self:start; }
+}
+@media(max-width:700px) { .admin-settings.has-changes .settings-save { position:sticky; bottom:calc(76px + env(safe-area-inset-bottom)); z-index:3; } }
+.admin-settings[hidden] { display:none; }

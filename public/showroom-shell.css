@@ -162,3 +162,9 @@
 @media print {
     .showroom :is(.showroom-header, .showroom-bar, .demo-flow-bar, .showroom-footer, .salon-language-menu, .mobile-booking-bar, [data-print]) { display: none; }
 }
+
+.showroom .compact-demo-back { display:none; }
+@media(max-width:700px) {
+ [data-showroom-booking] .compact-demo-back { display:inline-flex; }
+ [data-showroom-booking] :is(.demo-flow-bar,.showroom-bar-inner > .demo-sales-link) { display:none; }
+}

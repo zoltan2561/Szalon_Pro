@@ -90,7 +90,11 @@ class PublicController extends Controller
             }
         }
 
-        return view('public.book', compact('salon', 'services', 'service', 'date', 'staffId', 'slots', 'nextAvailable', 'nextAvailableUrl') + ['requestKey' => old('request_key', Str::uuid()->toString()), 'ready' => $ready, 'rebookToken' => $request->attributes->get('rebookToken'), 'rebookingGuest' => $request->attributes->get('rebookingGuest'), 'smsReady' => $salon->featureEnabled('sms') && $smsGateway->configured()]);
+        $bookingWeek = $salon->demo && $service && $ready
+            ? $availability->bookingWeek($service, CarbonImmutable::today($salon->timezone), $salon->horizon_days + 1, $staffId)
+            : [];
+
+        return view('public.book', compact('bookingWeek', 'salon', 'services', 'service', 'date', 'staffId', 'slots', 'nextAvailable', 'nextAvailableUrl') + ['requestKey' => old('request_key', Str::uuid()->toString()), 'ready' => $ready, 'rebookToken' => $request->attributes->get('rebookToken'), 'rebookingGuest' => $request->attributes->get('rebookingGuest'), 'smsReady' => $salon->featureEnabled('sms') && $smsGateway->configured()]);
     }
 
     public function store(Request $request, BookingService $bookings): RedirectResponse

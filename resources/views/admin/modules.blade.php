@@ -8,12 +8,13 @@
 @foreach($moduleGroups as $group => $keys)
 <section class="panel" aria-labelledby="module-group-{{ $loop->index }}">
 <h2 id="module-group-{{ $loop->index }}">{{ $group }}</h2>
+<div class="module-grid">
 @foreach($keys as $key)
 @php($module = $modules[$key])
-<label class="check"><input type="checkbox" name="features[{{ $key }}]" value="1" @checked($salon->featureEnabled($key)) @disabled($key === 'billing' && $salon->currency !== 'HUF')><span><strong>{{ $module['title'] }}</strong><br>{{ $key === 'billing' && $salon->currency !== 'HUF' ? __('regional.billing') : $module['description'] }}</span></label>
+<label class="check"><input type="checkbox" role="switch" name="features[{{ $key }}]" value="1" @checked($salon->featureEnabled($key)) @disabled($key === 'billing' && $salon->currency !== 'HUF')><span><strong>{{ $module['title'] }}</strong><br>{{ $key === 'billing' && $salon->currency !== 'HUF' ? __('regional.billing') : $module['description'] }}</span></label>
 @if($key === 'sms' && !$smsConfigured)<p class="notice">{{ __('workspace.az_sms_kuldes_meg_nincs_szolgaltatohoz_kapcsolva_a_kapcsolo_onmagaban_ne') }}</p>@endif
 @endforeach
-</section>
+</div></section>
 @endforeach
 <button class="button">{{ __('workspace.modulok_mentese') }}</button>
 </form>

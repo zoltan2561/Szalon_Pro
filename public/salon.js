@@ -46,7 +46,7 @@ document.querySelectorAll('[data-calendar-create]').forEach(track => {
         const selected = new Date(start + minutes * 60000).toISOString().replace('.000Z', '+00:00');
         const target = new URL(track.dataset.calendarCreate);
         target.searchParams.set('calendar_start', selected);
-        window.location.assign(target.toString());
+        openCalendarCreate(target);
     });
 });
 
@@ -417,3 +417,43 @@ document.querySelectorAll('form[data-work-exception]').forEach(form => {
     closed.addEventListener('change', update);
     update();
 });
+
+document.querySelectorAll('[data-admin-locale]').forEach(select => {
+    select.form.querySelector('button').hidden = true;
+    select.addEventListener('change', () => select.form.requestSubmit());
+});
+
+const createSheet = document.querySelector('#calendar-create-sheet');
+let createRequest;
+async function openCalendarCreate(target) {
+    if (!createSheet) { location.assign(target); return; }
+    createRequest?.abort();
+    const request = new AbortController();
+    createRequest = request;
+    try {
+        const response = await fetch(target, {signal:request.signal});
+        const documentCopy = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const grid = documentCopy.querySelector('.booking-grid');
+        if (!response.ok || !grid) throw new Error('Booking form unavailable');
+        createSheet.querySelector('[data-create-body]').replaceChildren(grid);
+        if (!createSheet.open) createSheet.showModal();
+    } catch (error) {
+        if (error.name !== 'AbortError') location.assign(target);
+    }
+}
+if (createSheet) {
+    createSheet.addEventListener('close', () => createRequest?.abort());
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[href]');
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0 || new URL(link.href).pathname !== new URL(createSheet.dataset.createUrl).pathname) return;
+        event.preventDefault();
+        openCalendarCreate(new URL(link.href));
+    });
+    createSheet.addEventListener('submit', event => {
+        if (!event.target.matches('[data-manual-filters]')) return;
+        event.preventDefault();
+        const target = new URL(event.target.action);
+        target.search = new URLSearchParams(new FormData(event.target, event.submitter));
+        openCalendarCreate(target);
+    });
+}
