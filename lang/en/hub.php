@@ -8,7 +8,7 @@ return [
         'manage' => 'Guests choose a new time using their own booking link.',
     ],
     'admin' => 'Admin workspace: Today, Calendar, Guests, Bookings',
-    'hero' => ['eyebrow' => 'Your salon. Your own address.', 'title_start' => 'Guests book', 'title_emphasis' => 'even at night.', 'title_end' => 'In the morning, you simply take a look.', 'lead' => 'Your own booking page, with your own look. Guests find you and book when it suits them.', 'preview' => 'Preview of the guest page and owner view'],
+    'hero' => ['eyebrow' => 'Online booking for salons', 'title_start' => 'Guests book', 'title_emphasis' => 'even at night.', 'title_end' => 'In the morning, you simply take a look.', 'lead' => 'Your own booking page, with your own look. Guests find you and book when it suits them.', 'preview' => 'Preview of the guest page and owner view'],
     'services' => 'Balayage ✦ Men’s cut ✦ Beard ✦ Gel polish ✦ Crystal art ✦ Hair care ✦ Pedicure ✦',
     'timeline' => ['title' => 'While you sleep, your calendar keeps working.', 'lead' => 'From a guest booking to your morning overview.', 'booking' => 'New booking received', 'booking_detail' => 'The appointment appears in your calendar.', 'manage' => 'Guest rescheduled their appointment', 'manage_detail' => 'They can choose another time using their own link.', 'confirm' => 'Confirmation email sent', 'confirm_detail' => 'The details reach the guest’s inbox.', 'morning' => 'Morning: today at a glance', 'morning_detail' => 'See today’s guests and appointments.'],
     'sample' => 'Sample data',

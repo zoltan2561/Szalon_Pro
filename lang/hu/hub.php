@@ -8,7 +8,7 @@ return [
         'manage' => 'A vendég a saját linkjén választ új időpontot.',
     ],
     'admin' => 'Adminfelület: Mai nap, Naptár, Vendégek, Foglalások',
-    'hero' => ['eyebrow' => 'A saját szalonod. A saját címed.', 'title_start' => 'A vendéged', 'title_emphasis' => 'éjjel is', 'title_end' => 'foglal. Te reggel csak megnézed.', 'lead' => 'Saját foglalóoldal a saját arculatoddal. A vendéged téged talál meg, és akkor foglal, amikor neki jó.', 'preview' => 'Vendégoldal és tulajdonosi nézet előnézete'],
+    'hero' => ['eyebrow' => 'Online időpontfoglaló szalonoknak', 'title_start' => 'A vendéged', 'title_emphasis' => 'éjjel is', 'title_end' => 'foglal. Te reggel csak megnézed.', 'lead' => 'Saját foglalóoldal a saját arculatoddal. A vendéged téged talál meg, és akkor foglal, amikor neki jó.', 'preview' => 'Vendégoldal és tulajdonosi nézet előnézete'],
     'services' => 'Balayage ✦ Férfi vágás ✦ Szakáll ✦ Géllakk ✦ Kristálydíszítés ✦ Hajápolás ✦ Pedikűr ✦',
     'timeline' => ['title' => 'Amíg te alszol, a naptárad dolgozik.', 'lead' => 'A foglalás útja a vendégtől a reggeli áttekintésig.', 'booking' => 'Új foglalás érkezett', 'booking_detail' => 'Az új időpont megjelenik a naptáradban.', 'manage' => 'A vendég maga helyezte át az időpontját', 'manage_detail' => 'A saját kezelőlinkjén választhat új időpontot.', 'confirm' => 'Visszaigazoló e-mail kiment', 'confirm_detail' => 'A részletek a vendég postaládájába kerülnek.', 'morning' => 'Reggel: a mai nap, egy pillantással', 'morning_detail' => 'Látod a mai vendégeket és foglalásokat.'],
     'sample' => 'Mintaadat',
