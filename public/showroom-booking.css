@@ -194,15 +194,16 @@
 [data-showroom-form] .booking-day-strip [aria-current=date] :is(strong,small) { color:inherit; opacity:1; }
 [data-showroom-booking] .service-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); overflow:visible; }
 [data-showroom-booking] .service-choices button { width:100%; min-width:0; }
-[data-showroom-booking] .service-choices img { width:64px; height:64px; object-fit:cover; float:inline-start; margin-inline-end:12px; border-radius:8px; }
+[data-showroom-booking] .service-choices img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; border-radius:8px; }
 [data-showroom-booking] .filter-form:has(.service-choices:not([hidden])) .booking-service-brief { display:none; }
 [data-showroom-booking] .slot strong { font-variant-numeric:tabular-nums; }
 [data-showroom-booking] .slot small { display:block; }
 @media(max-width:767px) {
  [data-showroom-booking] .booking-steps { top:0; border-radius:0; margin-inline:calc(-1 * var(--shell-gutter)); backdrop-filter:blur(12px); box-shadow:0 2px 6px #17130f14; }
 }
-[data-showroom-booking] .service-choices button {display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px 12px}
+[data-showroom-booking] .service-choices button {display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px 12px}
 .service-card-copy {display:grid;gap:4px;overflow-wrap:break-word}
 .service-mark {display:grid;place-items:center;aspect-ratio:1;border-radius:8px;background:var(--w-bg);font-size:1.5rem}
 [data-showroom-form] .booking-steps a {overflow-wrap:break-word}
 [data-showroom-form] .booking-steps {grid-template-columns:repeat(auto-fit,minmax(min(100%,7.3rem),1fr))}
+@media(min-width:768px) { [data-showroom-booking] .service-choices button { grid-template-columns:96px minmax(0,1fr); } }

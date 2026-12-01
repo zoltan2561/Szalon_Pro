@@ -44,7 +44,7 @@
                             @if($brand['theme'] === 'salon' && !in_array($item->name, ['Női hajvágás', 'Hajfestés'], true))
                                 <span class="service-mark" aria-hidden="true">{{ Str::upper(Str::substr($item->name, 0, 1)) }}</span>
                             @else
-                            @include('components.showroom-photo', ['theme' => $brand['theme'], 'photo' => 'service-'.($brand['theme'] === 'salon' ? ($item->name === 'Hajfestés' ? 2 : 1) : $loop->index % 3 + 1), 'sizes' => '80px'])
+                            @include('components.showroom-photo', ['theme' => $brand['theme'], 'photo' => 'service-'.($brand['theme'] === 'salon' ? ($item->name === 'Hajfestés' ? 2 : 1) : $loop->index % 3 + 1), 'sizes' => '(min-width: 768px) 96px, 80px'])
                             @endif
                             @endif
                             <span class="service-card-copy"><strong>{{ $item->name }}</strong><small>{{ Str::limit($item->description, 70) }}</small><span>{{ $item->duration_minutes }} {{ __('booking.min') }} · <x-price :amount="$item->price" :kind="$item->price_kind" /></span></span></button>

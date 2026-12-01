@@ -1,5 +1,5 @@
 @extends('layouts.public')
-@section('title', $isDemoHub ? __('site.vendegfoglalas_es_szalonkezeles') : $brand['content']['home_title'])
+@section('title', $isDemoHub ? __('hub.seo_title') : $brand['content']['home_title'])
 @section('content')
 @if($isDemoHub)
     @include('public.home-demo')

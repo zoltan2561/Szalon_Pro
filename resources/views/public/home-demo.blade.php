@@ -39,9 +39,15 @@
             @foreach($profiles as $style => $label)
                 <img class="stage-photo" data-world-only="{{ $style }}" src="{{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }}" width="800" height="1000" alt="">
             @endforeach
-            <div class="stage-phone stage-phone-guest" role="img" aria-label="{{ __('site.foglalas') }}">
+            <div class="hub-slot-preview" role="img" aria-label="{{ __('showroom.sample_time') }} · 11:00">
                 @foreach($profiles as $style => $label)
-                    <span data-world-only="{{ $style }}" @if($style === 'salon') style="background-image:url('{{ asset('assets/hub-preview-01/guest-salon.webp') }}')" @else data-bg-src="{{ asset('assets/hub-preview-01/guest-'.$style.'.webp') }}" @endif></span>
+                    <div data-world-only="{{ $style }}" aria-hidden="true">
+                        <small>{{ __('showroom.'.$style.'_name') }}</small>
+                        <strong>{{ __('showroom.agenda_service.'.$style) }}</strong>
+                        <img src="{{ asset('assets/showroom-v171/'.$style.'/service-1-480.webp') }}" width="480" height="320" alt="">
+                        <b>{{ __('booking.available_times') }}</b>
+                        <div class="hub-slot-times"><time>09:30</time><time>11:00</time><time>14:30</time></div>
+                    </div>
                 @endforeach
             </div>
             <span class="stage-notice">22:48 · {{ __('hub.timeline.booking') }}</span>

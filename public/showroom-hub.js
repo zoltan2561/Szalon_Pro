@@ -35,10 +35,6 @@
     const selectWorld = (world, userAction = true) => {
         if (!worlds.includes(world)) return;
         hub.dataset.world = world;
-        hub.querySelectorAll(`[data-world-only="${world}"]`).forEach(element => {
-            if (element.dataset.src) element.src = element.dataset.src;
-            if (element.dataset.bgSrc) element.style.backgroundImage = `url("${element.dataset.bgSrc}")`;
-        });
         hub.querySelectorAll('[data-world-picker] input').forEach((input) => { input.checked = input.value === world; });
         cards.forEach((card) => {
             const active = card.dataset.worldCard === world;
@@ -75,15 +71,6 @@
     hub.addEventListener('pointerdown', () => { interacted = true; }, { once: true });
     hub.addEventListener('focusin', () => { interacted = true; }, { once: true });
     updateName();
-
-    window.addEventListener('load', () => {
-        const loadSecondary = () => {
-            hub.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
-            hub.querySelectorAll('[data-bg-src]').forEach((element) => { element.style.backgroundImage = `url("${element.dataset.bgSrc}")`; element.removeAttribute('data-bg-src'); });
-        };
-        if ('requestIdleCallback' in window) window.requestIdleCallback(loadSecondary);
-        else window.setTimeout(loadSecondary, 1000);
-    }, { once: true });
 
     if ('IntersectionObserver' in window && !reducedMotion.matches) {
         const observer = new IntersectionObserver((entries) => {

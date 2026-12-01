@@ -7,7 +7,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{ $salon->demo ? ($salon->theme === 'barber' ? __('site.barber_bemutato_hajvagas_szakalligazitas_online_idopontfoglalas_es_olvas') : ($salon->theme === 'nails' ? __('site.kormos_bemutato_manikur_gellakk_mukorom_es_online_idopontfoglalas_mintaa') : __('site.szalonpro_online_idopontfoglalo_es_szalonkezelo_fodraszatoknak_barberekn'))) : $salon->tagline }}"><meta name="referrer" content="no-referrer">@if($salon->demo)@include('components.demo-seo')@endif
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{ $isDemoHub ? __('hub.seo_description') : ($salon->demo ? ($salon->theme === 'barber' ? __('site.barber_bemutato_hajvagas_szakalligazitas_online_idopontfoglalas_es_olvas') : ($salon->theme === 'nails' ? __('site.kormos_bemutato_manikur_gellakk_mukorom_es_online_idopontfoglalas_mintaa') : __('site.szalonpro_online_idopontfoglalo_es_szalonkezelo_fodraszatoknak_barberekn'))) : $salon->tagline) }}"><meta name="referrer" content="no-referrer">@if($salon->demo)@include('components.demo-seo')@endif
     <title>@yield('title', $salon->name) · {{ $salon->demo ? 'SzalonPRO' : $salon->name }}</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/branding/favicon.png') }}">
     @if($salon->demo)
