@@ -73,14 +73,22 @@ class AppServiceProvider extends ServiceProvider
             $view->with('bookingInbox', app(BookingInbox::class)->summary(auth()->user()));
             $view->with('operationWarnings', auth()->user()?->role === 'owner' && ! auth()->user()->isDemoViewer() ? app(OperationsHealth::class)->warnings() : []);
         });
-        RateLimiter::for('login', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perMinute(5)->by(strtolower($r->input('email', '')).'|'.$r->ip())]);
+        RateLimiter::for('login', fn (Request $r) => [Limit::perMinute(5)->by($r->ip()), Limit::perMinute(5)->by(strtolower(is_string($r->input('email')) ? $r->input('email') : '').'|'.$r->ip())]);
         RateLimiter::for('booking', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
         RateLimiter::for('booking-form', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
         RateLimiter::for('waitlist-join', fn (Request $request) => [Limit::perHour(5)->by('waitlist-ip:'.$request->ip()), Limit::perHour(3)->by('waitlist-contact:'.hash('sha256', mb_strtolower((string) $request->input('email', $request->input('phone', '')))))]);
-        RateLimiter::for('booking-submission', fn (Request $request) => [
-            Limit::perMinute(8)->by('minute:'.$request->ip()),
-            Limit::perHour(30)->by('hour:'.$request->ip()),
-        ]);
+        RateLimiter::for('booking-submission', function (Request $request): array {
+            $limits = [
+                Limit::perMinute(8)->by('minute:'.$request->ip()),
+                Limit::perHour(30)->by('hour:'.$request->ip()),
+            ];
+            $email = $request->input('email');
+            if (is_string($email) && filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
+                $limits[] = Limit::perHour(6)->by('booking-recipient:'.hash('sha256', mb_strtolower(trim($email))));
+            }
+
+            return $limits;
+        });
         RateLimiter::for('password-reset-link', function (Request $request): array {
             $email = $request->input('email');
             $email = is_string($email) ? mb_strtolower(trim($email)) : '';
