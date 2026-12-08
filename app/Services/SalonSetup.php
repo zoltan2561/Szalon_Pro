@@ -34,6 +34,15 @@ class SalonSetup
         return count(array_filter($steps, fn (string $state): bool => $state !== 'done')) === 0;
     }
 
+    public function applyTemplate(Salon $salon, string $theme): void
+    {
+        if (! Service::where('active', true)->exists()) {
+            foreach ($this->template($theme, $salon->currency) as $index => $row) {
+                Service::create($row + ['category' => __('launch.'.$theme), 'sort_order' => $index + 1]);
+            }
+        }
+    }
+
     public function usablePrivacy(?string $privacy): bool
     {
         return filled($privacy) && ! Str::contains(Str::lower(Str::ascii($privacy)), ['bemutato tajekoztato', 'eles hasznalatra nem alkalmas']);

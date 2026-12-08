@@ -8,7 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
-class TenantReachability
+class TenantReachability implements TenantHostProbe
 {
     public static function label(?string $status): string
     {

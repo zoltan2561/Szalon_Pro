@@ -8,7 +8,9 @@ use App\Services\Branding;
 use App\Services\DemoAccess;
 use App\Services\OperationsHealth;
 use App\Services\TenantContext;
+use App\Services\TenantHostProbe;
 use App\Services\TenantPresenceVerifier;
+use App\Services\TenantReachability;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSending;
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(TenantContext::class);
+        $this->app->bind(TenantHostProbe::class, TenantReachability::class);
         $this->app->extend('validation.presence', fn ($verifier, $app) => new TenantPresenceVerifier($app['db']));
     }
 

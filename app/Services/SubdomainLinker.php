@@ -8,6 +8,19 @@ use RuntimeException;
 
 class SubdomainLinker
 {
+    public function isLinked(Tenant $tenant): bool
+    {
+        $configured = config('salon.subdomain_root');
+        $root = $configured ? realpath($configured) : false;
+        if (! $root || basename($root) !== 'public_html' || ! preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/D', $tenant->slug)
+            || $tenant->domain !== $tenant->slug.'.'.config('tenancy.base_domain')) {
+            return false;
+        }
+        $directory = $root.DIRECTORY_SEPARATOR.$tenant->slug;
+
+        return is_link($directory) && realpath($directory) === $root;
+    }
+
     public function link(Tenant $tenant, bool $dryRun): string
     {
         $slug = $tenant->slug;

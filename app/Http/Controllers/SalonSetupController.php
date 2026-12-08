@@ -90,11 +90,7 @@ class SalonSetupController extends Controller
                     }
 
                     $theme = $request->validate(['theme' => ['required', Rule::in(['salon', 'barber', 'nails'])]])['theme'];
-                    if (! Service::where('active', true)->exists()) {
-                        foreach ($setup->template($theme, $salon->currency) as $index => $row) {
-                            Service::create($row + ['category' => __('launch.'.$theme), 'sort_order' => $index + 1]);
-                        }
-                    }
+                    $setup->applyTemplate($salon, $theme);
                     break;
                 case 'staff':
                     $data = $request->validate(['name' => 'required|string|max:120']);

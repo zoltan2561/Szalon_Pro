@@ -2,8 +2,13 @@
 
 namespace App\Filament\SuperAdmin\Resources;
 
+use App\Models\Salon;
+use App\Models\Service;
 use App\Models\Tenant;
 use App\Services\OwnerInvitations;
+use App\Services\SalonSetup;
+use App\Services\TenantContext;
+use App\Services\TenantHostProbe;
 use App\Services\TenantReachability;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
@@ -11,11 +16,29 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class TenantOnboardingActions
 {
+    public static function applyTemplate(): Action
+    {
+        return Action::make('applyServiceTemplate')->label('Szakági sablon alkalmazása')
+            ->requiresConfirmation()
+            ->visible(fn (Tenant $record): bool => TenantReachability::canCheck($record) && ! Service::withoutGlobalScopes()->where('tenant_id', $record->id)->exists())
+            ->authorize(fn (Tenant $record): bool => TenantResource::canEdit($record))
+            ->action(function (Tenant $record): void {
+                abort_unless(TenantReachability::canCheck($record), 403);
+                app(TenantContext::class)->run($record, fn () => DB::transaction(function (): void {
+                    $salon = Salon::query()->lockForUpdate()->firstOrFail();
+                    if (! Service::exists()) {
+                        app(SalonSetup::class)->applyTemplate($salon, $salon->theme);
+                    }
+                }));
+            });
+    }
+
     public static function check(): Action
     {
         return Action::make('checkReachability')
@@ -23,7 +46,7 @@ class TenantOnboardingActions
             ->visible(fn (Tenant $record): bool => TenantReachability::canCheck($record))
             ->authorize(fn (Tenant $record): bool => TenantResource::canEdit($record))
             ->action(function (Tenant $record): void {
-                $status = app(TenantReachability::class)->check($record);
+                $status = app(TenantHostProbe::class)->check($record);
                 $notice = Notification::make()->title(TenantReachability::label($status))->body(TenantReachability::guidance($status));
                 ($status === 'ready' ? $notice->success() : $notice->warning())->send();
             });

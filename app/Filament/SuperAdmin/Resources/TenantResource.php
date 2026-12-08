@@ -12,6 +12,7 @@ use App\Services\SalonRegionalSettings;
 use App\Services\SalonSetup;
 use App\Services\SubdomainLinker;
 use App\Services\TenantContext;
+use App\Services\TenantLaunchChecklist;
 use App\Services\TenantProvisioner;
 use App\Services\TenantReachability;
 use Filament\Actions\Action;
@@ -21,10 +22,13 @@ use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -179,6 +183,20 @@ class TenantResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
+            Section::make('Indítási ellenőrzőlista')
+                ->visible(fn (Tenant $record): bool => (int) $record->id !== 1)
+                ->columnSpanFull()
+                ->schema([
+                    RepeatableEntry::make('launch_steps')
+                        ->hiddenLabel()->state(fn (Tenant $record): array => array_values(app(TenantLaunchChecklist::class)->steps($record)))
+                        ->grid(['default' => 1, 'lg' => 2])
+                        ->schema([
+                            TextEntry::make('title')->hiddenLabel()->weight(FontWeight::Bold),
+                            TextEntry::make('ready')->hiddenLabel()->badge()->formatStateUsing(fn (bool $state): string => $state ? 'Kész' : 'Hiányzik')
+                                ->color(fn (bool $state): string => $state ? 'success' : 'warning'),
+                            TextEntry::make('detail')->hiddenLabel(),
+                        ]),
+                ]),
             TextEntry::make('name')->label('Szalon'),
             TextEntry::make('domain')->label('Webcím')->url(fn (Tenant $record): string => $record->url())->openUrlInNewTab(),
             TextEntry::make('owner_email')->label('Tulajdonos')->state(fn (Tenant $record): ?string => OwnerInvitations::ownerQuery($record)->value('email')),
