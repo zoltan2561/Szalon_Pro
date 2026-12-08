@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'create_tenant' => 'Tenant létrehozása',
+    'closed' => 'A kérelem már lezárult.',
+    'occupied' => 'Ez az aldomain már foglalt.',
+
     'title' => 'Kérj próbát a szalonodnak',
     'intro' => 'Add meg a szalonod adatait. E-mailben egyeztetünk veled a próba indításáról.',
     'name' => 'Szalon neve',

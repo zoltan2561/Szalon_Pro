@@ -8,8 +8,10 @@ use App\Models\Tenant;
 use App\Models\TrialRequest;
 use App\Models\User;
 use App\Notifications\TrialRequestReceived;
+use App\Services\TenantProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class TrialRequestTest extends TestCase
@@ -66,6 +68,37 @@ class TrialRequestTest extends TestCase
         config(['salon.trial_requests' => false]);
         $this->post('http://localhost/proba', $this->payload())->assertNotFound();
         $this->assertDatabaseCount('trial_requests', 0);
+    }
+
+    public function test_only_central_admin_can_provision_an_open_request_once(): void
+    {
+        $request = TrialRequest::factory()->create();
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $this->assertFalse(TrialRequestResource::canEdit($request));
+        $user->forceFill(['is_super_admin' => true])->save();
+        $this->assertTrue(TrialRequestResource::canEdit($request));
+        $tenant = app(TenantProvisioner::class)->fromTrial($request);
+        $this->assertSame($tenant->id, $request->fresh()->tenant_id);
+        $this->assertDatabaseHas('trial_requests', ['id' => $request->id, 'status' => 'created']);
+        $this->assertDatabaseHas('salons', ['tenant_id' => $tenant->id, 'theme' => $request->theme]);
+        $this->assertNull($tenant->invite_sent_at);
+        $this->expectException(ValidationException::class);
+        app(TenantProvisioner::class)->fromTrial($request);
+    }
+
+    public function test_occupied_subdomain_preserves_the_request(): void
+    {
+        $trial = TrialRequest::factory()->create(['slug' => 'occupied']);
+        Tenant::factory()->create(['slug' => 'occupied']);
+        try {
+            app(TenantProvisioner::class)->fromTrial($trial);
+            $this->fail('Expected validation failure');
+        } catch (ValidationException $error) {
+            $this->assertArrayHasKey('slug', $error->errors());
+        }
+        $this->assertSame('new', $trial->fresh()->status);
+        $this->assertNull($trial->fresh()->tenant_id);
     }
 
     public function test_rate_limits_repeated_submissions(): void

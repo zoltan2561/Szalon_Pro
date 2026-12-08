@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Salon;
 use App\Models\Tenant;
+use App\Models\TrialRequest;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -36,6 +38,24 @@ class TenantProvisioner
 
             return $tenant;
         });
+    }
+
+    public function fromTrial(TrialRequest $trial): Tenant
+    {
+        try {
+            return DB::transaction(function () use ($trial): Tenant {
+                $request = TrialRequest::lockForUpdate()->findOrFail($trial->id);
+                if ($request->tenant_id || ! in_array($request->status, ['new', 'contacted'], true)) {
+                    throw ValidationException::withMessages(['status' => __('trial.closed')]);
+                }
+                $tenant = $this->create($request->slug, $request->name, $request->email, theme: $request->theme);
+                $request->forceFill(['status' => 'created', 'tenant_id' => $tenant->id])->save();
+
+                return $tenant;
+            }, 3);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['slug' => __('trial.occupied')]);
+        }
     }
 
     public static function slugRules(): array

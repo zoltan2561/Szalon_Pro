@@ -4,14 +4,20 @@ namespace App\Filament\SuperAdmin\Resources;
 
 use App\Filament\SuperAdmin\Resources\TrialRequestResource\Pages\ListTrialRequests;
 use App\Models\TrialRequest;
+use App\Services\TenantProvisioner;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 use UnitEnum;
 
 class TrialRequestResource extends Resource
@@ -42,9 +48,32 @@ class TrialRequestResource extends Resource
             TextColumn::make('theme')->label(__('trial.theme'))->formatStateUsing(fn (string $state): string => __('trial.themes.'.$state)),
             TextColumn::make('status')->label(__('trial.status'))->formatStateUsing(fn (string $state): string => __('trial.statuses.'.$state)),
         ])->filters([SelectFilter::make('status')->label(__('trial.status'))->options($statuses)])
-            ->recordActions([EditAction::make()->schema([
-                Select::make('status')->label(__('trial.status'))->options(fn (TrialRequest $record): array => $record->open_email === null ? array_intersect_key($statuses, array_flip(['created', 'rejected'])) : $statuses)->required()->in(TrialRequest::STATUSES),
-            ])]);
+            ->recordActions([
+                Action::make('createTenant')->label(__('trial.create_tenant'))->requiresConfirmation()
+                    ->authorize(fn (TrialRequest $record): bool => self::canEdit($record))
+                    ->visible(fn (TrialRequest $record): bool => in_array($record->status, ['new', 'contacted'], true) && ! $record->tenant_id)
+                    ->action(function (TrialRequest $record, Component $livewire): void {
+                        try {
+                            $tenant = app(TenantProvisioner::class)->fromTrial($record);
+                        } catch (ValidationException $exception) {
+                            Notification::make()->danger()->title($exception->validator->errors()->first())->send();
+
+                            return;
+                        }
+                        $livewire->redirect(TenantResource::getUrl('view', ['record' => $tenant]));
+                    }),
+                EditAction::make()->visible(fn (TrialRequest $record): bool => in_array($record->status, ['new', 'contacted'], true))
+                    ->schema([Select::make('status')->label(__('trial.status'))->options(array_intersect_key($statuses, array_flip(['new', 'contacted', 'rejected'])))->required()->in(['new', 'contacted', 'rejected'])])
+                    ->using(function (TrialRequest $record, array $data): TrialRequest {
+                        return DB::transaction(function () use ($record, $data): TrialRequest {
+                            $record = TrialRequest::lockForUpdate()->findOrFail($record->id);
+                            abort_unless(in_array($record->status, ['new', 'contacted'], true), 409);
+                            $record->update(['status' => $data['status']]);
+
+                            return $record;
+                        });
+                    }),
+            ]);
     }
 
     public static function getPages(): array

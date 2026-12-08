@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'create_tenant' => 'Create tenant',
+    'closed' => 'This request is already closed.',
+    'occupied' => 'This subdomain is already in use.',
+
     'title' => 'Request a salon trial',
     'intro' => 'Tell us about your salon. We’ll email you to arrange your trial.',
     'name' => 'Salon name',
