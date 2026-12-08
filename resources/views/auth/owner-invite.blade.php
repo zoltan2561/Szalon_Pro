@@ -13,6 +13,7 @@
             <label>{{ __('authui.repeat') }}<input type="password" name="password_confirmation" autocomplete="new-password" minlength="12" maxlength="200" required></label>
             <button class="button full">{{ __('authui.save_login') }}</button>
         </form>
+        @include('components.support-contact')
     </div>
 </section>
 @endsection

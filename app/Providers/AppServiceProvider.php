@@ -6,15 +6,19 @@ use App\Models\Salon;
 use App\Services\BookingInbox;
 use App\Services\Branding;
 use App\Services\DemoAccess;
+use App\Services\OperationsAlerts;
 use App\Services\OperationsHealth;
 use App\Services\TenantContext;
 use App\Services\TenantHostProbe;
 use App\Services\TenantPresenceVerifier;
 use App\Services\TenantReachability;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Http\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,12 +30,16 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(TenantContext::class);
+        $this->app->singleton(OperationsAlerts::class);
         $this->app->bind(TenantHostProbe::class, TenantReachability::class);
         $this->app->extend('validation.presence', fn ($verifier, $app) => new TenantPresenceVerifier($app['db']));
     }
 
     public function boot(): void
     {
+        Event::listen(MessageLogged::class, [OperationsAlerts::class, 'logged']);
+        Event::listen(ScheduledTaskFailed::class, [OperationsAlerts::class, 'scheduled']);
+        Event::listen(JobFailed::class, [OperationsAlerts::class, 'failedJob']);
         Paginator::defaultView('components.pagination');
 
         Event::listen(MessageSending::class, function (MessageSending $event): ?bool {

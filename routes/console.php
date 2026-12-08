@@ -46,5 +46,6 @@ if (config('salon.trial_requests')) {
 }
 Schedule::command('salon:sms-notify')->everyMinute()->withoutOverlapping();
 Schedule::command('salon:google-sync')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('salon:operations-summary')->dailyAt('07:00')->timezone('Europe/Budapest')->when(fn (): bool => (bool) config('salon.alert_summary') && filled(config('salon.alert_email')));
 Schedule::command('salon:backup')->dailyAt('02:15')->withoutOverlapping();
 Schedule::command('salon:prune-backups --days=30')->weeklyOn(7, '03:15')->timezone('UTC')->withoutOverlapping();

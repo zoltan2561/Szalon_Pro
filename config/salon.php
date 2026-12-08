@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'alert_email' => env('SALON_ALERT_EMAIL'),
+    'alert_summary' => env('SALON_ALERT_SUMMARY', false),
+    'support_email' => env('SALON_SUPPORT_EMAIL'),
+    'support_phone' => env('SALON_SUPPORT_PHONE'),
     'trial_requests' => env('SALON_TRIAL_REQUESTS', false),
     'version' => '1.8.0',
     'subdomain_placeholder_sha256' => env('SALON_SUBDOMAIN_PLACEHOLDER_SHA256'),
