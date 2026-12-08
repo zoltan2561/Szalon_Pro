@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="{{ app()->getLocale() }}"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    @unless($salon->demo) @include('components.tenant-seo') @endunless
     <meta name="robots" content="noindex"><title>{{ __('site.hamarosan_nyitunk') }} {{ $salon->name }}</title>
     <link rel="stylesheet" href="{{ asset('fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('industry.css').'?v='.filemtime(public_path('industry.css')) }}">

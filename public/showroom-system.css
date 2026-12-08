@@ -343,3 +343,16 @@
     font-family: var(--body-font);
     font-weight: var(--ui-weight);
 }
+
+@font-face {
+    font-family: 'Salon display fallback';
+    src: local('Georgia');
+    size-adjust: 89%;
+}
+@font-face {
+    font-family: 'Barber display fallback';
+    src: local('Arial Bold'), local('Arial');
+    font-weight: 700;
+    size-adjust: 68%;
+}
+[data-showroom-home].barber .atelier-title h1 { font-family: 'Barlow Condensed', 'Barber display fallback', sans-serif; }

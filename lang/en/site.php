@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'opening_share_note' => 'Once the salon opens, you can find its services and available appointments on this page.',
+    'footer_navigation' => 'Footer navigation',
     'hetfo' => 'Monday',
     'kedd' => 'Tuesday',
     'szerda' => 'Wednesday',

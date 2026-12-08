@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'opening_share_note' => 'A szalon szolgáltatásait és a foglalható időpontokat a megnyitás után ezen az oldalon találod.',
+    'footer_navigation' => 'Láblécmenü',
     'hetfo' => 'Hétfő',
     'kedd' => 'Kedd',
     'szerda' => 'Szerda',

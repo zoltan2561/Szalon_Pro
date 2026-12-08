@@ -7,12 +7,43 @@ use App\Models\Service;
 use App\Models\User;
 use App\Services\TenantContext;
 use App\Services\TenantProvisioner;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SalonPreparationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_customer_sharing_uses_tenant_canonical_and_public_fields(): void
+    {
+        Salon::factory()->create(['demo' => true]);
+        $tenant = app(TenantProvisioner::class)->create('kozmetika', 'Kozmetika', 'private@example.test');
+        app(TenantContext::class)->run($tenant, function (): void {
+            Salon::current()->update([
+                'published' => true, 'address' => '4833 Tiszaadony, Minta utca 1.',
+                'about' => 'Szemöldökformázás és arcápolás.', 'phone' => '', 'hero_image' => 'branding/hero.webp',
+            ]);
+            Service::factory()->create();
+        });
+
+        foreach (['/', '/foglalas'] as $path) {
+            $html = $this->get($tenant->url().$path.'?lang=hu')->assertOk()->getContent();
+            $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+            $schema = json_decode($document->querySelector('script[type="application/ld+json"]')->textContent, true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame('BeautySalon', $schema['@type']);
+            $this->assertSame('https://schema.org', $schema['@context']);
+            $this->assertArrayNotHasKey('telephone', $schema);
+            $this->assertSame('4833 Tiszaadony, Minta utca 1.', $schema['address']);
+            $this->assertSame(rtrim($tenant->url().$path, '/'), rtrim($document->querySelector('link[rel=canonical]')->getAttribute('href'), '/'));
+            $this->assertStringEndsWith('/branding/hero.webp', $schema['image']);
+            $this->assertSame('Kozmetika · Tiszaadony', $document->querySelector('meta[property="og:title"]')->getAttribute('content'));
+            $description = $document->querySelector('meta[name=description]')->getAttribute('content');
+            $this->assertSame($description, $document->querySelector('meta[property="og:description"]')->getAttribute('content'));
+            $this->assertGreaterThanOrEqual(110, mb_strlen($description));
+            $this->assertLessThanOrEqual(160, mb_strlen($description));
+        }
+    }
 
     public function test_new_customer_has_no_invented_opening_hours_or_public_owner_email(): void
     {

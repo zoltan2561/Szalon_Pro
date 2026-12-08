@@ -29,3 +29,7 @@ body.public.premium.public-home .hero.hero-without-image :is(.hero-actions,.hero
  .public.public-home { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
  .public.public-home section[id] { scroll-margin-block:72px 96px; }
 }
+
+.public .public-header .brand, .public .public-footer a, .public .contact-section a.contact-line,
+.public .desktop-nav > a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.public.premium.font-serif { --heading-face: 'Cormorant Garamond', 'Salon display fallback', Georgia, serif; }

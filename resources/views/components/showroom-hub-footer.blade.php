@@ -5,7 +5,7 @@
                 <a class="hub-wordmark" href="{{ route('home') }}">SzalonPRO</a>
                 <p>{{ __('site.vendegfoglalas_es_napi_szalonkezeles_a_sajat_arculatoddal') }}</p>
             </div>
-            <nav aria-label="{{ __('site.fomenu') }}">
+            <nav aria-label="{{ __('site.footer_navigation') }}">
                 <a href="#szakagak">{{ __('site.szakagi_demok') }}</a>
                 <a href="#sajat-arculat">{{ __('site.tulajdonosi_bemutato') }}</a>
                 <a href="{{ route('login') }}">{{ $brand['content']['footer_login'] }}</a>

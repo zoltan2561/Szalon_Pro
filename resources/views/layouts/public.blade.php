@@ -7,12 +7,24 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{ $isDemoHub ? __('hub.seo_description') : ($salon->demo ? ($salon->theme === 'barber' ? __('site.barber_bemutato_hajvagas_szakalligazitas_online_idopontfoglalas_es_olvas') : ($salon->theme === 'nails' ? __('site.kormos_bemutato_manikur_gellakk_mukorom_es_online_idopontfoglalas_mintaa') : __('site.szalonpro_online_idopontfoglalo_es_szalonkezelo_fodraszatoknak_barberekn'))) : $salon->tagline) }}"><meta name="referrer" content="{{ request()->routeIs('home') && request()->getHost() === 'szalon.pro' && ! request()->query() ? 'strict-origin-when-cross-origin' : 'no-referrer' }}">@if($salon->demo)@include('components.demo-seo')@endif
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    @if(! $salon->demo && request()->routeIs('home', 'booking.form'))
+        @include('components.tenant-seo')
+    @else
+        <meta name="description" content="{{ $isDemoHub ? __('hub.seo_description') : ($salon->demo ? ($salon->theme === 'barber' ? __('site.barber_bemutato_hajvagas_szakalligazitas_online_idopontfoglalas_es_olvas') : ($salon->theme === 'nails' ? __('site.kormos_bemutato_manikur_gellakk_mukorom_es_online_idopontfoglalas_mintaa') : __('site.szalonpro_online_idopontfoglalo_es_szalonkezelo_fodraszatoknak_barberekn'))) : $salon->tagline) }}">
+    @endif
+    <meta name="referrer" content="{{ request()->routeIs('home') && request()->getHost() === 'szalon.pro' && ! request()->query() ? 'strict-origin-when-cross-origin' : 'no-referrer' }}">@if($salon->demo)@include('components.demo-seo')@endif
     <title>@yield('title', $salon->name) · {{ $salon->demo ? 'SzalonPRO' : $salon->name }}</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/branding/favicon.png') }}">
+    @if(request()->routeIs('home') && ($isDemoHub || (! $salon->demo && $brand['theme'] !== 'barber')))
+        @foreach([400, 500] as $weight)
+            <link rel="preload" as="font" type="font/woff2" href="{{ asset('assets/fonts/jost-latin-'.$weight.'-normal.woff2') }}" crossorigin>
+        @endforeach
+    @endif
     @if($salon->demo)
         @if($isDemoHub)
             <link rel="preload" as="font" type="font/woff2" href="{{ asset('assets/fonts/cormorant-garamond-latin-500-normal.woff2') }}" crossorigin>
+            <link rel="preload" as="font" type="font/woff2" href="{{ asset('assets/fonts/cormorant-garamond-latin-500-italic.woff2') }}" crossorigin>
         @endif
         @php
             $styles = ['showroom-system.css'];
@@ -60,7 +72,7 @@
 @endif
 @unless(request()->routeIs('login', 'owner-invite.*', 'password.*'))
 @if($salon->demo && !$isDemoHub && !$isShowroomBooking && !request()->routeIs('home'))
-<div class="demo-flow-bar wrap"><span>{{ __('site.bemutato') }} {{ $brand['label'] }}</span><a href="{{ $demoGuestHomeUrl }}">{{ __('site.vissza_a_bemutatohoz') }} <x-icon name="arrow-right" /></a></div>
+<aside class="demo-flow-bar wrap" aria-label="{{ __('site.bemutato') }}"><span>{{ __('site.bemutato') }} {{ $brand['label'] }}</span><a href="{{ $demoGuestHomeUrl }}">{{ __('site.vissza_a_bemutatohoz') }} <x-icon name="arrow-right" /></a></aside>
 @endif
 @if($isDemoHub)
     @include('components.showroom-hub-header')
@@ -109,7 +121,7 @@
 @endif
 @endunless
 @unless($isDemoHub || request()->routeIs('booking.*', 'waitlist.*', 'vouchers.*', 'login', 'privacy', 'password.*', 'owner-invite.*'))
-<div class="mobile-booking-bar"><span>@if($isShowroomGuestHome){{ __('showroom.sample_time') }}<br><b>11:00</b>@else{{ $brand['content']['mobile_cta'] }}@endif</span><a class="button" href="{{ route('booking.form') }}">{{ $brand['cta_label'] }} <x-icon name="arrow-right" /></a></div>
+<aside class="mobile-booking-bar" aria-label="{{ $brand['content']['nav_booking'] }}"><span>@if($isShowroomGuestHome){{ __('showroom.sample_time') }}<br><b>11:00</b>@else{{ $brand['content']['mobile_cta'] }}@endif</span><a class="button" href="{{ route('booking.form') }}">{{ $brand['cta_label'] }} <x-icon name="arrow-right" /></a></aside>
 @endunless
 @if($salon->demo && !$isDemoHub && !request()->routeIs('login'))</div>@endif
 @unless(request()->routeIs('home'))<script src="{{ asset('localized-fields.js').'?v='.substr(hash_file('sha256', public_path('localized-fields.js')), 0, 12) }}" defer></script>@endunless

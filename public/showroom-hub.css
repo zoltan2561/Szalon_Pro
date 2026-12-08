@@ -214,3 +214,11 @@
     .showroom-hub .hub-shot:is(:hover, :focus-visible) { transform: translateY(-4px); }
     @keyframes studio-print-in { from { opacity: .65; transform: translateY(10px); } }
 }
+
+.showroom-hub[data-world=barber] .hub-browser-page {
+    --world-button: #E3B778;
+    --world-button-text: #1B1C18;
+}
+.hub-market-stack b[data-preview-monogram] { background: var(--world-button); color: var(--world-button-text, #fffdfb); }
+.demo-hub :is(.hub-wordmark, .hub-footer a) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.demo-hub .stage-copy h1 { font-family: 'Cormorant Garamond', 'Salon display fallback', Georgia, serif; }
