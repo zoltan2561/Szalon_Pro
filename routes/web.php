@@ -82,7 +82,6 @@ Route::prefix('admin')->middleware('admin')->name('admin.')->group(function (): 
     Route::get('/foglalasi-jelzesek', [BookingInboxController::class, 'index'])->middleware('throttle:120,1')->name('inbox.index');
     Route::post('/foglalasi-jelzesek/olvasott', [BookingInboxController::class, 'read'])->name('inbox.read');
     Route::post('/foglalasi-jelzesek/{notification}/megnyitas', [BookingInboxController::class, 'open'])->whereUuid('notification')->name('inbox.open');
-    Route::post('/proba', TrialRequestController::class)->middleware([EnsureCentralHost::class, 'throttle:5,60'])->name('trial.store');
     Route::get('/', [AdminController::class, 'today'])->name('today');
     Route::post('/fiok/nyelv', [AccountController::class, 'updateLocale'])->name('account.locale');
     Route::get('/naptar', [AdminController::class, 'today'])->name('calendar');
@@ -116,7 +115,6 @@ Route::prefix('admin')->middleware('admin')->name('admin.')->group(function (): 
     Route::post('/google-naptar/{connection}/bontas', [GoogleCalendarController::class, 'disconnect'])->name('google.disconnect');
     Route::middleware('admin:owner')->group(function (): void {
         Route::prefix('inditas')->controller(SalonSetupController::class)->group(function (): void {
-            Route::post('/proba', TrialRequestController::class)->middleware([EnsureCentralHost::class, 'throttle:5,60'])->name('trial.store');
             Route::get('/', 'index')->name('launch');
             Route::get('/udvozlet', 'index')->name('launch.welcome');
             Route::get('/megosztas', 'index')->name('launch.share');

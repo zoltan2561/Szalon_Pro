@@ -224,6 +224,7 @@
 .demo-hub .stage-copy h1 { font-family: 'Cormorant Garamond', 'Salon display fallback', Georgia, serif; }
 
 .hub-trial { background:var(--paper,#fff); color:var(--ink,#252923); }
+.hub-trial h2 + p { margin-block-start:clamp(1rem,2vw,1.5rem); }
 .hub-trial form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem 1.5rem; max-width:52rem; margin-top:1.5rem; }
 .hub-trial label { display:grid; gap:.4rem; }
 .hub-trial :is(input:not([type=checkbox]),select) { width:100%; min-height:44px; padding:.65rem .8rem; border:1px solid currentColor; border-radius:.4rem; background:var(--paper,#fff); color:inherit; font:inherit; }
