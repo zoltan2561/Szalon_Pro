@@ -21,6 +21,9 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^(?:public/)?assets/(?:fonts/[^/]+\.woff2|(?:showroom-v171|hub-admin-03)/.+\.webp)$ - [E=stable_asset:1]
+
     # Match the query string itself, independently of client-supplied headers.
     RewriteCond %{REQUEST_FILENAME} -f
     RewriteCond %{QUERY_STRING} (?:^|&)v=[A-Za-z0-9._-]+(?:&|$)
@@ -33,15 +36,11 @@
 </IfModule>
 
 <IfModule mod_headers.c>
-    <IfModule mod_setenvif.c>
-        SetEnvIf Request_URI "^/(public/)?assets/fonts/[^/]+\.woff2$" stable_asset
-        SetEnvIf Request_URI "^/(public/)?assets/(showroom-v171|hub-admin-03)/.+\.webp$" stable_asset
-        <FilesMatch "\.(woff2|webp)$">
-            Header onsuccess set Cache-Control "public, max-age=31536000, immutable" env=stable_asset
-        </FilesMatch>
-    </IfModule>
+    <FilesMatch "\.(woff2|webp)$">
+        Header set Cache-Control "public, max-age=31536000, immutable" env=stable_asset
+    </FilesMatch>
 
     <FilesMatch "^(?!fonts\.css$).+\.(css|js)$">
-        Header onsuccess set Cache-Control "public, max-age=31536000, immutable" env=versioned_stylescript
+        Header set Cache-Control "public, max-age=31536000, immutable" env=versioned_stylescript
     </FilesMatch>
 </IfModule>
