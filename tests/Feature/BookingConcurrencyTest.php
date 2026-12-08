@@ -39,7 +39,7 @@ $kernel->bootstrap();
 $start = \Carbon\CarbonImmutable::parse($argv[5].' 10:00', 'Europe/Budapest');
 $request = \Illuminate\Http\Request::create('http://localhost/foglalas', 'POST', [
  'service_id' => (int) $argv[3], 'slot' => $argv[4].'|'.$start->toIso8601String(),
- 'name' => 'HTTP Race', 'email' => 'race@example.test', 'terms' => 1,
+ 'name' => 'HTTP Race', 'email' => 'race-'.$argv[6].'@example.test', 'terms' => 1,
  'request_key' => \Illuminate\Support\Str::uuid()->toString(),
 ], [], [], ['REMOTE_ADDR' => '192.0.2.'.$argv[6], 'HTTP_REFERER' => 'http://localhost/foglalas', 'HTTP_ACCEPT' => 'text/html']);
 file_put_contents($argv[1].'.ready.'.$argv[2], 'ready');
