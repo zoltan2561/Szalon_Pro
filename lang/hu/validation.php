@@ -162,6 +162,7 @@ return [
         ],
     ],
     'attributes' => [
+        'consent' => 'adatkezelési hozzájárulás',
         'days' => 'nyitvatartási napok',
         'days.*' => 'nyitvatartási nap',
         'mode' => 'módosítás módja',
