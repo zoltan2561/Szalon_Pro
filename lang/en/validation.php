@@ -198,6 +198,7 @@ return [
     */
 
     'attributes' => [
+        'consent' => 'consent to data processing',
         'days' => 'opening days',
         'days.*' => 'opening day',
         'mode' => 'change method',
