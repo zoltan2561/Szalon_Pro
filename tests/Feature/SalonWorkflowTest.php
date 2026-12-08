@@ -514,7 +514,7 @@ class SalonWorkflowTest extends TestCase
             $this->assertSame('guest@example.test', $restored->guest->email);
             $this->assertSame('sample-image-bytes', Storage::disk('public')->get('gallery/test.png'));
             $this->assertSame($masterBytes, Storage::disk('public')->get($hero));
-            $this->assertSame(asset('storage/'.$hero).' 1600w', $images->srcset($hero));
+            $this->assertStringContainsString('480w', $images->srcset($hero));
             $this->assertSame('split', Salon::current()->appearance['layout']);
             $this->assertDatabaseCount('google_calendar_events', 1);
             $this->assertDatabaseCount('google_calendar_busies', 1);

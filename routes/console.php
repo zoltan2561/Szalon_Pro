@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Tenant;
 use App\Services\AutomaticBookingCompletion;
 use App\Services\NotificationSender;
 use App\Services\OperationsHealth;
@@ -44,5 +43,5 @@ Schedule::command('salon:waitlist-offers')->everyMinute()->withoutOverlapping();
 Schedule::command('queue:work database --queue=password-resets --stop-when-empty --max-time=50 --tries=1')->everyMinute()->withoutOverlapping();
 Schedule::command('salon:sms-notify')->everyMinute()->withoutOverlapping();
 Schedule::command('salon:google-sync')->everyFiveMinutes()->withoutOverlapping();
-Schedule::command('salon:backup')->dailyAt('02:15')->when(fn (): bool => Tenant::count() <= 1)->withoutOverlapping();
+Schedule::command('salon:backup')->dailyAt('02:15')->withoutOverlapping();
 Schedule::command('salon:prune-backups --days=30')->weeklyOn(7, '03:15')->timezone('UTC')->withoutOverlapping();

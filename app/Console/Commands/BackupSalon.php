@@ -2,13 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Booking;
-use App\Models\Salon;
-use App\Models\Tenant;
 use Illuminate\Console\Command;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class BackupSalon extends Command
@@ -28,58 +27,95 @@ class BackupSalon extends Command
 
     public const TABLES = [...self::V4_TABLES, 'notifications'];
 
+    public const SHARED_TABLES = ['tenants', ...self::TABLES, 'salon_regional_changes', 'tenant_impersonations'];
+
+    public const PUBLIC_MEDIA_PATTERN = '#^(?:tenants/[0-9]+/)?(?:branding|gallery)/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$#D';
+
     protected $signature = 'salon:backup {--path= : Titkosított mentés célfájlja}';
 
     protected $description = 'Tranzakciós, titkosított adatmentés; a visszaállításhoz az eredeti APP_KEY szükséges';
 
     public function handle(): int
     {
-        if (Tenant::count() > 1) {
-            $this->info('A többtenantos telepítés mentését a tárhely végzi; a régi szalonmentés kihagyva.');
-
-            return self::SUCCESS;
-        }
-        $path = $this->option('path') ?: config('salon.backup_directory').'/'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(4)).'.backup';
-        if (file_exists($path)) {
-            $this->error('A célfájl már létezik.');
+        try {
+            return $this->backup();
+        } catch (\Throwable $error) {
+            $reason = $error instanceof QueryException
+                ? ($error->getPrevious()?->getMessage() ?? 'Adatbázishiba')
+                : $error->getMessage();
+            Log::error('salon:backup sikertelen: '.$reason);
+            $this->error('A mentés sikertelen: '.$reason);
 
             return self::FAILURE;
         }
+    }
+
+    private function backup(): int
+    {
+        $path = $this->option('path') ?: config('salon.backup_directory').'/'.now()->format('Ymd-His').'-'.bin2hex(random_bytes(4)).'.backup';
+        if (file_exists($path)) {
+            throw new \RuntimeException('A célfájl már létezik.');
+        }
         $snapshot = DB::transaction(function (): array {
-            Salon::whereKey(1)->increment('lock_version');
             $tables = [];
-            foreach (self::TABLES as $table) {
+            foreach (self::SHARED_TABLES as $table) {
                 $tables[$table] = DB::table($table)->get()->map(fn ($r) => (array) $r)->all();
             }
             $media = [];
-            $salon = Salon::current();
-            foreach (array_unique(array_filter(array_merge([$salon->logo, $salon->hero_image], $salon->gallery ?? []))) as $file) {
-                if (! preg_match('#^(branding|gallery)/[A-Za-z0-9]+\.(jpg|jpeg|png|webp)$#', $file)) {
-                    throw new \RuntimeException('Invalid media path');
+            foreach ($tables['salons'] as $salon) {
+                $gallery = json_decode($salon['gallery'] ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+                foreach (array_filter([$salon['logo'], $salon['hero_image'], ...($gallery ?? [])]) as $file) {
+                    if (! preg_match(self::PUBLIC_MEDIA_PATTERN, $file)) {
+                        throw new \RuntimeException('Érvénytelen márkaképútvonal: '.$file);
+                    }
+                    $media[$file] = $this->readMedia('public', $file);
+                    if (preg_match('/^r\d+x[A-Za-z0-9]{40}\.webp$/D', basename($file))) {
+                        foreach ([480, 800] as $width) {
+                            $variant = substr($file, 0, -5).'-'.$width.'.webp';
+                            if (Storage::disk('public')->exists($variant)) {
+                                $media[$variant] = $this->readMedia('public', $variant);
+                            }
+                        }
+                    }
                 }
-                $media[$file] = base64_encode(Storage::disk('public')->get($file));
             }
 
             $privateMedia = [];
-            foreach (Booking::whereNotNull('work_photos')->get() as $booking) {
-                foreach ($booking->work_photos ?? [] as $file) {
-                    if (! preg_match('#^visit-photos/'.$booking->id.'/[A-Za-z0-9]+\.(jpg|jpeg|png|webp)$#', $file) || ! Storage::disk('local')->exists($file)) {
+            foreach ($tables['bookings'] as $booking) {
+                foreach (json_decode($booking['work_photos'] ?? '[]', true, flags: JSON_THROW_ON_ERROR) ?? [] as $file) {
+                    if (! preg_match('#^visit-photos/'.$booking['id'].'/[A-Za-z0-9]+\.(jpg|jpeg|png|webp)$#', $file) || ! Storage::disk('local')->exists($file)) {
                         throw new \RuntimeException('Invalid private media path');
                     }
-                    $privateMedia[$file] = base64_encode(Storage::disk('local')->get($file));
+                    $privateMedia[$file] = $this->readMedia('local', $file);
                 }
             }
 
-            return ['format' => 5, 'created_at' => now()->toIso8601String(), 'tables' => $tables, 'media' => $media, 'private_media' => $privateMedia];
+            return ['format' => 6, 'created_at' => now()->toIso8601String(), 'tables' => $tables, 'media' => $media, 'private_media' => $privateMedia];
         }, 5);
         File::ensureDirectoryExists(dirname($path));
-        if (file_put_contents($path, Crypt::encryptString(json_encode($snapshot, JSON_THROW_ON_ERROR)), LOCK_EX) === false) {
-            $this->error('A mentés írása sikertelen.');
-
-            return self::FAILURE;
+        $encrypted = Crypt::encryptString(json_encode($snapshot, JSON_THROW_ON_ERROR));
+        $temporary = tempnam(dirname($path), '.backup-');
+        try {
+            if ($temporary === false || file_put_contents($temporary, $encrypted) !== strlen($encrypted) || ! link($temporary, $path)) {
+                throw new \RuntimeException('A mentés írása sikertelen.');
+            }
+        } finally {
+            if ($temporary !== false) {
+                unlink($temporary);
+            }
         }
         $this->info('A titkosított mentés elkészült: '.$path);
 
         return self::SUCCESS;
+    }
+
+    private function readMedia(string $disk, string $file): string
+    {
+        $contents = Storage::disk($disk)->get($file);
+        if ($contents === null) {
+            throw new \RuntimeException('Hiányzó médiafájl: '.$file);
+        }
+
+        return base64_encode($contents);
     }
 }

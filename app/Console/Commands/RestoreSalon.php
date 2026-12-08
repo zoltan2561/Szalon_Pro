@@ -16,12 +16,12 @@ class RestoreSalon extends Command
 
     public function handle(): int
     {
-        if (Tenant::count() > 1) {
+        if (Tenant::where('id', '!=', 1)->exists() || Tenant::whereKey(1)->where(fn ($query) => $query->where('slug', '!=', 'demo')->orWhere('name', '!=', 'Meglévő bemutató'))->exists()) {
             $this->error('A régi szalon-visszaállítás közös ügyféladatbázison nem használható. Kövesd a teljes adatbázis- és fájlmentés üzemeltetői visszaállítási eljárását.');
 
             return self::FAILURE;
         }
-        foreach (BackupSalon::TABLES as $table) {
+        foreach (array_diff(BackupSalon::SHARED_TABLES, ['tenants']) as $table) {
             if (DB::table($table)->exists()) {
                 $this->error('A cél nem üres. Külön, üres helyre állíts vissza; meglévő adatot nem írunk felül.');
 
@@ -38,12 +38,13 @@ class RestoreSalon extends Command
                 3 => BackupSalon::V3_TABLES,
                 4 => BackupSalon::V4_TABLES,
                 5 => BackupSalon::TABLES,
+                6 => BackupSalon::SHARED_TABLES,
                 default => null,
             };
             if ($tables === null || ! isset($snapshot['tables']) || array_keys($snapshot['tables']) !== $tables) {
                 throw new \RuntimeException('format');
             }
-            if (in_array($snapshot['format'] ?? null, [4, 5], true)) {
+            if (in_array($snapshot['format'] ?? null, [4, 5, 6], true)) {
                 $referenced = [];
                 foreach ($snapshot['tables']['bookings'] as $booking) {
                     foreach (json_decode($booking['work_photos'] ?? '[]', true, flags: JSON_THROW_ON_ERROR) ?? [] as $path) {
@@ -62,7 +63,7 @@ class RestoreSalon extends Command
                 }
             }
             foreach ($snapshot['media'] ?? [] as $path => $contents) {
-                if (! preg_match('#^(branding|gallery)/[A-Za-z0-9]+\.(jpg|jpeg|png|webp)$#', $path) || Storage::disk('public')->exists($path) || base64_decode($contents, true) === false) {
+                if (! preg_match(BackupSalon::PUBLIC_MEDIA_PATTERN, $path) || Storage::disk('public')->exists($path) || base64_decode($contents, true) === false) {
                     throw new \RuntimeException('media');
                 }
             }
@@ -84,6 +85,9 @@ class RestoreSalon extends Command
                 $created[] = ['disk' => 'local', 'path' => $path];
             }
             DB::transaction(function () use ($snapshot, $tables): void {
+                if ($snapshot['format'] === 6) {
+                    DB::table('tenants')->where('id', 1)->delete();
+                }
                 foreach ($tables as $table) {
                     foreach (array_chunk($snapshot['tables'][$table], 50) as $rows) {
                         DB::table($table)->insert($rows);

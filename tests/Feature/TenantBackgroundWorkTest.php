@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Console\Commands\BackupSalon;
 use App\Models\OutboxMessage;
 use App\Models\Salon;
 use App\Models\Tenant;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -127,19 +129,38 @@ class TenantBackgroundWorkTest extends TestCase
         $this->assertArrayHasKey('password_reset_queue', $health->warnings());
     }
 
-    public function test_legacy_backup_skips_shared_installations_and_restore_stays_closed(): void
+    public function test_scheduled_backup_restores_two_tenants_into_an_empty_database(): void
     {
-        Salon::factory()->create();
-        $this->newTenant('vanessa');
-        $path = storage_path('framework/tenant-backup-must-not-exist.backup');
+        Salon::factory()->create(['name' => 'First']);
+        $tenant = $this->newTenant('second');
+        app(TenantContext::class)->run($tenant, fn () => Salon::factory()->create(['name' => 'Second']));
+        $path = storage_path('framework/'.Str::uuid().'.backup');
+        try {
+            $this->artisan('salon:backup', ['--path' => $path])->assertSuccessful();
+            $this->artisan('salon:restore', ['path' => $path])->assertFailed();
+            foreach (array_reverse(BackupSalon::SHARED_TABLES) as $table) {
+                DB::table($table)->delete();
+            }
+            $this->artisan('salon:restore', ['path' => $path])->assertSuccessful();
+            $this->assertDatabaseHas('salons', ['tenant_id' => 1, 'name' => 'First']);
+            $this->assertDatabaseHas('salons', ['tenant_id' => $tenant->id, 'name' => 'Second']);
+            $event = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains($event->command ?? '', 'salon:backup'));
+            $this->assertTrue($event->filtersPass(app()));
+        } finally {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
 
-        $this->artisan('salon:backup', ['--path' => $path])->assertSuccessful();
+    public function test_backup_reports_database_outage_without_creating_file(): void
+    {
+        DB::shouldReceive('transaction')->once()->andThrow(new \PDOException('SQLSTATE[HY000] [2002] Connection refused'));
+        Log::shouldReceive('error')->once()->withArgs(fn (string $message) => str_contains($message, '2002'));
+        $path = storage_path('framework/'.Str::uuid().'.backup');
+        $this->artisan('salon:backup', ['--path' => $path])->expectsOutputToContain('Connection refused')->assertFailed();
         $this->assertFileDoesNotExist($path);
-        $this->artisan('salon:restore', ['path' => $path])->assertFailed();
-
-        $backupEvent = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains($event->command ?? '', 'salon:backup'));
-        $this->assertNotNull($backupEvent);
-        $this->assertFalse($backupEvent->filtersPass(app()));
+        DB::clearResolvedInstance('db');
     }
 
     #[DataProvider('scheduledCommands')]

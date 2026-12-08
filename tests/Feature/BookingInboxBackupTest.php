@@ -24,7 +24,7 @@ class BookingInboxBackupTest extends TestCase
             $this->artisan('salon:backup', ['--path' => $path])->assertSuccessful();
             $snapshot = json_decode(Crypt::decryptString(file_get_contents($path)), true, 512, JSON_THROW_ON_ERROR);
             $snapshot['format'] = 4;
-            unset($snapshot['tables']['notifications']);
+            $snapshot['tables'] = array_intersect_key($snapshot['tables'], array_flip(BackupSalon::V4_TABLES));
             file_put_contents($path, Crypt::encryptString(json_encode($snapshot, JSON_THROW_ON_ERROR)));
             foreach (array_reverse(BackupSalon::TABLES) as $table) {
                 DB::table($table)->delete();
