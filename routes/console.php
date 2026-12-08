@@ -41,7 +41,8 @@ Artisan::command('salon:waitlist-offers', function (WaitlistOffers $offers, Tena
 })->purpose('Hozzájárult várólistás vendégek szabadhely-ajánlatainak kezelése');
 Schedule::command('salon:waitlist-offers')->everyMinute()->withoutOverlapping();
 Schedule::command('queue:work database --queue=password-resets --stop-when-empty --max-time=50 --tries=1')->everyMinute()->withoutOverlapping();
-if (config('salon.trial_requests')) {
+Schedule::command('salon:subscription-reminders')->dailyAt('08:00')->timezone('Europe/Budapest')->withoutOverlapping()->when(fn (): bool => (bool) config('salon.trial_reminders'));
+if (config('salon.trial_requests') || config('salon.trial_reminders')) {
     Schedule::command('queue:work database --queue=trial-notifications --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();
 }
 Schedule::command('salon:sms-notify')->everyMinute()->withoutOverlapping();

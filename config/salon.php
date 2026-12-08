@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'trial_reminders' => env('SALON_TRIAL_REMINDERS', false),
     'alert_email' => env('SALON_ALERT_EMAIL'),
     'alert_summary' => env('SALON_ALERT_SUMMARY', false),
     'support_email' => env('SALON_SUPPORT_EMAIL'),

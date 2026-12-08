@@ -15,12 +15,15 @@ use App\Services\TenantContext;
 use App\Services\TenantLaunchChecklist;
 use App\Services\TenantProvisioner;
 use App\Services\TenantReachability;
+use App\Services\TenantSubscription;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -108,6 +111,7 @@ class TenantResource extends Resource
                 TextColumn::make('reachability_status')->state(fn (Tenant $record): string => TenantReachability::label($record->reachability_status)),
                 TextColumn::make('invitation')->state(fn (Tenant $record): string => OwnerInvitations::label($record)),
                 TextColumn::make('last_delivery')->state(fn (Tenant $record): ?string => OwnerInvitations::lastDelivery($record))->prefix('Utolsó küldés: ')->wrap(),
+                TextColumn::make('subscription_label')->label(__('subscription.title'))->state(fn (Tenant $record): string => TenantSubscription::label($record))->wrap(),
                 TextColumn::make('overview')->state(fn (Tenant $record): string => self::overview($record))->wrap(),
             ])])
             ->filters([SelectFilter::make('status')->label('Elérhetőség')->options(['active' => 'Aktív', 'suspended' => 'Felfüggesztve'])])
@@ -123,6 +127,16 @@ class TenantResource extends Resource
     {
         return [
             EditAction::make()->label('Szerkesztés'),
+            Action::make('subscription')->label(__('subscription.edit'))->authorize(fn (Tenant $record): bool => self::canEdit($record))
+                ->visible(fn (Tenant $record): bool => (int) $record->id !== 1)
+                ->fillForm(fn (Tenant $record): array => $record->only(['subscription_plan', 'subscription_status', 'trial_ends_on', 'next_billing_on', 'billing_note']))
+                ->schema([
+                    TextInput::make('subscription_plan')->label(__('subscription.plan'))->required()->maxLength(40)->alphaDash(),
+                    Select::make('subscription_status')->label(__('subscription.title'))->required()->options(__('subscription.statuses')),
+                    DatePicker::make('trial_ends_on')->label(__('subscription.end')),
+                    DatePicker::make('next_billing_on')->label(__('subscription.next')),
+                    Textarea::make('billing_note')->label(__('subscription.note'))->maxLength(2000),
+                ])->action(fn (Tenant $record, array $data) => app(TenantSubscription::class)->save($record, $data)),
             Action::make('suspend')->label('Felfüggesztés')->color('warning')->requiresConfirmation()
                 ->modalDescription('A szalon és az admin átmenetileg nem lesz elérhető. Az adatok megmaradnak.')
                 ->visible(fn (Tenant $record): bool => $record->status === 'active' && (int) $record->id !== 1)
@@ -205,6 +219,10 @@ class TenantResource extends Resource
 
                 return $salon->published ? 'Éles' : collect(app(SalonSetup::class)->steps($salon))->filter(fn (string $step): bool => $step === 'done')->count().' / 6 kész';
             })),
+            TextEntry::make('subscription_label')->label(__('subscription.title'))->state(fn (Tenant $record): string => TenantSubscription::label($record)),
+            TextEntry::make('subscription_plan')->label(__('subscription.plan')),
+            TextEntry::make('next_billing_on')->label(__('subscription.next')),
+            TextEntry::make('billing_note')->label(__('subscription.note')),
             TextEntry::make('overview')->label('Áttekintés')->state(fn (Tenant $record): string => self::overview($record)),
             TextEntry::make('reachability_status')->label('Elérhetőség')->state(fn (Tenant $record): string => TenantReachability::label($record->reachability_status)),
             TextEntry::make('invitation')->label('Meghívó')->state(fn (Tenant $record): string => OwnerInvitations::label($record)),

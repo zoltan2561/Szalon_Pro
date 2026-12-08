@@ -19,6 +19,6 @@ class TenantFactory extends Factory
     {
         $slug = fake()->unique()->slug(2);
 
-        return ['slug' => $slug, 'name' => fake()->company(), 'domain' => $slug.'.'.config('tenancy.base_domain'), 'status' => 'active'];
+        return ['slug' => $slug, 'name' => fake()->company(), 'domain' => $slug.'.'.config('tenancy.base_domain'), 'status' => 'active', 'subscription_plan' => 'standard', 'subscription_status' => 'trial', 'trial_ends_on' => null];
     }
 }

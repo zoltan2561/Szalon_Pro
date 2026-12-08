@@ -83,6 +83,9 @@ class TenantProvisioner
             throw ValidationException::withMessages(['status' => 'A meglévő bemutató nem függeszthető fel.']);
         }
         DB::transaction(function () use ($tenant, $validated): void {
+            if ($tenant->status !== $validated['status']) {
+                $validated['subscription_status'] = $validated['status'] === 'suspended' ? 'suspended' : ($tenant->subscription_status === 'suspended' ? 'active' : $tenant->subscription_status);
+            }
             $tenant->update($validated);
             app(TenantContext::class)->run($tenant, fn () => Salon::current()->update(['name' => $validated['name']]));
         });
