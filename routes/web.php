@@ -26,9 +26,11 @@ use App\Http\Controllers\SearchEngineController;
 use App\Http\Controllers\SharingController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TenantImpersonationController;
+use App\Http\Controllers\TrialRequestController;
 use App\Http\Controllers\VoucherController;
 use App\Http\Controllers\WaitlistController;
 use App\Http\Controllers\WaitlistOfferController;
+use App\Http\Middleware\EnsureCentralHost;
 use App\Http\Middleware\SuperAdminAccess;
 use App\Models\Salon;
 use App\Services\SalonSetup;
@@ -38,6 +40,7 @@ Route::post('/foadmin/peldanyok/{tenant}/belepes', [TenantImpersonationControlle
 Route::get('/foadmin/atvetel/{token}', [TenantImpersonationController::class, 'consume'])->where('token', '[a-f0-9]{64}')->middleware('throttle:login')->name('tenancy.impersonate.consume');
 Route::post('/foadmin/visszateres', [TenantImpersonationController::class, 'stop'])->name('tenancy.impersonate.stop');
 
+Route::post('/proba', TrialRequestController::class)->middleware([EnsureCentralHost::class, 'throttle:5,60'])->name('trial.store');
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])->name('demo.sitemap');
 Route::get('/robots.txt', [SearchEngineController::class, 'robots'])->name('robots');
@@ -79,6 +82,7 @@ Route::prefix('admin')->middleware('admin')->name('admin.')->group(function (): 
     Route::get('/foglalasi-jelzesek', [BookingInboxController::class, 'index'])->middleware('throttle:120,1')->name('inbox.index');
     Route::post('/foglalasi-jelzesek/olvasott', [BookingInboxController::class, 'read'])->name('inbox.read');
     Route::post('/foglalasi-jelzesek/{notification}/megnyitas', [BookingInboxController::class, 'open'])->whereUuid('notification')->name('inbox.open');
+    Route::post('/proba', TrialRequestController::class)->middleware([EnsureCentralHost::class, 'throttle:5,60'])->name('trial.store');
     Route::get('/', [AdminController::class, 'today'])->name('today');
     Route::post('/fiok/nyelv', [AccountController::class, 'updateLocale'])->name('account.locale');
     Route::get('/naptar', [AdminController::class, 'today'])->name('calendar');
@@ -112,6 +116,7 @@ Route::prefix('admin')->middleware('admin')->name('admin.')->group(function (): 
     Route::post('/google-naptar/{connection}/bontas', [GoogleCalendarController::class, 'disconnect'])->name('google.disconnect');
     Route::middleware('admin:owner')->group(function (): void {
         Route::prefix('inditas')->controller(SalonSetupController::class)->group(function (): void {
+            Route::post('/proba', TrialRequestController::class)->middleware([EnsureCentralHost::class, 'throttle:5,60'])->name('trial.store');
             Route::get('/', 'index')->name('launch');
             Route::get('/udvozlet', 'index')->name('launch.welcome');
             Route::get('/megosztas', 'index')->name('launch.share');

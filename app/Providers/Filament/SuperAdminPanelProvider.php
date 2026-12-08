@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\SuperAdmin\Resources\TenantResource;
+use App\Filament\SuperAdmin\Resources\TrialRequestResource;
 use App\Http\Middleware\EnsureCentralHost;
 use App\Http\Middleware\SuperAdminAccess;
 use Filament\FontProviders\LocalFontProvider;
@@ -27,7 +28,7 @@ class SuperAdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.5rem')
             ->font('DM Sans', url: fn (): string => asset('fonts.css'), provider: LocalFontProvider::class)
             ->colors(['primary' => '#314f42'])
-            ->resources([TenantResource::class])
+            ->resources([TenantResource::class, TrialRequestResource::class])
             ->middleware(['web', EnsureCentralHost::class, DisableBladeIconComponents::class, DispatchServingFilamentEvent::class])
             ->authMiddleware([Authenticate::class, SuperAdminAccess::class], isPersistent: true);
     }

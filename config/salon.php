@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'trial_requests' => env('SALON_TRIAL_REQUESTS', false),
     'version' => '1.8.0',
     'subdomain_placeholder_sha256' => env('SALON_SUBDOMAIN_PLACEHOLDER_SHA256'),
     'subdomain_root' => env('SALON_SUBDOMAIN_ROOT'),

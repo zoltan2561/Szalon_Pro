@@ -29,6 +29,8 @@ class BackupSalon extends Command
 
     public const SHARED_TABLES = ['tenants', ...self::TABLES, 'salon_regional_changes', 'tenant_impersonations'];
 
+    public const CURRENT_TABLES = [...self::SHARED_TABLES, 'trial_requests'];
+
     public const PUBLIC_MEDIA_PATTERN = '#^(?:tenants/[0-9]+/)?(?:branding|gallery)/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)$#D';
 
     protected $signature = 'salon:backup {--path= : Titkosított mentés célfájlja}';
@@ -58,7 +60,7 @@ class BackupSalon extends Command
         }
         $snapshot = DB::transaction(function (): array {
             $tables = [];
-            foreach (self::SHARED_TABLES as $table) {
+            foreach (self::CURRENT_TABLES as $table) {
                 $tables[$table] = DB::table($table)->get()->map(fn ($r) => (array) $r)->all();
             }
             $media = [];
@@ -90,7 +92,7 @@ class BackupSalon extends Command
                 }
             }
 
-            return ['format' => 6, 'created_at' => now()->toIso8601String(), 'tables' => $tables, 'media' => $media, 'private_media' => $privateMedia];
+            return ['format' => 7, 'created_at' => now()->toIso8601String(), 'tables' => $tables, 'media' => $media, 'private_media' => $privateMedia];
         }, 5);
         File::ensureDirectoryExists(dirname($path));
         $encrypted = Crypt::encryptString(json_encode($snapshot, JSON_THROW_ON_ERROR));

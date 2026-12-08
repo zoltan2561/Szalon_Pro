@@ -17,19 +17,14 @@ class TenantProvisioner
     {
         $slug = strtolower(trim($slug));
         $data = Validator::make(compact('slug', 'name', 'email', 'ownerName', 'theme'), [
-            'slug' => ['required', 'string', 'max:40', 'regex:/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/', Rule::notIn(['www', 'admin', 'foadmin', 'api', 'mail', 'demo', 'barber', 'nails', 'salon', 'test', 'localhost']), Rule::unique('tenants', 'slug')],
+            'slug' => self::slugRules(),
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:200'],
             'theme' => ['required', Rule::in(['salon', 'barber', 'nails'])],
             'ownerName' => ['nullable', 'string', 'max:120'],
         ])->validate();
 
-        $domain = $data['slug'].'.'.config('tenancy.base_domain');
-        $demoHosts = array_filter(array_map(fn ($url): ?string => is_string($url) ? parse_url($url, PHP_URL_HOST) : null, config('salon.demo_urls', [])));
-        $reservedDomains = array_map(fn (string $host): string => strtolower(trim($host)), [...config('tenancy.central_domains'), ...config('tenancy.demo_domains'), ...$demoHosts]);
-        if (in_array(strtolower($domain), $reservedDomains, true) || Tenant::where('domain', $domain)->exists()) {
-            throw ValidationException::withMessages(['slug' => 'Ez a webcím már használatban van. Válassz másik aldomainnevet.']);
-        }
+        self::ensureDomainAvailable($data['slug']);
 
         return DB::transaction(function () use ($data): Tenant {
             $tenant = Tenant::create(['slug' => $data['slug'], 'name' => $data['name'], 'domain' => $data['slug'].'.'.config('tenancy.base_domain'), 'status' => 'active']);
@@ -41,6 +36,21 @@ class TenantProvisioner
 
             return $tenant;
         });
+    }
+
+    public static function slugRules(): array
+    {
+        return ['required', 'string', 'max:40', 'regex:/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/', Rule::notIn(['www', 'admin', 'foadmin', 'api', 'mail', 'demo', 'barber', 'nails', 'salon', 'test', 'localhost']), Rule::unique('tenants', 'slug')];
+    }
+
+    public static function ensureDomainAvailable(string $slug): void
+    {
+        $domain = $slug.'.'.config('tenancy.base_domain');
+        $demoHosts = array_filter(array_map(fn ($url): ?string => is_string($url) ? parse_url($url, PHP_URL_HOST) : null, config('salon.demo_urls', [])));
+        $reservedDomains = array_map(fn (string $host): string => strtolower(trim($host)), [...config('tenancy.central_domains'), ...config('tenancy.demo_domains'), ...$demoHosts]);
+        if (in_array(strtolower($domain), $reservedDomains, true) || Tenant::where('domain', $domain)->exists()) {
+            throw ValidationException::withMessages(['slug' => 'Ez a webcím már használatban van. Válassz másik aldomainnevet.']);
+        }
     }
 
     public function update(Tenant $tenant, array $data): void
