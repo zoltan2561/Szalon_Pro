@@ -20,7 +20,7 @@ class TrialRequestController extends Controller
     public function __invoke(Request $request): RedirectResponse
     {
         abort_unless(config('salon.trial_requests') && config('salon.demo_hub') && Salon::current()->demo && Salon::current()->theme === 'salon', 404);
-        $redirect = redirect()->route('home')->withFragment('proba');
+        $redirect = redirect()->route('home')->withFragment('megrendeles');
         if ($request->filled('website')) {
             return $redirect->with('trial_received', true);
         }

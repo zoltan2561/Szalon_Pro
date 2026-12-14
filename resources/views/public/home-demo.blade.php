@@ -26,7 +26,7 @@
             </fieldset>
             @foreach($guestLinks as $style => $url)
                 <div class="stage-actions preview-{{ $style }}" data-world-only="{{ $style }}">
-                    <a class="button" href="{{ $url }}">{{ __('showroom.guest') }} <x-icon name="arrow-right" /></a>
+                    <a class="button" href="{{ $url }}" data-demo-open>{{ __('hub.hero.open_demo') }} <x-icon name="arrow-right" /></a>
                     @if($style === 'salon' && $demoAccessAvailable)
                         @include('components.demo-entry',['label'=>__('showroom.owner'),'showHint'=>false,'secondary'=>true])
                     @else
@@ -37,7 +37,7 @@
         </div>
         <div class="stage-scene" aria-label="{{ __('hub.hero.preview') }}">
             @foreach($profiles as $style => $label)
-                <img class="stage-photo" data-world-only="{{ $style }}" src="{{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }}" srcset="{{ asset('assets/showroom-v171/'.$style.'/hero-480.webp') }} 480w, {{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }} 800w, {{ asset('assets/showroom-v171/'.$style.'/hero-1600.webp') }} 1600w" sizes="(max-width:767px) 60vw, 306px" width="800" height="1000" alt="">
+                <img class="stage-photo" data-world-only="{{ $style }}" src="{{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }}" srcset="{{ asset('assets/showroom-v171/'.$style.'/hero-480.webp') }} 480w, {{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }} 800w, {{ asset('assets/showroom-v171/'.$style.'/hero-1600.webp') }} 1600w" sizes="(max-width:767px) 92vw, 500px" width="800" height="1000" alt="">
             @endforeach
             <div class="hub-slot-preview" role="img" aria-label="{{ __('showroom.sample_time') }} · 11:00">
                 @foreach($profiles as $style => $label)
@@ -110,7 +110,7 @@
         <article class="hub-owner-calendar"><span aria-hidden="true">▦</span><h3>{{ __('site.google_naptar_szinkron') }}</h3><p>{{ __('hub.owner.calendar') }}</p></article>
     </div></section>
 
-    <section class="hub-pricing-band hub-section" id="arak"><div class="hub-wrap hub-pricing"><div><p class="eyebrow">{{ __('site.arak') }}</p><h2>{{ __('hub.pricing.title') }}</h2><p class="hub-amount">4 900 Ft</p><p>{{ __('hub.pricing.month') }}</p><ul role="list">@foreach([__('site.online_foglalooldal_sajat_arculattal'), __('hub.admin'), __('site.google_naptar_szinkron'), __('site.e_mail_ertesitesek')] as $item)<li><span aria-hidden="true">✓</span> {{ $item }}</li>@endforeach</ul><p class="hub-terms">{{ __('site.nincs_husegido_30_napos_felmondassal_barmikor_lemondhato') }} <a href="https://szoftlab.hu/aszf">{{ __('site.reszletek_az_aszf_ben') }}</a></p></div><div class="hub-pricing-steps"><ol>@foreach(['request','address','details'] as $index=>$step)<li><span>{{ $index+1 }}</span><p>{{ __('hub.pricing.'.$step) }}</p></li>@endforeach</ol><a class="button" href="{{ config('salon.trial_requests') && app(\App\Services\TenantContext::class)->isCentralHost() ? '#proba' : app(\App\Services\DemoJourney::class)->contact('pricing') }}">{{ __('site.sajat_szalont_szeretnek') }} <x-icon name="arrow-right" /></a></div></div></section>
+    <section class="hub-pricing-band hub-section" id="arak"><div class="hub-wrap hub-pricing"><div><p class="eyebrow">{{ __('site.arak') }}</p><h2>{{ __('hub.pricing.title') }}</h2><p class="hub-amount">4 900 Ft</p><p>{{ __('hub.pricing.month') }}</p><ul role="list">@foreach([__('site.online_foglalooldal_sajat_arculattal'), __('hub.admin'), __('site.google_naptar_szinkron'), __('site.e_mail_ertesitesek')] as $item)<li><span aria-hidden="true">✓</span> {{ $item }}</li>@endforeach</ul><p class="hub-terms">{{ __('site.nincs_husegido_30_napos_felmondassal_barmikor_lemondhato') }} <a href="https://szoftlab.hu/aszf">{{ __('site.reszletek_az_aszf_ben') }}</a></p></div><div class="hub-pricing-steps"><ol>@foreach(['request','address','details'] as $index=>$step)<li><span>{{ $index+1 }}</span><p>{{ __('hub.pricing.'.$step) }}</p></li>@endforeach</ol>@if(config('salon.trial_requests') && app(\App\Services\TenantContext::class)->isCentralHost())<a class="button" href="#megrendeles">{{ __('hub.pricing.order') }} <x-icon name="arrow-right" /></a>@else<a class="button" href="{{ app(\App\Services\DemoJourney::class)->contact('pricing') }}">{{ __('site.sajat_szalont_szeretnek') }} <x-icon name="arrow-right" /></a>@endif</div></div></section>
 
     @if(config('salon.trial_requests') && app(\App\Services\TenantContext::class)->isCentralHost())
         @include('public.trial-form')

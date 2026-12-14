@@ -62,6 +62,20 @@
     </div>
 </div>
 
+@if($demoViewer && $salon->demo && session()->has('last_booking'))
+    @php
+        $sampleBooking = $bookings->firstWhere('id', session('last_booking'));
+    @endphp
+    @if($sampleBooking)
+        <aside class="notice" data-demo-calendar-booking>
+            <strong>{{ __('booking.demo_sample_booking') }}</strong>
+            <a href="{{ route('admin.booking', $sampleBooking) }}">
+                {{ $sampleBooking->starts_at->setTimezone($salon->timezone)->format('H:i') }}
+                · {{ $sampleBooking->service_name }} · {{ $sampleBooking->staff->name }}
+            </a>
+        </aside>
+    @endif
+@endif
 <div class="calendar-day-context" data-calendar-day-context>
 @if($isTodayPage && ($failed || ($salon->demo && ! $salon->published && auth()->user()->role === 'owner')))
 <details class="notice compact-warning"><summary>{{ __('workspace.figyelem') }} {{ (int) ($salon->demo && ! $salon->published && auth()->user()->role === 'owner') + (int) ($failed > 0) }} {{ __('workspace.problema') }}</summary>

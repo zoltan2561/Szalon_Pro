@@ -1,11 +1,14 @@
-<section id="proba" class="hub-section hub-trial" aria-labelledby="trial-title">
+<section id="megrendeles" class="hub-section hub-trial" aria-labelledby="trial-title">
+    <span id="proba" aria-hidden="true"></span>
     <div class="hub-wrap">
         <h2 id="trial-title">{{ __('trial.title') }}</h2>
+        <p class="hub-trial-offer" data-order-offer><strong>{{ __('trial.product') }}</strong> · {{ __('trial.price') }}</p>
         <p>{{ __('trial.intro') }}</p>
+        <p>{{ __('trial.next') }}</p>
         @if(session('trial_received'))
             <p role="status">{{ __('trial.received') }}</p>
         @else
-            <form method="post" action="{{ route('trial.store') }}#proba">
+            <form method="post" action="{{ route('trial.store') }}#megrendeles">
                 @csrf
                 <div hidden><label>{{ __('trial.website') }}<input name="website" tabindex="-1" autocomplete="off"></label></div>
                 @foreach(['name'=>'text','slug'=>'text','email'=>'email','phone'=>'tel'] as $field=>$type)

@@ -19,8 +19,11 @@ class AuthController extends Controller
 
         $destination = in_array($request->input('destination'), ['admin.today', 'admin.calendar', 'admin.guests'], true)
             ? $request->input('destination') : 'admin.today';
+        $date = is_string($request->input('date')) ? $request->input('date') : '';
+        $parameters = $destination === 'admin.calendar' && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1
+            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]) ? ['date' => $date] : [];
 
-        return redirect()->route($destination);
+        return redirect()->route($destination, $parameters);
     }
 
     public function login(Request $request): RedirectResponse
