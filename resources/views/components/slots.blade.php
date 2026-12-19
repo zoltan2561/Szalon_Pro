@@ -21,7 +21,7 @@
 @if($showSlotDate ?? false)
 <p class="manual-slot-date" data-slot-date><span>{{ __('booking.choose_a_time_for_this_date') }}</span><time datetime="{{ $date }}">{{ \Carbon\CarbonImmutable::parse($date, $salon->timezone)->locale(app()->getLocale())->isoFormat(__('booking.long_date')) }}</time></p>
 @endif
-<div class="slots{{ $groupPeriods ? ' slots-grouped' : '' }}">
+<div class="slots{{ $groupPeriods ? ' slots-grouped' : '' }}" data-loading-label="{{ __('booking.looking_for_available_times') }}">
     @forelse($periods as $period => $periodSlots)
         @if($groupPeriods)<details class="slot-period" @if($loop->first || $periodSlots->contains(fn (array $slot): bool => $selectedSlot === $slot['staff_id'].'|'.$slot['starts_at'])) open @endif><summary>{{ $period }} <span>{{ __('booking.times_count', ['count' => $periodSlots->count()]) }}</span></summary><div class="slot-options">@endif
         @foreach($periodSlots as $slot)

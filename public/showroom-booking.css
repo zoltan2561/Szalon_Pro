@@ -207,3 +207,24 @@
 [data-showroom-form] .booking-steps a {overflow-wrap:break-word}
 [data-showroom-form] .booking-steps {grid-template-columns:repeat(auto-fit,minmax(min(100%,7.3rem),1fr))}
 @media(min-width:768px) { [data-showroom-booking] .service-choices button { grid-template-columns:96px minmax(0,1fr); } }
+
+/* Mobile checkout friction: day strip, slot feedback, recovery */
+[data-showroom-form] .booking-day-strip { scroll-snap-type:x proximity; scroll-padding-inline:12px; -webkit-overflow-scrolling:touch; margin-bottom:8px; }
+[data-showroom-form] .booking-day-strip a { min-width:64px; min-height:56px; justify-content:center; scroll-snap-align:center; touch-action:manipulation; }
+[data-showroom-form] .booking-day-strip a.is-empty:not([aria-current=date]) { background:transparent; border-style:dashed; }
+[data-showroom-form] .booking-day-strip a.is-empty:not([aria-current=date]) small { color:var(--w-muted); }
+[data-showroom-form] .slot { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+[data-showroom-form] .slot input:checked + span strong::after { content:'\2713'; margin-inline-start:6px; }
+@media (hover:hover) { [data-showroom-form].public .slot input:not(:checked):hover + span { border-color:var(--accent); } }
+[data-showroom-form] .booking-steps .is-complete .step-number { font-size:0; }
+[data-showroom-form] .booking-steps .is-complete .step-number::before { content:'\2713'; font-size:.75rem; }
+[data-showroom-form] .booking-steps [aria-disabled=true] { cursor:default; }
+[data-showroom-form] .booking-submit[aria-busy=true] .slots:empty { min-height:96px; display:grid; place-items:center; color:var(--w-muted); }
+[data-showroom-form] .booking-submit[aria-busy=true] .slots:empty::before { content:attr(data-loading-label); }
+[data-showroom-form] :is(.slot-recovery, .slot-retry) { display:grid; gap:12px; justify-items:start; padding:0; }
+[data-showroom-form] :is(.slot-recovery, .slot-retry) p { margin:0; }
+[data-showroom-form] .slot-retry { grid-column:1/-1; }
+[data-showroom-form] .booking-selection-card { flex-wrap:wrap; }
+[data-showroom-form] .booking-selection-card > div { flex:1 1 12rem; min-width:0; }
+[data-showroom-form] main .booking-selection-card .booking-change-slot { width:auto; min-height:44px; padding-inline:16px; margin-inline-start:auto; }
+@media (prefers-reduced-motion:no-preference) { [data-showroom-form] .booking-day-strip { scroll-behavior:smooth; } }

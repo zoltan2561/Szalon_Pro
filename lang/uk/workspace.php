@@ -874,4 +874,8 @@ return [
     'ha_egyedul_dolgozol_magadat_is_vedd_fel_munkatarskent' => 'Якщо працюєте самостійно, додайте себе до команди.',
     'a_vendegoldal_szovegeinek_szerkesztese' => 'Редагувати тексти сайту для гостей',
     'google_naptar_osszekotese' => 'Підключити Google Календар',
+    'gyors_ugras' => 'Швидкий перехід',
+    'ugras_a_mai_napra' => 'Повернутися до сьогодні',
+    'kovetkezo_idopont' => 'Наступний запис',
+    'ugras_az_idopontokhoz' => 'Перейти до записів',
 ];

@@ -1,0 +1,19 @@
+.share-panel .actions,.share-tools .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.75rem}
+.share-panel .button,.share-tools .button{min-height:45px;display:inline-flex;align-items:center}
+.share-panel textarea,.share-tools textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.85rem;min-height:5.5rem}
+.share-qr-preview{display:block;width:10rem;height:10rem;margin:.75rem 0;background:#fff;border:1px solid #d5dcd8;border-radius:.5rem;padding:.4rem}
+.share-panel [hidden],.share-tools [hidden]{display:none!important}
+.share-hint{color:#44524b;font-size:.9rem}
+.share-panel [data-share-status],.share-tools [data-share-status]{min-height:1.4em;font-weight:600}
+.share-panel :focus-visible,.share-tools :focus-visible{outline:3px solid #116481;outline-offset:3px}
+@media screen{.share-print-root{display:none}}
+@media print{
+body.share-printing>*:not(.share-print-root){display:none!important}
+body.share-printing{display:block!important;background:#fff!important;margin:0!important;padding:0!important}
+.share-print-root{display:block;text-align:center;color:#111;font-family:sans-serif;padding:1cm}
+.share-print-root h2{font-size:28pt;margin:0 0 .3cm;color:#243b31}
+.share-print-root p{font-size:16pt;margin:.3cm 0}
+.share-print-root img{display:block;width:min(100%,12cm);height:auto;margin:.8cm auto}
+.share-print-root .share-print-url{font-size:10pt;overflow-wrap:anywhere;color:#333}
+@page{margin:12mm}
+}

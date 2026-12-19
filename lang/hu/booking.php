@@ -40,6 +40,8 @@ return [
     'cancelled' => 'Lemondva',
     'cancelling_makes_this_time_available_to_other_guests' => 'A gomb megnyomásával felszabadítod a foglalásod időpontját.',
     'cant_find_a_suitable_time' => 'HA MOST NINCS JÓ IDŐPONT',
+    'change_time' => 'Időpont módosítása',
+    'check_again' => 'Próbáld újra',
     'check_visits_again' => 'Alkalmak újraellenőrzése',
     'checking_upcoming_visits' => 'A következő alkalmak ellenőrzése…',
     'checking_visits' => ':count alkalom ellenőrzése…',

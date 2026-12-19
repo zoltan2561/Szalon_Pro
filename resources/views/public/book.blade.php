@@ -81,7 +81,7 @@
                 @unless($salon->demo)<p class="muted">{{ __('booking.we_send_your_confirmation_and_private_booking_link_by') }}</p>@endunless
                 </div></details>
             </aside>
-            <form method="post" action="{{ $rebookToken ? route('booking.rebook.store', $rebookToken) : route('booking.store') }}" class="panel booking-submit" data-availability-submit>
+            <form method="post" action="{{ $rebookToken ? route('booking.rebook.store', $rebookToken) : route('booking.store') }}" class="panel booking-submit" data-availability-submit data-retry-label="{{ __('booking.check_again') }}">
                 @csrf
                 <div hidden aria-hidden="true"><label for="booking-website">{{ __('booking.website') }}</label><input id="booking-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
                 <input type="hidden" name="service_id" value="{{ $service?->id }}">
@@ -94,14 +94,14 @@
                 <nav class="booking-day-strip" aria-label="{{ __('booking.date') }}">
                     @foreach($bookingWeek as $dayKey => $count)
                         @php($choice = \Carbon\CarbonImmutable::parse($dayKey, $salon->timezone))
-                        <a href="{{ request()->fullUrlWithQuery(['date' => $choice->toDateString()]) }}#booking-slots" @if($date === $choice->toDateString()) aria-current="date" @endif><strong>{{ app()->getLocale() === 'hu' ? __('salon.weekdays_short')[$choice->isoWeekday()].' '.$choice->day : $choice->locale(app()->getLocale())->isoFormat('ddd D') }}</strong><small>{{ __('booking.available_count', ['count' => $count]) }}</small></a>
+                        <a href="{{ request()->fullUrlWithQuery(['date' => $choice->toDateString()]) }}#booking-slots" @class(['is-empty' => $count < 1]) @if($date === $choice->toDateString()) aria-current="date" @endif><strong>{{ app()->getLocale() === 'hu' ? __('salon.weekdays_short')[$choice->isoWeekday()].' '.$choice->day : $choice->locale(app()->getLocale())->isoFormat('ddd D') }}</strong><small>{{ __('booking.available_count', ['count' => $count]) }}</small></a>
                     @endforeach
                 </nav>
                 @endif
                 <p class="booking-date-label">{{ \Carbon\CarbonImmutable::parse($date, $salon->timezone)->locale(app()->getLocale())->isoFormat(__('booking.long_date')) }}</p>
                 <p class="booking-slot-help" @if(!$slots) hidden @endif>{{ __('booking.choose_a_time_then_enter_your_contact_details') }}</p>
                 @include('components.slots', ['groupAnyStaff' => ! $staffId, 'showAvailabilityRecovery' => true])
-                <div data-booking-guest-fields><hr><div class="booking-selection-card" data-current-selection hidden><x-icon name="calendar-blank" /><div><strong data-selection-slot></strong><small data-selection-date></small></div></div>
+                <div data-booking-guest-fields><hr><div class="booking-selection-card" data-current-selection hidden><x-icon name="calendar-blank" /><div><strong data-selection-slot></strong><small data-selection-date></small></div><button type="button" class="button secondary booking-change-slot" data-change-slot>{{ __('booking.change_time') }}</button></div>
                 <p class="eyebrow">{{ __('booking.03_your_details') }}</p>
                 <h2 id="booking-guest">{{ __('booking.how_can_we_reach_you') }}</h2>
                 @if($rebookingGuest)
@@ -109,10 +109,10 @@
                     <p><strong>{{ $rebookingGuest->name }}</strong><br>{{ $rebookingGuest->email }}{{ $rebookingGuest->phone ? ' · '.$rebookingGuest->phone : '' }}</p>
                     <input type="hidden" name="name" value="{{ $rebookingGuest->name }}"><input type="hidden" name="email" value="{{ $rebookingGuest->email }}"><input type="hidden" name="phone" value="{{ $rebookingGuest->phone }}">
                 @else
-                    <label>{{ __('booking.your_name') }}<input name="name" autocomplete="name" maxlength="120" value="{{ old('name') }}" required></label>
+                    <label>{{ __('booking.your_name') }}<input name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="120" value="{{ old('name') }}" required></label>
                     <div class="form-grid">
-                        <label>{{ __('booking.email_address') }} @if($contactMode === 'phone')<span class="muted">{{ __('booking.optional') }}</span>@endif<input type="email" inputmode="email" name="email" autocomplete="email" value="{{ old('email') }}" @required($contactMode !== 'phone')></label>
-                        <label>{{ __('booking.phone_number') }} @if($contactMode === 'email')<span class="muted">{{ __('booking.optional') }}</span>@endif<input type="tel" inputmode="tel" name="phone" autocomplete="tel" value="{{ old('phone') }}" maxlength="40" @required($contactMode !== 'email')></label>
+                        <label>{{ __('booking.email_address') }} @if($contactMode === 'phone')<span class="muted">{{ __('booking.optional') }}</span>@endif<input type="email" inputmode="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" value="{{ old('email') }}" @required($contactMode !== 'phone')></label>
+                        <label>{{ __('booking.phone_number') }} @if($contactMode === 'email')<span class="muted">{{ __('booking.optional') }}</span>@endif<input type="tel" inputmode="tel" name="phone" autocomplete="tel" enterkeyhint="next" value="{{ old('phone') }}" maxlength="40" @required($contactMode !== 'email')></label>
                     </div>
                 @endif
                 @if($smsReady && (!$rebookingGuest || $rebookingGuest->phone))<label class="check"><input type="checkbox" name="sms_opt_in" value="1" @checked(old('sms_opt_in'))><span>{{ __('booking.send_me_a_text_reminder_at_this_number') }}</span></label>@endif

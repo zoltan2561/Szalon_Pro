@@ -22,10 +22,14 @@ class AdminMobileWorkflowTest extends TestCase
         $cancelled = Booking::factory()->create(['staff_id' => $active->staff_id, 'status' => 'cancelled', 'starts_at' => now(), 'started_at' => now()]);
         $other = Booking::factory()->create(['starts_at' => now()->addMinutes(10)]);
         $staff = User::factory()->create(['role' => 'staff', 'staff_id' => $active->staff_id]);
-        $this->actingAs($staff)->get(route('admin.today'))->assertOk()
+        $response = $this->actingAs($staff)->get(route('admin.today'))->assertOk()
             ->assertViewHas('activeBookings', fn ($items) => $items?->modelKeys() === [$active->id, $arrived->id])
             ->assertViewHas('next', fn ($item) => $item->id === $future->id)
+            ->assertSee('href="#agenda-next"', false)
             ->assertDontSee('href="'.route('admin.booking', $other).'"', false);
+        $document = new \DOMDocument;
+        @$document->loadHTML($response->getContent());
+        $this->assertSame(route('admin.booking', $future), $document->getElementById('agenda-next')?->getAttribute('href'));
     }
 
     public function test_owner_calendar_filter_preserves_navigation_and_staff_cannot_expand_scope(): void

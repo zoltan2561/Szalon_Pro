@@ -1,5 +1,13 @@
 @php
     $profiles = ['salon' => __('site.fodraszat'), 'barber' => __('site.barber'), 'nails' => __('site.kormos')];
+    $samples = [
+        'salon' => ['minutes' => 60, 'price' => 12000],
+        'barber' => ['minutes' => 30, 'price' => 6500],
+        'nails' => ['minutes' => 60, 'price' => 8500],
+    ];
+    foreach ($samples as $style => $sample) {
+        $samples[$style]['details'] = array_key_first(config('showroom.team.'.$style)).' · '.$sample['minutes'].' '.__('booking.min').' · '.number_format($sample['price'], 0, '.', app()->getLocale() === 'en' ? ',' : ' ').' Ft';
+    }
     $ownerLinks = array_map(
         static fn (string $url): string => \Illuminate\Support\Uri::of($url)
             ->withPath(route('login', absolute: false))->replaceQuery([])->withFragment('demo-access')->toString(),
@@ -42,8 +50,9 @@
             <div id="sample-times" class="hub-slot-preview" role="group" aria-label="{{ __('showroom.sample_time') }}">
                 @foreach($profiles as $style => $label)
                     <div data-world-only="{{ $style }}">
-                        <small>{{ __('showroom.'.$style.'_name') }}</small>
+                        <small data-sample-name>{{ __('showroom.'.$style.'_name') }}</small>
                         <strong>{{ __('showroom.agenda_service.'.$style) }}</strong>
+                        <span class="sample-details">{{ $samples[$style]['details'] }}</span>
                         <img src="{{ asset('assets/showroom-v171/'.$style.'/service-1-480.webp') }}" width="480" height="320" alt="">
                         <b>{{ __('showroom.sample_time') }} · {{ __('showroom.owner') }}</b>
                         <div class="hub-slot-times">
@@ -91,11 +100,13 @@
         </fieldset>
         <section class="hub-owner-agenda" data-owner-preview tabindex="-1" aria-label="{{ __('showroom.owner_title') }}" hidden>
             <h3 data-owner-name></h3>
-            <p>{{ __('workspace.napi_foglalasok') }} <b>6</b> · {{ __('workspace.visszaigazolt') }} <b>4</b></p>
+            <p>{{ __('showroom.owner_title') }} · {{ __('hub.sample') }}</p>
             @foreach(['salon' => ['Kiss Anna', 'Tóth Eszter'], 'barber' => ['Kiss Bence', 'Molnár Gergő'], 'nails' => ['Papp Réka', 'Farkas Lilla']] as $style => $names)
                 <ol data-world-only="{{ $style }}">
                     <li><time>08:00</time> {{ $names[0] }}</li>
-                    <li class="hub-sample-slot"><small>{{ __('showroom.sample_time') }}</small><time data-agenda-time>11:00</time> {{ __('showroom.agenda_service.'.$style) }}</li>
+                    <li class="hub-sample-slot"><small>{{ __('showroom.sample_time') }}</small><time data-agenda-time>11:00</time> {{ __('showroom.agenda_service.'.$style) }}
+                        <span class="sample-details">{{ $samples[$style]['details'] }}</span>
+                    </li>
                     <li><time>16:30</time> {{ $names[1] }}</li>
                 </ol>
             @endforeach

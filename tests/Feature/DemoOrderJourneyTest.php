@@ -18,6 +18,10 @@ class DemoOrderJourneyTest extends TestCase
         Notification::fake();
         $this->demo(['salon.trial_requests' => true, 'tenancy.central_domains' => ['localhost']]);
         $this->get('/')->assertOk()
+            ->assertSee('data-sample-time="14:30"', false)
+            ->assertSee('Hajnal Luca · 60 '.__('booking.min').' · 12 000 Ft')
+            ->assertSee('Kovács Bence · 30 '.__('booking.min').' · 6 500 Ft')
+            ->assertSee('Nagy Lili · 60 '.__('booking.min').' · 8 500 Ft')
             ->assertSee('Demó megnyitása')->assertSee('id="megrendeles"', false)->assertSee('href="#megrendeles"', false)
             ->assertSee('SzalonPRO havidíjas csomag')->assertSee('4 900 Ft / hó, bevezetési díj nélkül')
             ->assertSee('A saját foglalóoldalad csak a megrendelés visszaigazolása után készül el.')

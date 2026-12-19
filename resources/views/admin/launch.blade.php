@@ -22,8 +22,26 @@
             @endforeach
         </div>
         <p role="status" data-copy-status></p>
+        @php
+            $embedSnippet = '<a href="'.e(route('booking.form')).'" target="_blank" rel="noopener noreferrer">'.e(__('launch.embed_label', ['name' => $salon->name])).'</a>';
+        @endphp
+        <div class="share-tools" data-share-scope>
+            <h2>{{ __('launch.embed_title') }}</h2>
+            <p class="share-hint">{{ __('launch.embed_hint') }}</p>
+            <label>{{ __('launch.embed_code') }}<textarea id="share-embed-code" readonly rows="3" spellcheck="false">{{ $embedSnippet }}</textarea></label>
+            <div class="actions"><button type="button" class="button" hidden data-share-copy="#share-embed-code" data-success="{{ __('launch.code_copied') }}" data-manual="{{ __('launch.code_manual') }}">{{ __('launch.copy_code') }}</button>
+            <button type="button" class="button secondary" hidden data-share-print="share-print-sheet" data-opening="{{ __('launch.print_opening') }}" data-failed="{{ __('launch.print_failed') }}">{{ __('launch.print_qr') }}</button></div>
+            <p class="share-hint">{{ __('launch.print_hint') }}</p>
+            <p role="status" data-share-status></p>
+        </div>
+        <div id="share-print-sheet" class="share-print-sheet" hidden>
+            <img data-src="{{ route('admin.launch.qr') }}" alt="{{ __('launch.qr_alt', ['name' => $salon->name]) }}">
+            <p class="share-print-url">{{ app(\App\Services\BookingLinks::class)->url('qr') }}</p>
+        </div>
         @if($screen === 'finished')<a href="{{ route($salon->featureEnabled('sharing') ? 'admin.sharing.index' : 'admin.launch.share') }}">{{ __('launch.share') }}</a>@endif
     </section>
+    <link rel="stylesheet" href="{{ asset('owner-sharing.css').'?v='.substr(hash_file('sha256', public_path('owner-sharing.css')), 0, 12) }}">
+    <script defer src="{{ asset('owner-sharing.js').'?v='.substr(hash_file('sha256', public_path('owner-sharing.js')), 0, 12) }}"></script>
     <script defer src="{{ asset('owner-launch.js').'?v='.substr(hash_file('sha256', public_path('owner-launch.js')), 0, 12) }}"></script>
 @else
     @php

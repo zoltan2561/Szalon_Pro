@@ -24,6 +24,7 @@
         hub.querySelectorAll('[data-preview-monogram]').forEach((element) => { element.textContent = initials; });
         hub.querySelector('[data-preview-name]').textContent = name;
         hub.querySelector('[data-owner-name]').textContent = name;
+        hub.querySelector(`[data-world-only="${world}"] [data-sample-name]`).textContent = name;
         hub.querySelector('[data-preview-title]').textContent = hub.dataset[`title${world[0].toUpperCase()}${world.slice(1)}`];
         nameInput.placeholder = hub.dataset[`placeholder${world[0].toUpperCase()}${world.slice(1)}`];
     };

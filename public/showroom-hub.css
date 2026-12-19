@@ -359,6 +359,8 @@
     border: 0;
     border-radius: 10px;
 }
+.sample-details { display: block; font-size: .86rem; line-height: 1.4; }
+.hub-sample-slot .sample-details { margin-top: 6px; }
 .hub-sample-slot small { display: block; margin-bottom: 4px; }
 .hub-sample-slot time { font-weight: 600; }
 .hub-owner-agenda a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: .25em; }

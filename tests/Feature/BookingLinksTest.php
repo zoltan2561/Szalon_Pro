@@ -22,7 +22,10 @@ class BookingLinksTest extends TestCase
         $service = Service::factory()->create();
         $staff = $service->staff()->first();
         $owner = User::factory()->create(['role' => 'owner']);
-        $this->actingAs($owner)->get(route('admin.sharing.index', ['service_id' => $service->id, 'staff_id' => $staff->id]))->assertOk()->assertSee('utm_source=google')->assertSee('service_id='.$service->id);
+        $this->actingAs($owner)->get(route('admin.sharing.index', ['service_id' => $service->id, 'staff_id' => $staff->id]))->assertOk()
+            ->assertSee('data-share-print="share-print-sheet"', false)
+            ->assertSee('data-share-copy="#share-embed-code"', false)
+            ->assertSee('utm_source=google')->assertSee('service_id='.$service->id);
         $this->get(route('admin.sharing.qr', ['utm_source' => 'qr']))->assertOk()->assertHeader('Content-Type', 'image/svg+xml')->assertSee('<svg', false);
         $this->actingAs(User::factory()->create(['role' => 'staff', 'staff_id' => $staff->id]))->get(route('admin.sharing.index'))->assertForbidden();
         $salon->update(['features' => []]);

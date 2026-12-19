@@ -785,3 +785,16 @@
     border-color: var(--admin-line);
     border-inline-start: 4px solid var(--visit-line);
 }
+
+/* Mobile owner quick jumps on the daily calendar and today screens: the agenda sits below the stats and collapsed tools. */
+.calendar-jump { display:none; }
+@media(max-width:1000px) {
+ .admin .calendar-page-heading:has(.calendar-jump) { flex-wrap:wrap; }
+ .admin .calendar-jump { display:flex; flex:1 0 100%; flex-wrap:wrap; gap:8px; margin:2px 0 0; }
+ .admin .calendar-jump a { display:inline-flex; align-items:center; min-height:44px; padding:8px 16px; border:1px solid var(--admin-line); border-radius:999px; background:var(--admin-surface); color:var(--admin-info); font-size:13px; font-weight:600; line-height:1.3; text-decoration:none; }
+ .admin .calendar-jump a.calendar-jump-primary { border-color:var(--admin-action); background:var(--admin-action); color:var(--admin-on-action); }
+ .admin :is(#calendar-agenda,#agenda-next) { scroll-margin-top:84px; }
+ .admin:has(#agenda-next[hidden]) .calendar-jump a[href="#agenda-next"] { display:none; }
+ .admin #agenda-next:target { outline:2px solid var(--admin-action); outline-offset:2px; }
+}
+@media(prefers-reduced-motion:no-preference) { html:has(.calendar-jump) { scroll-behavior:smooth; } }

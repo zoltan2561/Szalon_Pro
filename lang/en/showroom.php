@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'agenda_service' => ['salon' => 'Haircut', 'barber' => 'Beard trim', 'nails' => 'Gel polish'],
+    'agenda_service' => ['salon' => 'Haircut and blow-dry', 'barber' => 'Haircut', 'nails' => 'Gel polish and manicure'],
     'sample_time' => 'Example time',
     'showroom_address' => 'Showroom address',
     'location_note' => 'Demonstration location – not a real salon.',

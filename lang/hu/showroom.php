@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'agenda_service' => ['salon' => 'Hajvágás', 'barber' => 'Szakálligazítás', 'nails' => 'Géllakk'],
+    'agenda_service' => ['salon' => 'Női hajvágás és szárítás', 'barber' => 'Hajvágás', 'nails' => 'Géllakk és manikűr'],
     'sample_time' => 'Mintaidőpont',
     'showroom_address' => 'Bemutató cím',
     'location_note' => 'Bemutató helyszín – nem valódi szalon.',

@@ -49,6 +49,7 @@
     }
     $repeatedTickLabels = $timelineTicks->map(fn ($tick) => $tick->format('H:i'))->countBy();
     $nowPosition = $isActualToday ? $timelineStart->diffInMinutes(now($salon->timezone), false) * $timelinePixelsPerMinute : null;
+    $nextAgendaBooking = ! $week && $isActualToday && $next && $bookings->contains($next) ? $next : null;
 @endphp
 
 <div class="page-heading calendar-page-heading">
@@ -60,6 +61,13 @@
     <div class="calendar-heading-actions">
         @if(auth()->user()->role === 'owner' || auth()->user()->can_manage_bookings)<a class="button" href="{{ route('admin.create', ['date' => $date] + $calendarFilter) }}">{{ __('workspace.uj_foglalas') }}</a>@endif
     </div>
+    @if(! $week && (! $isActualToday || $bookings->isNotEmpty()))
+    <nav class="calendar-jump" aria-label="{{ __('workspace.gyors_ugras') }}">
+        @unless($isActualToday)<a class="calendar-jump-primary" href="{{ route('admin.today', ['view' => 'day'] + $calendarFilter) }}">{{ __('workspace.ugras_a_mai_napra') }}</a>@endunless
+        @if($nextAgendaBooking)<a class="calendar-jump-primary" href="#agenda-next">{{ __('workspace.kovetkezo_idopont') }}</a>@endif
+        @if($bookings->isNotEmpty())<a href="#calendar-agenda">{{ __('workspace.ugras_az_idopontokhoz') }}</a>@endif
+    </nav>
+    @endif
 </div>
 
 @if($demoViewer && $salon->demo && session()->has('last_booking'))
@@ -236,11 +244,11 @@
                     <div class="empty"><h3>{{ __('workspace.meg_nincs_munkatars') }}</h3><p>{{ __('workspace.vegyel_fel_munkatarsat_a_naptar_hasznalatahoz') }}</p></div>
                 @endif
             </div>
-            <section class="calendar-agenda" aria-labelledby="agenda-heading">
+            <section class="calendar-agenda" id="calendar-agenda" aria-labelledby="agenda-heading">
                 <div class="calendar-agenda-heading"><div><p class="eyebrow">{{ __('workspace.reszletes_napi_lista_minden_allapot') }}</p><h2 id="agenda-heading">{{ __('workspace.idopontok') }}</h2></div><span>{{ $bookings->count() }}</span></div>
                 <ol class="calendar-agenda-list">
                     @forelse($bookings as $booking)
-                        <li><a class="calendar-agenda-item {{ $booking->status }}" data-visit-state="{{ $booking->visitState() }}" href="{{ route('admin.booking', $booking) }}"><span class="calendar-agenda-time">{{ $booking->starts_at->setTimezone($salon->timezone)->format('H:i') }}<small>{{ $booking->ends_at->setTimezone($salon->timezone)->format('H:i') }}</small></span><span class="calendar-agenda-detail"><strong>{{ $booking->guest->name }}</strong>@if($salon->featureEnabled('no_show_protection') && $booking->guest->no_show_count)<small>{{ __('workspace.nem_jelent_meg_b400d') }} {{ $booking->guest->no_show_count }}</small>@endif<span>{{ $booking->service_name }} · {{ $booking->duration_minutes }} {{ __('workspace.perc') }}</span><small>{{ $booking->staff->name }}</small><span class="calendar-status {{ $booking->status }}" data-visit-state="{{ $booking->visitState() }}">{{ $booking->visitLabel() }}</span></span></a></li>
+                        <li><a class="calendar-agenda-item {{ $booking->status }}" @if($nextAgendaBooking?->is($booking)) id="agenda-next" @endif data-visit-state="{{ $booking->visitState() }}" href="{{ route('admin.booking', $booking) }}"><span class="calendar-agenda-time">{{ $booking->starts_at->setTimezone($salon->timezone)->format('H:i') }}<small>{{ $booking->ends_at->setTimezone($salon->timezone)->format('H:i') }}</small></span><span class="calendar-agenda-detail"><strong>{{ $booking->guest->name }}</strong>@if($salon->featureEnabled('no_show_protection') && $booking->guest->no_show_count)<small>{{ __('workspace.nem_jelent_meg_b400d') }} {{ $booking->guest->no_show_count }}</small>@endif<span>{{ $booking->service_name }} · {{ $booking->duration_minutes }} {{ __('workspace.perc') }}</span><small>{{ $booking->staff->name }}</small><span class="calendar-status {{ $booking->status }}" data-visit-state="{{ $booking->visitState() }}">{{ $booking->visitLabel() }}</span></span></a></li>
                     @empty<li class="calendar-agenda-empty"><strong>{{ __('workspace.meg_nincs_foglalas') }}</strong><span>{{ __('workspace.az_uj_idopontok_itt_jelennek_meg') }}</span></li>@endforelse
                 </ol>
             </section>

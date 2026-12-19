@@ -874,4 +874,8 @@ return [
     'ha_egyedul_dolgozol_magadat_is_vedd_fel_munkatarskent' => 'Ha egyedül dolgozol, magadat is vedd fel munkatársként.',
     'a_vendegoldal_szovegeinek_szerkesztese' => 'A vendégoldal szövegeinek szerkesztése',
     'google_naptar_osszekotese' => 'Google Naptár összekötése',
+    'gyors_ugras' => 'Gyors ugrás',
+    'ugras_a_mai_napra' => 'Ugrás a mai napra',
+    'kovetkezo_idopont' => 'Következő időpont',
+    'ugras_az_idopontokhoz' => 'Ugrás az időpontokhoz',
 ];

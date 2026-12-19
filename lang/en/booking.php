@@ -40,6 +40,8 @@ return [
     'cancelled' => 'Cancelled',
     'cancelling_makes_this_time_available_to_other_guests' => 'Cancelling makes this time available to other guests.',
     'cant_find_a_suitable_time' => 'CAN’T FIND A SUITABLE TIME?',
+    'change_time' => 'Change time',
+    'check_again' => 'Try again',
     'check_visits_again' => 'Check visits again',
     'checking_upcoming_visits' => 'Checking upcoming visits…',
     'checking_visits' => 'Checking :count visits…',

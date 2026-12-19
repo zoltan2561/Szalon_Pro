@@ -103,7 +103,69 @@ document.querySelectorAll('.booking-submit').forEach(form => {
     form.addEventListener('booking:guest-selected', () => advanceGuest(document.activeElement));
     form.addEventListener('booking:advance-guest', () => advanceGuest(document.activeElement));
     form.addEventListener('booking:repeat-updated', update);
-    form.addEventListener('booking:updated', event => { update(); advanceAvailability(event.detail); });
+    const slotList = form.querySelector('.slots');
+    const centerDay = () => {
+        const strip = form.querySelector('.booking-day-strip');
+        const current = strip?.querySelector('[aria-current="date"]');
+        if (strip && current) strip.scrollLeft += current.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - current.offsetWidth) / 2;
+    };
+    const offerRetry = () => {
+        const status = filter?.querySelector('[data-availability-status]');
+        if (!guestFields || !slotList || !status || status.hidden || !status.textContent.trim() || !form.dataset.retryLabel) return;
+        if (slotList.childElementCount || form.getAttribute('aria-busy') === 'true') return;
+        const note = document.createElement('div');
+        const message = document.createElement('p');
+        const retry = document.createElement('button');
+        note.className = 'slot-retry';
+        message.textContent = status.textContent;
+        retry.type = 'button';
+        retry.className = 'button secondary';
+        retry.dataset.retrySlots = '';
+        retry.textContent = form.dataset.retryLabel;
+        note.append(message, retry);
+        slotList.append(note);
+    };
+    form.addEventListener('booking:updated', event => { update(); centerDay(); offerRetry(); advanceAvailability(event.detail); });
+    form.addEventListener('click', event => {
+        if (!guestFields) return;
+        if (event.target.closest('[data-retry-slots]')) {
+            filter?.requestSubmit();
+            return;
+        }
+        if (event.target.closest('[data-change-slot]')) {
+            const target = form.querySelector('input[name="slot"]:checked') || form.querySelector('input[name="slot"]');
+            const period = target?.closest('details');
+            if (period) period.open = true;
+            target?.focus({preventScroll: true});
+            document.getElementById('booking-slots')?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+            return;
+        }
+        const day = event.target.closest('.booking-day-strip a[href]');
+        const date = filter?.querySelector('input[name="date"]');
+        const chosen = day && new URL(day.href, location.href).searchParams.get('date');
+        if (!chosen || !date || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        day.closest('.booking-day-strip').querySelectorAll('a').forEach(link => {
+            if (link === day) link.setAttribute('aria-current', 'date');
+            else link.removeAttribute('aria-current');
+        });
+        history.replaceState(null, '', day.href);
+        date.value = chosen;
+        date.dispatchEvent(new Event('localized:sync'));
+        date.dispatchEvent(new Event('change', {bubbles: true}));
+    });
+    if (submit && guestFields) {
+        let originalContent;
+        form.addEventListener('submit', () => {
+            if (form.checkValidity()) originalContent = Array.from(submit.childNodes);
+        }, true);
+        window.addEventListener('pageshow', event => {
+            if (!event.persisted || !originalContent) return;
+            submit.replaceChildren(...originalContent);
+            originalContent = null;
+            update();
+        });
+    }
     filter?.addEventListener('click', event => {
         const done = event.target.closest('[data-extras-done]');
         if (!done) return;
@@ -111,6 +173,7 @@ document.querySelectorAll('.booking-submit').forEach(form => {
         advanceAvailability({step: 'service_id', origin: done});
     });
     update();
+    centerDay();
     if (!guestFields && (new URLSearchParams(location.search).has('nearest') || location.hash === '#manual-booking-slots')) {
         advanceToSlots(document.activeElement);
     } else if (guestFields && location.hash === '#booking-slots') advanceToSlots(document.activeElement);

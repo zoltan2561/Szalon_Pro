@@ -874,4 +874,8 @@ return [
     'ha_egyedul_dolgozol_magadat_is_vedd_fel_munkatarskent' => 'If you work alone, add yourself as a team member.',
     'a_vendegoldal_szovegeinek_szerkesztese' => 'Edit guest website text',
     'google_naptar_osszekotese' => 'Connect Google Calendar',
+    'gyors_ugras' => 'Quick jump',
+    'ugras_a_mai_napra' => 'Back to today',
+    'kovetkezo_idopont' => 'Next appointment',
+    'ugras_az_idopontokhoz' => 'Jump to appointments',
 ];

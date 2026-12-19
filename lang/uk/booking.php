@@ -40,6 +40,8 @@ return [
     'cancelled' => 'Скасовано',
     'cancelling_makes_this_time_available_to_other_guests' => 'Після скасування цей час стане доступним для інших клієнтів.',
     'cant_find_a_suitable_time' => 'НЕ ЗНАЙШЛИ ЗРУЧНОГО ЧАСУ?',
+    'change_time' => 'Змінити час',
+    'check_again' => 'Спробувати ще раз',
     'check_visits_again' => 'Перевірити час ще раз',
     'checking_upcoming_visits' => 'Перевіряємо доступність наступних візитів…',
     'checking_visits' => 'Перевіряємо візити (:count)…',
