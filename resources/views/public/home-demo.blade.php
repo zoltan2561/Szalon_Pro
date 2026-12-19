@@ -9,7 +9,7 @@
 @endphp
 <div class="showroom-hub" data-demo-hub data-world="salon"
     @foreach(array_keys($profiles) as $style)
-        data-default-{{ $style }}="{{ __('hub.identity.default_'.$style) }}"
+        data-default-{{ $style }}="{{ __('showroom.'.$style.'_name') }}"
         data-title-{{ $style }}="{{ __('hub.identity.preview_title_'.$style) }}"
         data-placeholder-{{ $style }}="{{ __('hub.identity.placeholder_'.$style) }}"
     @endforeach>
@@ -18,7 +18,7 @@
             <p class="eyebrow">{{ __('hub.hero.eyebrow') }}</p>
             <h1 id="hub-hero-title">{{ __('hub.hero.title_start') }} <em>{{ __('hub.hero.title_emphasis') }}</em> {{ __('hub.hero.title_end') }}</h1>
             <p>{{ __('hub.hero.lead') }}</p>
-            <span class="stage-price">{{ __('site.4_900_ft_ho_bevezetesi_dij_nelkul') }}</span>
+            <a class="stage-price" href="#arak">{{ __('site.4_900_ft_ho_bevezetesi_dij_nelkul') }}</a>
             <fieldset class="stage-picker" data-world-picker><legend>{{ __('showroom.select') }}</legend>
                 @foreach($profiles as $style => $label)
                     <label class="profile-{{ $style }}"><input type="radio" name="hero-world" value="{{ $style }}" @checked($style === 'salon')><span>{{ $label }}</span></label>
@@ -37,16 +37,20 @@
         </div>
         <div class="stage-scene" aria-label="{{ __('hub.hero.preview') }}">
             @foreach($profiles as $style => $label)
-                <img class="stage-photo" data-world-only="{{ $style }}" src="{{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }}" srcset="{{ asset('assets/showroom-v171/'.$style.'/hero-480.webp') }} 480w, {{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }} 800w, {{ asset('assets/showroom-v171/'.$style.'/hero-1600.webp') }} 1600w" sizes="(max-width:767px) 92vw, 500px" width="800" height="1000" alt="">
+                <img class="stage-photo" fetchpriority="{{ $style === 'salon' ? 'high' : 'low' }}" data-world-only="{{ $style }}" src="{{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }}" srcset="{{ asset('assets/showroom-v171/'.$style.'/hero-480.webp') }} 480w, {{ asset('assets/showroom-v171/'.$style.'/hero-800.webp') }} 800w, {{ asset('assets/showroom-v171/'.$style.'/hero-1600.webp') }} 1600w" sizes="(max-width:767px) 92vw, 500px" width="800" height="1000" alt="">
             @endforeach
-            <div class="hub-slot-preview" role="img" aria-label="{{ __('showroom.sample_time') }} · 11:00">
+            <div id="sample-times" class="hub-slot-preview" role="group" aria-label="{{ __('showroom.sample_time') }}">
                 @foreach($profiles as $style => $label)
-                    <div data-world-only="{{ $style }}" aria-hidden="true">
+                    <div data-world-only="{{ $style }}">
                         <small>{{ __('showroom.'.$style.'_name') }}</small>
                         <strong>{{ __('showroom.agenda_service.'.$style) }}</strong>
                         <img src="{{ asset('assets/showroom-v171/'.$style.'/service-1-480.webp') }}" width="480" height="320" alt="">
-                        <b>{{ __('booking.available_times') }}</b>
-                        <div class="hub-slot-times"><time>09:30</time><time>11:00</time><time>14:30</time></div>
+                        <b>{{ __('showroom.sample_time') }} · {{ __('showroom.owner') }}</b>
+                        <div class="hub-slot-times">
+                            @foreach(['09:30', '11:00', '14:30'] as $time)
+                                <button type="button" data-sample-time="{{ $time }}" aria-pressed="{{ $time === '11:00' ? 'true' : 'false' }}" disabled>{{ $time }}</button>
+                            @endforeach
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -54,6 +58,11 @@
             <span class="stage-address" aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span>
         </div>
     </section>
+
+    <div class="hub-quick-actions" hidden>
+        <a href="#arak">{{ __('site.arak_39790') }}</a>
+        <a class="button" href="{{ $guestLinks['salon'] }}" data-selected-demo>{{ __('hub.hero.open_demo') }} <x-icon name="arrow-right" /></a>
+    </div>
 
     <div class="hub-marquee" aria-label="{{ __('hub.services') }}"><div class="hub-marquee-track"><span>{{ __('hub.services') }}</span><span aria-hidden="true">{{ __('hub.services') }}</span></div></div>
 
@@ -80,13 +89,18 @@
             <label><input type="radio" name="preview-mode" value="guest" checked><span>{{ __('showroom.guest') }}</span></label>
             <label><input type="radio" name="preview-mode" value="owner"><span>{{ __('showroom.owner') }}</span></label>
         </fieldset>
-        <section class="hub-owner-agenda" data-owner-preview hidden>
+        <section class="hub-owner-agenda" data-owner-preview tabindex="-1" aria-label="{{ __('showroom.owner_title') }}" hidden>
             <h3 data-owner-name></h3>
             <p>{{ __('workspace.napi_foglalasok') }} <b>6</b> · {{ __('workspace.visszaigazolt') }} <b>4</b></p>
             @foreach(['salon' => ['Kiss Anna', 'Tóth Eszter'], 'barber' => ['Kiss Bence', 'Molnár Gergő'], 'nails' => ['Papp Réka', 'Farkas Lilla']] as $style => $names)
-                <ol data-world-only="{{ $style }}"><li><time>10:00</time> {{ $names[0] }}</li><li><time>11:30</time> {{ $names[1] }}</li><li>{{ __('showroom.agenda_service.'.$style) }}</li></ol>
+                <ol data-world-only="{{ $style }}">
+                    <li><time>08:00</time> {{ $names[0] }}</li>
+                    <li class="hub-sample-slot"><small>{{ __('showroom.sample_time') }}</small><time data-agenda-time>11:00</time> {{ __('showroom.agenda_service.'.$style) }}</li>
+                    <li><time>16:30</time> {{ $names[1] }}</li>
+                </ol>
             @endforeach
-        </section><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><span class="hub-preview-button">{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></span><span class="hub-preview-photo" aria-hidden="true"></span></div></div>
+            <a href="#sample-times">{{ __('booking.would_you_like_another_time') }}</a>
+        </section><div class="hub-browser-bar"><span class="hub-browser-dots" aria-hidden="true">● ● ●</span><span aria-live="polite"><span data-preview-slug>szalonod</span>.szalon.pro</span></div><div class="hub-browser-page"><span class="hub-preview-monogram" data-preview-monogram>S</span><span class="hub-preview-name" data-preview-name>{{ __('hub.identity.default_salon') }}</span><p class="hub-preview-kicker">{{ __('hub.identity.preview_eyebrow') }}</p><h3 data-preview-title>{{ __('hub.identity.preview_title_salon') }}</h3><a class="hub-preview-button" href="{{ $guestLinks['salon'] }}" data-selected-demo>{{ __('hub.identity.book') }} <x-icon name="arrow-right" /></a><span class="hub-preview-photo" aria-hidden="true"></span></div></div>
     </section>
 
     <section class="hub-worlds hub-section" id="szakagak"><div class="hub-wrap"><p class="eyebrow">{{ __('showroom.demos') }}</p><h2>{{ __('hub.worlds.title') }}</h2>

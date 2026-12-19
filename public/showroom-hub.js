@@ -5,6 +5,8 @@
     const worlds = ['salon', 'barber', 'nails'];
     const nameInput = hub.querySelector('[data-name-input]');
     const cards = [...hub.querySelectorAll('[data-world-card]')];
+    const demoLinks = document.querySelectorAll('[data-selected-demo]');
+    const quickActions = hub.querySelector('.hub-quick-actions');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const slug = (value) => value.toLocaleLowerCase('hu-HU')
@@ -31,9 +33,31 @@
         hub.querySelector('[data-owner-preview]').hidden = !owner;
         hub.querySelector('.hub-browser-page').hidden = owner;
     });
+    const ownerMode = hub.querySelector('[name="preview-mode"][value="owner"]');
+    const agenda = hub.querySelector('[data-owner-preview]');
+    hub.querySelectorAll('[data-sample-time]').forEach(button => {
+        button.disabled = false;
+        button.addEventListener('click', () => {
+            const time = button.dataset.sampleTime;
+            button.parentElement.querySelectorAll('[data-sample-time]').forEach(slot => {
+                slot.setAttribute('aria-pressed', String(slot === button));
+            });
+            agenda.querySelector(`[data-world-only="${hub.dataset.world}"] [data-agenda-time]`).textContent = time;
+            ownerMode.checked = true;
+            ownerMode.dispatchEvent(new Event('change', { bubbles: true }));
+            agenda.focus({ preventScroll: true });
+            agenda.scrollIntoView({ block: 'center', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+        });
+    });
+
     const selectWorld = (world) => {
         if (!worlds.includes(world)) return;
         hub.dataset.world = world;
+        const destination = hub.querySelector(`[data-world-only="${world}"] [data-demo-open]`);
+        demoLinks.forEach(link => {
+            link.hidden = !destination;
+            if (destination) link.href = destination.href;
+        });
         hub.querySelectorAll('[data-world-picker] input').forEach((input) => { input.checked = input.value === world; });
         cards.forEach((card) => {
             const active = card.dataset.worldCard === world;
@@ -66,7 +90,18 @@
         });
     });
     nameInput.addEventListener('input', updateName);
-    updateName();
+    selectWorld(hub.querySelector('input[name="hero-world"]:checked').value);
+
+    if ('IntersectionObserver' in window) {
+        const intro = hub.querySelector('.stage-copy');
+        const pricing = hub.querySelector('#arak');
+        const visibility = new IntersectionObserver(() => {
+            quickActions.hidden = intro.getBoundingClientRect().bottom > 0
+                || pricing.getBoundingClientRect().top <= window.innerHeight;
+        });
+        visibility.observe(intro);
+        visibility.observe(pricing);
+    }
 
     if ('IntersectionObserver' in window && !reducedMotion.matches) {
         const observer = new IntersectionObserver((entries) => {

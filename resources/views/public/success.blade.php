@@ -32,9 +32,9 @@
     @include('components.series-summary')
     @if($salon->demo)
         @php($bookingDay = $booking->starts_at->setTimezone($salon->timezone)->toDateString())
-        <div class="panel" data-demo-follow><p class="eyebrow">{{ __('booking.demo_sample_booking') }}</p><h2>{{ __('booking.the_owners_view') }}</h2><p>{{ __('booking.demo_owner_follow') }}</p>@if($demoAccessAvailable)@include('components.demo-entry', ['label' => __('booking.view_the_owner_dashboard'), 'secondary' => true, 'destination' => 'admin.calendar', 'destinationDate' => $bookingDay])@else<a class="button secondary" href="{{ route('admin.calendar', ['date' => $bookingDay]) }}">{{ __('booking.view_the_owner_dashboard') }}</a>@endif</div>
-        <div class="panel" data-demo-order><h2>{{ __('booking.demo_order') }}</h2><p>{{ __('booking.demo_order_detail') }}</p><a class="button" href="{{ app(\App\Services\DemoJourney::class)->contact('success') }}">{{ __('hub.pricing.order') }} <x-icon name="arrow-right" /></a></div>
+        <div class="panel" data-demo-follow><p class="eyebrow">{{ __('booking.demo_sample_booking') }}</p><h2>{{ __('booking.the_owners_view') }}</h2><p>{{ __('booking.demo_owner_follow') }}</p>@if($demoAccessAvailable)@include('components.demo-entry', ['label' => __('booking.view_the_owner_dashboard'), 'secondary' => false, 'destination' => 'admin.calendar', 'destinationDate' => $bookingDay])@else<a class="button" href="{{ route('admin.calendar', ['date' => $bookingDay]) }}">{{ __('booking.view_the_owner_dashboard') }}</a>@endif</div>
+        <div class="panel" data-demo-order><h2>{{ __('booking.demo_order') }}</h2><p>{{ __('booking.demo_order_detail') }}</p><a class="button secondary" href="{{ app(\App\Services\DemoJourney::class)->contact('success') }}">{{ __('hub.pricing.order') }} <x-icon name="arrow-right" /></a></div>
     @endif
-    <a class="button" href="{{ $demoGuestHomeUrl }}">{{ __('booking.back_to_the_salon_website') }}</a>
+    <a class="button{{ $salon->demo ? ' secondary' : '' }}" href="{{ $demoGuestHomeUrl }}">{{ __('booking.back_to_the_salon_website') }}</a>
 </section>
 @endsection
