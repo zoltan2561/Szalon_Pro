@@ -323,7 +323,7 @@
 .demo-hub [data-selected-demo][hidden], .hub-quick-actions { display: none; }
 .stage-price { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; text-underline-offset: .25em; text-decoration-color: var(--hub-line); }
 .stage-price:hover { text-decoration-color: currentColor; }
-.hub-preview-button { text-decoration: none; overflow-wrap: anywhere; }
+.demo-hub .hub-preview-button { color: var(--world-button-text); text-decoration: none; overflow-wrap: anywhere; }
 .demo-hub .hub-section, .demo-hub .demo-faq { padding-block: clamp(40px, 4vw, 64px); }
 .demo-hub .hub-contact h2 { font-size: clamp(2.5rem, 5vw, 4.5rem); max-width: 22ch; }
 .showroom-timeline li { padding: 18px; min-height: 0; }
